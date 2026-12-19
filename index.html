@@ -167,7 +167,7 @@ body.admin #adminDoor{display:none}
 <div class="hud tools">
   <div class="sndwrap"><button class="ib" id="snd" aria-pressed="false" aria-label="음소거">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="sndwave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" opacity=".25"/><path id="sndx" d="M17 9.5l4 5M21 9.5l-4 5"/></svg>
-  </button><div class="vol"><div><span>음량</span><input type="range" id="volR" min="0" max="100" step="1" aria-label="음량"><output id="volO"></output></div></div></div>
+  </button><div class="vol"><div class="vbox"><div class="mq" aria-live="polite"><span id="bgmT"></span></div><div class="vrow"><span>음량</span><input type="range" id="volR" min="0" max="100" step="1" aria-label="음량"><output id="volO"></output></div></div></div></div>
   <button class="ib" id="mbtn" aria-expanded="false" aria-controls="menu" aria-label="전체 메뉴">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 8h14M5 16h14"/></svg>
   </button>
@@ -220,14 +220,39 @@ body:not(.admin) .adm{display:none!important}
 .crop i{position:absolute;inset:0;border:2px solid rgba(255,255,255,.85);border-radius:10px;pointer-events:none;box-shadow:inset 0 0 0 9999px rgba(0,0,0,0)}
 .cropctl{display:grid;gap:8px;font-size:13px;font-weight:600;flex:1;min-width:160px}
 .cropctl input[type=range]{width:100%}
-.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-.mgrid .full{grid-column:1/-1}
-@media (max-width:560px){.mgrid{grid-template-columns:1fr}}
+@font-face{font-family:'Hyejaroun';src:url('assets/fonts/gshyejaroun-bold.woff') format('woff');font-weight:700;font-display:swap}
+.mrows{display:grid;gap:8px;margin-bottom:14px}
+.mrow{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:10px;font-size:14px;font-weight:700}
+.mrow input,.mrow textarea,.chrow input{min-height:42px;padding:8px 12px;border-radius:10px;border:1px solid rgba(42,34,56,.25);background:#fff;font-size:15px;font-weight:500;color:var(--ink);width:100%;font-family:inherit}
+.mrow .cnt{grid-column:2;margin-top:-6px;font-size:11px;font-weight:600;opacity:.5;text-align:right}
+.msec{margin:6px 0 8px;font-size:14px;font-weight:800}
+.chrow{display:grid;grid-template-columns:120px 1fr 40px;gap:6px;margin-bottom:6px}
+.chrow .ex{min-height:42px;padding:0}
+.fans{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.fans .fan{position:relative;width:72px;height:72px;border-radius:10px;background:#efe4d4 center/contain no-repeat}
+.fans .fan button{position:absolute;right:-6px;top:-6px;width:24px;height:24px;border-radius:50%;border:0;background:#171426;color:#fff;cursor:pointer;line-height:1}
+.imgf.small{min-height:90px;max-height:110px}
+@media (max-width:520px){.mrow{grid-template-columns:1fr;gap:4px}.mrow .cnt{grid-column:1}.chrow{grid-template-columns:1fr 40px}.chrow input:nth-child(2){grid-column:1}}
+.ppic .tw{position:absolute;z-index:1;width:var(--z);height:var(--z);background:#fff;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 4px #fff);opacity:0;animation:tw var(--d) ease-in-out var(--dl) infinite;pointer-events:none}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}45%{opacity:1;transform:scale(1) rotate(45deg)}60%{opacity:.9}}
+.ppic .fanc{position:absolute;z-index:2;width:var(--w);pointer-events:none;animation:bob 3.4s ease-in-out var(--dl) infinite}
+.ppic .fanc img{position:static;width:100%;height:auto;object-fit:contain;transform:scaleX(var(--fx)) rotate(var(--rt));filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@media (prefers-reduced-motion:reduce){.ppic .tw,.ppic .fanc{animation:none}.ppic .tw{opacity:.7}}
+.ico{position:relative}
+.ico .face img{width:100%;height:100%;object-fit:cover;border-radius:14px}
+.ico .face{overflow:hidden}
+.ico .iedit{position:absolute;right:10px;top:2px;width:26px;height:26px;border-radius:50%;border:0;background:var(--orange);color:#171426;font-size:13px;cursor:pointer;align-items:center;justify-content:center}
 .sndwrap{position:relative}
 .sndwrap .vol{position:absolute;right:-6px;top:100%;padding-top:8px;opacity:0;pointer-events:none;transition:opacity .18s}
-.sndwrap:hover .vol,.sndwrap:focus-within .vol{opacity:1;pointer-events:auto}
-.vol div{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:rgba(23,20,38,.94);border:1px solid rgba(255,245,232,.16);box-shadow:0 10px 24px rgba(0,0,0,.35);color:var(--ivory);font-size:12px;font-weight:700;white-space:nowrap}
-.vol input{width:130px;accent-color:var(--orange)}
+.sndwrap:hover .vol,.sndwrap:focus-within .vol,.sndwrap.show .vol{opacity:1;pointer-events:auto}
+.vol .vbox{display:grid;gap:8px;padding:10px 14px;border-radius:14px;background:rgba(23,20,38,.94);border:1px solid rgba(255,245,232,.16);box-shadow:0 10px 24px rgba(0,0,0,.35);color:var(--ivory);font-size:12px;font-weight:700;width:230px}
+.vol .mq{overflow:hidden;white-space:nowrap;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.vol .mq span{display:inline-block;padding-left:100%;animation:mq 10s linear infinite;color:var(--mint)}
+@keyframes mq{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.vol .mq span{animation:none;padding-left:0}}
+.vol .vrow{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.vol input{flex:1;min-width:0;accent-color:var(--orange)}
 .vol output{min-width:30px;text-align:right}
 
 /* VIDEO */
@@ -422,32 +447,33 @@ body:not(.admin) .adm{display:none!important}
 .pinfo span{font-size:14px;opacity:.7}
 .pinfo .btn{justify-self:start;color:var(--navy)}
 /* 멤버 소개 창 */
-/* 멀티뷰: 페이지 밖에 고정해 두고, 크기만 바꿔서 영상이 끊기지 않게 한다 */
-#mv{position:fixed;z-index:48;inset:0;display:none;flex-direction:column;background:#0b0a14;transition:inset .35s ease,width .35s ease,height .35s ease,border-radius .35s}
+/* 멀티뷰(이전 사이트 방식): 몸통(#mv)은 페이지 밖에 하나만 두고, 방송국에서는 자리(#mvSlot) 위에 겹치고 다른 곳에서는 작은 플레이어가 된다 */
+#mv{position:fixed;z-index:31;display:none;flex-direction:column;background:#0b0a14;border-radius:12px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.35)}
 #mv.on{display:flex}
-#mv .mvbar{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 10px 6px 16px;background:#171426;color:var(--ivory);font-size:14px}
+#mv .mvbar{display:flex;align-items:center;gap:6px;min-height:40px;padding:2px 6px 2px 12px;background:#171426;color:var(--ivory);font-size:13px}
 #mv .mvbar b{font-family:var(--disp);font-weight:400;color:var(--mint);letter-spacing:.04em}
 #mv .mvbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.8}
-#mv .mvbar button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,245,232,.2);background:rgba(255,245,232,.08);color:inherit;font:inherit;font-weight:700;cursor:pointer}
-#mv .mvgrid{flex:1;display:grid;gap:4px;padding:4px;min-height:0;grid-template-columns:1fr;grid-auto-rows:1fr}
+#mv .mvbar button{min-height:34px;padding:0 11px;border-radius:9px;border:1px solid rgba(255,245,232,.2);background:rgba(255,245,232,.08);color:inherit;font:inherit;font-weight:700;cursor:pointer}
+#mv.inpage .mini-only{display:none}
+#mv .mvgrid{flex:1;display:grid;gap:3px;padding:3px;min-height:0;grid-template-columns:1fr;grid-auto-rows:1fr}
 #mv .mvgrid.n2,#mv .mvgrid.n3,#mv .mvgrid.n4{grid-template-columns:1fr 1fr}
 #mv .mvgrid.n3 .mvc:first-child{grid-column:1/3}
 #mv .mvc{position:relative;background:#000;min-height:0;border-radius:6px;overflow:hidden}
 #mv .mvc iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-#mv .mvc em{position:absolute;left:8px;top:8px;z-index:1;padding:2px 8px;border-radius:8px;background:rgba(10,8,20,.7);color:#fff;font-size:12px;font-style:normal;pointer-events:none}
-#mv.dock{inset:auto max(12px,env(safe-area-inset-right)) 58px auto;width:min(460px,46vw);height:calc(min(460px,46vw) * 9 / 16 + 44px);border-radius:14px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.5);border:1px solid rgba(255,245,232,.18)}
-#mv.dock .mvbar{min-height:44px;padding:2px 6px 2px 12px;font-size:12px}
-#mv.dock .mvbar button{min-height:36px;padding:0 9px}
-#mv.dock .mvbar .full-only{display:none}
-#mv:not(.dock) .dock-only{display:none}
-@media (max-width:700px){#mv.dock{width:62vw;height:calc(62vw * 9 / 16 + 44px)}}
+#mv .mvc em{position:absolute;left:6px;top:6px;z-index:1;padding:2px 8px;border-radius:8px;background:rgba(10,8,20,.7);color:#fff;font-size:12px;font-style:normal;pointer-events:none}
+#mv .mvc .mvx{position:absolute;right:6px;top:6px;z-index:2;width:30px;height:30px;border-radius:50%;border:0;background:rgba(10,8,20,.75);color:#fff;font-size:18px;line-height:1;cursor:pointer}
+#mv .mvc .mvlock{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:8px;color:#fff;text-align:center;font-size:13px;padding:10px}
+#mv .mvc .mvlock a{color:var(--mint)}
+#mv.mini{z-index:45;right:max(12px,env(safe-area-inset-right));bottom:58px;width:min(420px,44vw)}
+#mv.mini .mvgrid{aspect-ratio:16/9;flex:none}
+@media (max-width:700px){#mv.mini{width:64vw}}
+#mvSlot{margin:0 0 16px;border-radius:12px;background:#0b0a14}
+.mvhint{margin:0 0 12px;font-size:14px;color:var(--ink)}
 .lcard{position:relative;cursor:pointer}
 .lcard .lsel{position:absolute;right:8px;top:8px;z-index:2;width:28px;height:28px;border-radius:50%;background:rgba(10,8,20,.6);border:2px solid #fff;color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
 .lcard.sel{outline:4px solid var(--mc);outline-offset:-4px}
 .lcard.sel .lsel{background:var(--mc)}
 .lcard .lgo{display:inline-block;margin-top:4px;font-size:12px;color:#5b4fa3}
-.mvpick{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 0}
-.mvpick span{font-size:14px;color:var(--ink)}
 .ytrow{display:flex;gap:6px;margin:0 0 8px}
 .ytrow input{flex:1}
 #prof{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:16px;background:rgba(10,8,20,.66);overflow:auto}
@@ -466,7 +492,7 @@ body:not(.admin) .adm{display:none!important}
 .psay{position:absolute;left:50%;bottom:0;transform:translateX(-50%);max-width:80%;margin:0;padding:12px 18px;border-radius:18px;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.15);font-weight:700;font-size:15px;text-align:center;animation:pFade .6s .25s both}
 .psay::before{content:"";position:absolute;left:50%;bottom:-7px;width:14px;height:14px;margin-left:-7px;background:#fff;transform:rotate(45deg)}
 .pinfo2{padding:6px clamp(20px,6vw,56px) 10px}
-.pname{margin:10px 0 0;text-align:center;font:clamp(30px,5vw,42px)/1.1 var(--disp);font-weight:400;color:var(--c);-webkit-text-stroke:1.5px #171426;paint-order:stroke fill;animation:pFade .6s .35s both}
+.pname{margin:10px 0 0;text-align:center;font:700 clamp(32px,5.4vw,46px)/1.1 'Hyejaroun',var(--disp);color:var(--c);-webkit-text-stroke:1.5px #171426;paint-order:stroke fill;animation:pFade .6s .35s both}
 .pnick{margin:4px 0 0;text-align:center;font-weight:700;opacity:.7;animation:pFade .6s .45s both}
 .pfacts{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;margin:22px 0 0;padding:18px 20px;border-radius:16px;background:#fff;animation:pFade .6s .55s both}
 .pfacts dt{font-weight:800;font-size:14px;color:color-mix(in srgb,var(--c) 70%,#171426)}
@@ -544,7 +570,7 @@ body:not(.admin) .adm{display:none!important}
 .rank li b{font-variant-numeric:tabular-nums}
 </style>
 <div id="page" role="dialog" aria-modal="true"></div>
-<div id="mv" role="region" aria-label="멀티뷰"><div class="mvbar"><b>MULTIVIEW</b><span id="mvNames"></span><button type="button" id="mvHome" class="full-only">아지트로</button><button type="button" id="mvSize">작게</button><button type="button" id="mvClose" aria-label="멀티뷰 닫기">닫기</button></div><div class="mvgrid" id="mvGrid"></div></div>
+<div id="mv" role="region" aria-label="멀티뷰"><div class="mvbar"><b>MULTIVIEW</b><span id="mvNames"></span><button type="button" id="mvBig" class="mini-only">크게 보기</button><button type="button" id="mvOff">끄기</button></div><div class="mvgrid" id="mvGrid"></div></div>
 
 <script>
 {
@@ -606,7 +632,7 @@ const FALLBACK = {
   ],
   videos: []
 };
-const D = {bgm: '', yt: {}, recs: [], lp: {on: false, title: '', url: '', id: ''}, weather: 'auto', founded: FALLBACK.founded, events: FALLBACK.events, recurring: FALLBACK.recurring, videos: [], scores: [], live: false};
+const D = {bgm: '', bgmTitle: '', icons: {}, yt: {}, recs: [], lp: {on: false, title: '', url: '', id: ''}, weather: 'auto', founded: FALLBACK.founded, events: FALLBACK.events, recurring: FALLBACK.recurring, videos: [], scores: [], live: false};
 window.WD = D;
 
 const $ = s => document.querySelector(s);
@@ -787,7 +813,7 @@ function neonTap(e){
 
 /* ================= 이동 ================= */
 function go(name){ location.hash = name; }
-function route(){ setTimeout(sndSync, 0); if (MV && MV.ids.length) MV.small(); const name = location.hash.slice(1); if (META[name]) enter(name); else leave(); }
+function route(){ setTimeout(() => { sndSync(); if (MV) MV.follow(1600); }, 0); const name = location.hash.slice(1); if (META[name]) enter(name); else leave(); }
 function enter(name){
   if (current === name) return;
   if (current) { stopPage(); page.classList.remove('on', 'flash'); objs.forEach(x => x.el.classList.remove('hot')); }
@@ -856,9 +882,12 @@ function paintSound(){
   $('#snd').setAttribute('aria-pressed', on); $('#snd').setAttribute('aria-label', on ? '음소거' : '음소거 해제');
   $('#sndwave').setAttribute('opacity', on ? 1 : .25); $('#sndx').style.display = on ? 'none' : '';
   $('#volR').value = Math.round(SND.vol * 100); $('#volO').textContent = Math.round(SND.vol * 100);
+  let t = D.bgmTitle || ''; if (!t && D.bgm) { try { t = decodeURIComponent(D.bgm.split(/[?#]/)[0].split('/').pop()).replace(/\.[a-z0-9]{2,4}$/i, ''); } catch (e) { t = 'BGM'; } }
+  const el = $('#bgmT'), txt = D.bgm ? '♪ ' + t : '등록된 BGM이 없어요'; if (el.textContent !== txt) el.textContent = txt;
 }
 ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { SND.wasPlaying = !!(SND.el && !SND.el.paused); if (!SND.wasPlaying) sndSync(); }, {capture: true, passive: true}));
 $('#snd').addEventListener('click', () => {
+  const w = $('#snd').parentNode; w.classList.add('show'); clearTimeout(SND.showT); SND.showT = setTimeout(() => w.classList.remove('show'), 3500);
   // 자동 재생이 막혀 있던 상태에서 누른 첫 클릭은 "켜기"로 처리한다.
   if (!SND.kicked && !SND.muted && !SND.wasPlaying && D.bgm && SND.vol > 0) { SND.kicked = true; sndSync(); paintSound(); return; }
   SND.kicked = true;
@@ -940,9 +969,9 @@ function applyState(){
   const site = S.site || {}, ch = site.ch || {};
   if (site.founded) D.founded = site.founded;
   D.videos = (ch.videos || []).slice().sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
-  D.yt = ch.yt || {}; D.recs = ch.recs || []; D.lp = Object.assign({on: false, title: '', url: '', id: ''}, ch.lp || {}); D.weather = ch.weather || 'auto'; D.bgm = /^https:\/\//.test(ch.bgm || '') ? ch.bgm : '';
+  D.yt = ch.yt || {}; D.recs = ch.recs || []; D.lp = Object.assign({on: false, title: '', url: '', id: ''}, ch.lp || {}); D.weather = ch.weather || 'auto'; D.bgm = /^https:\/\//.test(ch.bgm || '') ? ch.bgm : ''; D.bgmTitle = ch.bgmTitle || ''; D.icons = ch.icons || {};
   D.live = true;
-  paintLP(); WX.set(); updateCake(); refresh('all'); sndSync();
+  paintLP(); WX.set(); updateCake(); refresh('all'); sndSync(); paintSound(); MV.sync();
 }
 async function loadState(){
   try {
@@ -959,8 +988,9 @@ function applyOps(st, ops){
   for (const [op, path, data] of ops) {
     const [c, id] = path.split('/');
     if (c === 'members') { const L = st.members = st.members || []; const i = L.findIndex(x => x.id === id); if (i >= 0) L[i] = {...L[i], ...data}; continue; }
+    if (c === 'icons') { ch.icons = ch.icons || {}; if (op === 'del' || !(data && data.url)) delete ch.icons[id]; else ch.icons[id] = data.url; continue; }
     if (c === 'yt') { ch.yt = ch.yt || {}; if (op === 'del' || !(data && data.url)) delete ch.yt[id]; else ch.yt[id] = data.url; continue; }
-    if (c === 'settings') { st.site.founded = data.founded; ch.lp = {on: !!data.lpOn, title: data.lpTitle || '', url: data.lpUrl || '', id: data.lpId || ''}; ch.weather = data.weather || 'auto'; ch.bgm = data.bgm || ''; continue; }
+    if (c === 'settings') { st.site.founded = data.founded; ch.lp = {on: !!data.lpOn, title: data.lpTitle || '', url: data.lpUrl || '', id: data.lpId || ''}; ch.weather = data.weather || 'auto'; ch.bgm = data.bgm || ''; ch.bgmTitle = data.bgmTitle || ''; continue; }
     const get = {events: () => st.events = st.events || [], recurring: () => st.recurring = st.recurring || [], videos: () => ch.videos = ch.videos || [], recs: () => ch.recs = ch.recs || []}[c];
     if (!get) continue; const L = get();
     if (op === 'add') L.push({...data, id: 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)});
@@ -1000,7 +1030,7 @@ const live = {settings: false};
   if (!db) return;
   let seeded = false, ev = null, rec = null;
   const sync = () => { if (!seeded) return; if (ev) D.events = ev; if (rec) D.recurring = rec; D.live = true; refresh('schedule'); updateCake(); };
-  db.doc('settings/site').onSnapshot(s => { if (s.exists) { seeded = true; const d = s.data(); if (d.founded) D.founded = d.founded; D.lp = {on: !!d.lpOn, title: d.lpTitle || '', url: d.lpUrl || '', id: d.lpId || ''}; D.weather = d.weather || 'auto'; D.bgm = /^https:\/\//.test(d.bgm || '') ? d.bgm : ''; paintLP(); WX.set(); sync(); sndSync(); } }, () => {});
+  db.doc('settings/site').onSnapshot(s => { if (s.exists) { seeded = true; const d = s.data(); if (d.founded) D.founded = d.founded; D.lp = {on: !!d.lpOn, title: d.lpTitle || '', url: d.lpUrl || '', id: d.lpId || ''}; D.weather = d.weather || 'auto'; D.bgm = /^https:\/\//.test(d.bgm || '') ? d.bgm : ''; D.bgmTitle = d.bgmTitle || ''; paintLP(); WX.set(); sync(); sndSync(); paintSound(); } }, () => {});
   db.collection('events').onSnapshot(s => { ev = s.docs.map(d => ({...d.data(), id: d.id})); sync(); }, () => {});
   db.collection('recurring').onSnapshot(s => { rec = s.docs.map(d => ({...d.data(), id: d.id})); sync(); }, () => {});
   db.collection('videos').onSnapshot(s => { D.videos = s.docs.map(d => ({...d.data(), id: d.id})).sort((a, b) => String(b.at || '').localeCompare(String(a.at || ''))); refresh('videos'); }, () => {});
@@ -1050,7 +1080,7 @@ function updateCake(){
 
 /* 모달 */
 let modalSubmit = null;
-function openModal(html, onSubmit){ if (MV && MV.ids.length) MV.small(); $('#mform').classList.remove('wide'); $('#mform').innerHTML = html; modalSubmit = onSubmit; $('#modal').classList.add('on'); }
+function openModal(html, onSubmit){ $('#mform').classList.remove('wide'); $('#mform').innerHTML = html; modalSubmit = onSubmit; $('#modal').classList.add('on'); }
 function closeModal(){ $('#modal').classList.remove('on'); $('#mform').innerHTML = ''; modalSubmit = null; }
 $('#mform').addEventListener('submit', async e => { e.preventDefault(); if (!modalSubmit) return; const r = await modalSubmit(); if (r !== false) closeModal(); });
 $('#mform').addEventListener('click', e => { if (e.target.closest('[data-close]')) closeModal(); });
@@ -1113,7 +1143,7 @@ const PAGES = {
       <div class="tabs" role="tablist">${[['multi', '멀티뷰'], ['recs', '컨텐츠 추천']].map(([k, l]) => `<button class="tab" role="tab" data-ch="${k}" aria-selected="${CH.tab === k}">${l}</button>`).join('')}</div></div>
       <div id="chBody"></div>
       <div class="taskbar"><b>WONDERDOG OS</b><span>CHANNEL 방송국</span><time id="clk"></time></div></div>`;
-    el.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { CH.tab = b.dataset.ch; el.querySelectorAll('[data-ch]').forEach(x => x.setAttribute('aria-selected', x.dataset.ch === CH.tab)); CH.paint(); });
+    el.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { CH.tab = b.dataset.ch; el.querySelectorAll('[data-ch]').forEach(x => x.setAttribute('aria-selected', x.dataset.ch === CH.tab)); CH.paint(); MV.place(); });
     const tick = () => { const c = $('#clk'); if (!c) return; c.textContent = new Intl.DateTimeFormat('ko-KR', {timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit'}).format(new Date()); setTimeout(tick, 15000); };
     tick(); CH.paint();
   },
@@ -1157,28 +1187,51 @@ function videoForm(){
 /* ================= 멀티뷰 =================
    iframe은 한 번 만들면 옮기지 않는다(옮기면 방송이 다시 로딩됨). 크게/작게는 #mv의 클래스만 바꾼다. */
 var MV = {
-  pick: [], ids: [],
-  toggle(id){ const i = this.pick.indexOf(id); if (i >= 0) this.pick.splice(i, 1); else if (this.pick.length < 4) this.pick.push(id); else toast('멀티뷰는 최대 4개까지 볼 수 있어요.'); },
-  open(ids){
-    if (!ids.length) return;
-    const box = $('#mv'), grid = $('#mvGrid');
-    // 이미 켜져 있는 방송은 그대로 두고, 빠진 것만 지우고 새 것만 붙인다.
+  sel: (() => { try { const v = JSON.parse(localStorage.getItem('wd-mv') || '[]'); return Array.isArray(v) ? v.slice(0, 4) : []; } catch (e) { return []; } })(),
+  ids: [],
+  save(){ try { localStorage.setItem('wd-mv', JSON.stringify(this.sel)); } catch (e) {} },
+  toggle(id){ const i = this.sel.indexOf(id); if (i >= 0) this.sel.splice(i, 1); else if (this.sel.length < 4) this.sel.push(id); else { toast('멀티뷰는 최대 4개까지 볼 수 있어요.'); return; } this.save(); this.sync(); },
+  off(){ this.sel = []; this.save(); this.sync(); if (current === 'channels') CH.paint(); },
+  liveOf(id){ return (CH.live || []).find(x => (x.id || x.soop || x.user_id) === id); },
+  // 선택한 방송 중 지금 방송 중인 것만 화면에 붙인다. 이미 붙은 iframe은 건드리지 않는다.
+  sync(){
+    const grid = $('#mvGrid'); if (!grid) return;
+    const ids = CH.live ? this.sel.filter(id => this.liveOf(id)) : this.sel.slice();
     [...grid.children].forEach(c => { if (!ids.includes(c.dataset.id)) c.remove(); });
-    ids.forEach(id => { if (!grid.querySelector(`[data-id="${CSS.escape(id)}"]`)) { const m = PEOPLE.find(p => p.soop === id);
-      grid.insertAdjacentHTML('beforeend', `<div class="mvc" data-id="${esc(id)}"><em>${esc(m ? m.name : id)}</em><iframe src="https://play.sooplive.co.kr/${encodeURIComponent(id)}/embed" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="origin" title="${esc(m ? m.name : id)} 방송"></iframe></div>`); } });
-    ids.forEach(id => grid.appendChild(grid.querySelector(`[data-id="${CSS.escape(id)}"]`)));
-    this.ids = ids.slice(); grid.className = 'mvgrid n' + ids.length;
+    ids.forEach(id => { let c = grid.querySelector(`[data-id="${CSS.escape(id)}"]`);
+      if (!c) { const m = PEOPLE.find(p => p.soop === id), x = this.liveOf(id) || {}, nm = esc(m ? m.name : id);
+        const body = x.adult || x.locked ? `<div class="mvlock"><b>${x.adult ? '연령 제한' : '비밀번호'} 방송이에요</b><a href="https://play.sooplive.co.kr/${encodeURIComponent(id)}" target="_blank" rel="noopener">SOOP에서 보기 ↗</a></div>`
+          : `<iframe src="https://play.sooplive.co.kr/${encodeURIComponent(id)}/embed?showChat=false&autoPlay=true&mutePlay=true" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${nm} 방송"></iframe>`;
+        grid.insertAdjacentHTML('beforeend', `<div class="mvc" data-id="${esc(id)}"><em>${nm}</em><button type="button" class="mvx" aria-label="${nm} 빼기">×</button>${body}</div>`);
+        c = grid.lastElementChild; c.querySelector('.mvx').onclick = () => { this.toggle(id); if (current === 'channels') CH.paint(); }; }
+      grid.appendChild(c); });
+    this.ids = ids; grid.className = 'mvgrid n' + ids.length;
     $('#mvNames').textContent = ids.map(id => (PEOPLE.find(p => p.soop === id) || {}).name || id).join(' · ');
-    box.classList.add('on'); this.big(); sndSync();
-    if (!REST) toast('미리보기에서는 방송 화면이 막혀 있어요. 정식 사이트에서 재생돼요.');
+    $('#mv').classList.toggle('on', ids.length > 0);
+    this.place(); sndSync();
   },
-  big(){ $('#mv').classList.remove('dock'); $('#mvSize').textContent = '작게'; },
-  small(){ if (!this.ids.length) return; $('#mv').classList.add('dock'); $('#mvSize').textContent = '크게'; },
-  close(){ $('#mv').classList.remove('on', 'dock'); $('#mvGrid').innerHTML = ''; this.ids = []; sndSync(); if (current === 'channels') CH.paint(); }
+  // 방송국 멀티뷰 탭에서는 자리(#mvSlot) 위에 겹치고, 그 밖에서는 오른쪽 아래 작은 플레이어
+  place(){
+    const box = $('#mv'), slot = document.getElementById('mvSlot');
+    const inpage = !!(slot && current === 'channels' && CH.tab === 'multi' && $('#page').classList.contains('on') && !$('#prof').classList.contains('on'));
+    box.classList.toggle('inpage', inpage); box.classList.toggle('mini', !inpage);
+    if (inpage) {
+      const w = slot.clientWidth, n = this.ids.length, h = Math.round((n <= 1 ? w * 9 / 16 : n === 2 ? w / 2 * 9 / 16 : w * 9 / 16)) + 40;
+      if (slot.style.height !== h + 'px') slot.style.height = h + 'px';
+      const r = slot.getBoundingClientRect();
+      Object.assign(box.style, {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', right: 'auto', bottom: 'auto'});
+    } else { box.style.left = box.style.top = box.style.width = box.style.height = box.style.right = box.style.bottom = ''; }
+  }
 };
-$('#mvSize').onclick = () => $('#mv').classList.contains('dock') ? MV.big() : MV.small();
-$('#mvClose').onclick = () => MV.close();
-$('#mvHome').onclick = () => { MV.small(); go(''); };
+MV.follow = ms => { const end = performance.now() + ms; const f = () => { MV.place(); if (performance.now() < end) requestAnimationFrame(f); }; if (MV.sel.length) f(); };
+$('#mvOff').onclick = () => MV.off();
+$('#mvBig').onclick = () => { CH.tab = 'multi'; if (current === 'channels') { CH.paint(); MV.place(); } else go('channels'); };
+addEventListener('resize', () => MV.place());
+$('#page').addEventListener('scroll', () => { if ($('#mv').classList.contains('inpage')) MV.place(); }, {passive: true});
+setInterval(() => { if (MV.sel.length && !document.hidden) MV.place(); }, 500);
+// 저장된 멀티뷰가 있으면 어느 페이지에서든 방송 상태를 1분마다 확인한다.
+setInterval(() => { if (REST && MV.sel.length && !document.hidden && !(current === 'channels' && CH.tab === 'multi')) CH.loadLive(); }, 60000);
+if (MV.sel.length) setTimeout(() => CH.loadLive(), 800);
 
 /* ================= 방송국: 멀티뷰 · 컨텐츠 추천 ================= */
 const CH = {
@@ -1193,6 +1246,7 @@ const CH = {
       if (!r.ok) throw new Error(r.status);
       const j = await r.json(); this.live = (j.list || []).filter(x => x.live !== false); this.liveErr = false;
     } catch (e) { this.live = null; this.liveErr = true; }
+    MV.sync();
     if (this.tab === 'multi' && $('#chBody')) this.paint();
   },
   paint(){
@@ -1203,18 +1257,18 @@ const CH = {
       box.innerHTML = `<section class="win wide"><header><i></i><i></i><i></i>&nbsp;지금 방송 중</header><div>
         ${this.live === null && !this.liveErr ? '<p class="note">방송 정보를 불러오는 중…</p>'
         : this.liveErr ? `<div class="offair"><b>실시간 방송 정보를 불러올 수 없어요</b><span>이 미리보기 화면은 외부 서버에 연결할 수 없어서, 방송 썸네일은 정식 사이트(Vercel)로 옮기면 나와요. 지금은 아래 방송국 바로가기를 이용해 주세요.</span></div>`
-        : live.length ? `<div class="lgrid">${live.map(x => { const m = bySoop[x.id || x.soop || x.user_id], th = x.thumb || (x.broadNo ? 'https://liveimg.sooplive.co.kr/m/' + encodeURIComponent(x.broadNo) + '?t=' + Math.floor(Date.now() / 60000) : '');
-            const on = MV.pick.includes(m.soop), n = MV.pick.indexOf(m.soop) + 1;
+        : live.length ? `${MV.sel.some(id => MV.liveOf(id)) ? '<div id="mvSlot"></div>' : ''}<p class="mvhint">썸네일을 누르면 멀티뷰에 바로 들어가요 (최대 4개 · 다시 누르면 빠져요). 다른 페이지로 가도 오른쪽 아래에서 계속 볼 수 있어요.</p><div class="lgrid">${live.map(x => { const m = bySoop[x.id || x.soop || x.user_id], th = x.thumb || (x.broadNo ? 'https://liveimg.sooplive.co.kr/m/' + encodeURIComponent(x.broadNo) + '?t=' + Math.floor(Date.now() / 60000) : '');
+            const on = MV.sel.includes(m.soop), n = MV.sel.indexOf(m.soop) + 1;
             return `<div class="lcard${on ? ' sel' : ''}" role="button" tabindex="0" aria-pressed="${on}" data-pick="${esc(m.soop)}" style="--mc:${m.color}"><i class="lsel">${on ? n : ''}</i><span class="lth">${/^https:\/\//.test(th) ? `<img src="${esc(th)}" alt="" referrerpolicy="no-referrer">` : ''}<b>LIVE</b>${x.viewers ? `<em>${Number(x.viewers).toLocaleString('ko-KR')}명</em>` : ''}</span><span class="lmeta"><strong>${esc(m.name)}</strong><small>${esc(x.title || '방송 중')}</small><a class="lgo" href="https://play.sooplive.co.kr/${encodeURIComponent(m.soop)}" target="_blank" rel="noopener">SOOP에서 보기 ↗</a></span></div>`; }).join('')}</div>
-          <div class="mvpick"><span>보고 싶은 방송을 최대 4개까지 골라 주세요 · <b>${MV.pick.length}/4</b></span><button class="btn pri" id="mvGo"${MV.pick.length ? '' : ' disabled'}>${MV.ids.length ? '멀티뷰 바꾸기' : '멀티뷰 보기'}</button>${MV.pick.length ? '<button class="btn" id="mvClr">선택 해제</button>' : ''}</div>`
+`
         : '<div class="offair"><b>지금 방송 중인 멤버가 없어요</b><span>방송이 시작되면 여기에 썸네일이 나와요.</span></div>'}
       </div></section>
       <h2 class="dsub">방송국 바로가기</h2>
-      <div class="icons">${PEOPLE.map(m => `<a class="ico" style="--mc:${m.color}" href="https://www.sooplive.co.kr/station/${encodeURIComponent(m.soop)}" target="_blank" rel="noopener"><span class="face">${esc(m.name.slice(0, 1))}</span><span>${esc(m.name)}</span></a>`).join('')}${LINKS.map(l => `<a class="ico" href="${esc(l.url)}" target="_blank" rel="noopener" style="--mc:#ffd36e"><span class="face" style="color:#171426">★</span><span>${esc(l.label)}</span></a>`).join('')}</div>`;
+      <div class="icons">${PEOPLE.map(m => { const k = 'm-' + m.id, u = D.icons[k]; return `<a class="ico" style="--mc:${m.color}" href="https://www.sooplive.co.kr/station/${encodeURIComponent(m.soop)}" target="_blank" rel="noopener"><span class="face">${/^https:\/\//.test(u || '') ? `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer">` : esc(m.name.slice(0, 1))}</span><span>${esc(m.name)}</span><button type="button" class="iedit adm" data-iedit="${k}" data-ilabel="${esc(m.name)}" aria-label="${esc(m.name)} 아이콘 바꾸기">✎</button></a>`; }).join('')}${LINKS.map((l, i) => { const k = 'l-' + i, u = D.icons[k]; return `<a class="ico" href="${esc(l.url)}" target="_blank" rel="noopener" style="--mc:#ffd36e"><span class="face" style="color:#171426">${/^https:\/\//.test(u || '') ? `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer">` : '★'}</span><span>${esc(l.label)}</span><button type="button" class="iedit adm" data-iedit="${k}" data-ilabel="${esc(l.label)}" aria-label="${esc(l.label)} 아이콘 바꾸기">✎</button></a>`; }).join('')}</div>`;
       box.querySelectorAll('[data-pick]').forEach(c => { const tog = e => { if (e.target.closest('a')) return; MV.toggle(c.dataset.pick); this.paint(); };
         c.onclick = tog; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(e); } }; });
-      const g = box.querySelector('#mvGo'); if (g) g.onclick = () => MV.open(MV.pick.slice());
-      const cl = box.querySelector('#mvClr'); if (cl) cl.onclick = () => { MV.pick = []; this.paint(); };
+      MV.place();
+      box.querySelectorAll('[data-iedit]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); iconForm(b.dataset.iedit, b.dataset.ilabel); });
       if (this.live === null && !this.liveErr) this.loadLive();
       clearTimeout(this.liveT); if (REST) this.liveT = setTimeout(() => { if (current === 'channels' && this.tab === 'multi') this.loadLive(); }, 60000);
     } else {
@@ -1263,16 +1317,23 @@ function photoBox(m){
   return `<img class="cimg" src="${esc(m.photo)}" alt="" referrerpolicy="no-referrer" style="${st}">`;
 }
 function openProfile(id){
-  if (MV && MV.ids.length) MV.small();
+  setTimeout(() => MV.place(), 0);
   const i = MEMBERS.findIndex(m => m.id === id), m = MEMBERS[i]; if (!m) return;
-  const rows = [['데뷔', m.debut], ['나이', m.age], ['생일', m.birthday], ['MBTI', m.mbti], ['방송시간', m.hours], ['게임', m.game], ['RP', m.rp], ['팬덤', m.fandom]].filter(r => r[1]);
+  const rows = MFIELDS.map(([k, l]) => [l, m[k]]).filter(r => r[1]);
+  // 소개 사진 위 반짝이와 팬캐릭터(1~3개, 위치·좌우·각도 무작위)
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const tw = Array.from({length: 16}, () => `<i class="tw" style="left:${rnd(3, 95).toFixed(1)}%;top:${rnd(4, 90).toFixed(1)}%;--z:${rnd(6, 16).toFixed(0)}px;--d:${rnd(2.2, 4.6).toFixed(2)}s;--dl:${rnd(0, 4).toFixed(2)}s"></i>`).join('');
+  const fl = (m.fans || []).filter(u => /^https:\/\//.test(u)); let fans = '';
+  if (fl.length) { const n = 1 + Math.floor(Math.random() * 3), slots = [0, 1, 2].sort(() => Math.random() - .5).slice(0, n);
+    fans = slots.map(sl => { const u = fl[Math.floor(Math.random() * fl.length)], w = rnd(13, 20);
+      return `<span class="fanc" style="--w:${w.toFixed(1)}%;left:${(sl * 33 + rnd(1, 33 - w)).toFixed(1)}%;top:${rnd(38, 100 - w * 1.9 - 4).toFixed(1)}%;--fx:${Math.random() < .5 ? -1 : 1};--rt:${rnd(-18, 18).toFixed(0)}deg;--dl:${rnd(0, 2).toFixed(2)}s"><img src="${esc(u)}" alt="" referrerpolicy="no-referrer"></span>`; }).join(''); }
   const prev = MEMBERS[(i - 1 + MEMBERS.length) % MEMBERS.length], next = MEMBERS[(i + 1) % MEMBERS.length];
   $('#prof').innerHTML = `<div class="pcard" role="dialog" aria-modal="true" aria-label="${esc(m.name)} 소개" style="--c:${m.color}">
     <button class="pclose" data-pclose aria-label="닫기">×</button>
-    <div class="phero"><div class="ppic">${(m.wide || m.photo) && /^https:\/\//.test(m.wide || m.photo) ? `<img src="${esc(m.wide || m.photo)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc(m.name.slice(0, 1))}</span>`}<i class="spark"></i><i class="spark"></i><i class="spark"></i><i class="spark"></i><i class="spark"></i></div>${m.say ? `<p class="psay">${esc(m.say)}</p>` : ''}</div>
+    <div class="phero"><div class="ppic">${(m.wide || m.photo) && /^https:\/\//.test(m.wide || m.photo) ? `<img src="${esc(m.wide || m.photo)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc(m.name.slice(0, 1))}</span>`}${tw}${fans}</div>${m.say ? `<p class="psay">${esc(m.say)}</p>` : ''}</div>
     <div class="pinfo2"><h2 class="pname">${esc(m.name)}</h2>${m.nick ? `<p class="pnick">${esc(m.nick)}</p>` : ''}
       ${rows.length ? `<dl class="pfacts">${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>` : ''}
-      <div class="plinks">${m.soop ? `<a class="btn pri" href="https://www.sooplive.co.kr/station/${encodeURIComponent(m.soop)}" target="_blank" rel="noopener">SOOP 방송국</a>` : ''}${String(ytOf(m)).split(/[\s,]+/).map(ytUrl).filter(Boolean).map((u, k) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">유튜브${k ? ' ' + (k + 1) : ''}</a>`).join('')}<button class="btn adm" data-medit="${esc(m.id)}">정보 수정</button></div></div>
+      <div class="plinks">${m.soop ? `<a class="btn pri" href="https://www.sooplive.co.kr/station/${encodeURIComponent(m.soop)}" target="_blank" rel="noopener">SOOP 방송국</a>` : ''}${chOf(m).map(c => `<a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.label || '채널')}</a>`).join('')}<button class="btn adm" data-medit="${esc(m.id)}">정보 수정</button></div></div>
     <div class="pnav"><button class="btn" data-pgo="${prev.id}">‹ ${esc(prev.name)}</button><button class="btn" data-pgo="${next.id}">${esc(next.name)} ›</button></div></div>`;
   $('#prof').classList.add('on');
   $('#prof').querySelectorAll('[data-pgo]').forEach(b => b.onclick = () => openProfile(b.dataset.pgo));
@@ -1311,13 +1372,14 @@ document.addEventListener('paste', e => {
   e.preventDefault(); setImg(IMGF.cur, it.getAsFile());
 });
 // 올리기 전에 크기를 줄여서(긴 변 max px) JPEG로 바꾼다.
-async function uploadImg(file, max){
+async function uploadImg(file, max, alpha){
   const bmp = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(file); });
   const k = Math.min(1, max / Math.max(bmp.naturalWidth, bmp.naturalHeight)), w = Math.round(bmp.naturalWidth * k), h = Math.round(bmp.naturalHeight * k);
-  const cv = Object.assign(document.createElement('canvas'), {width: w, height: h}); const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(bmp, 0, 0, w, h);
-  const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .9));
-  if (REST) return (await api('POST', '/api/upload', blob, 'image/jpeg')).url;
-  if (assets) { const r = await assets.upload(new File([blob], 'img.jpg', {type: 'image/jpeg'})); return r.url || ('/_blob/' + r.id); }
+  const cv = Object.assign(document.createElement('canvas'), {width: w, height: h}); const g = cv.getContext('2d'); if (!alpha) { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); } g.drawImage(bmp, 0, 0, w, h);
+  const type = alpha ? 'image/png' : 'image/jpeg';
+  const blob = await new Promise(r => cv.toBlob(r, type, .9));
+  if (REST) return (await api('POST', '/api/upload', blob, type)).url;
+  if (assets) { const r = await assets.upload(new File([blob], alpha ? 'img.png' : 'img.jpg', {type})); return r.url || ('/_blob/' + r.id); }
   throw new Error('이 화면에서는 이미지를 올릴 수 없어요.');
 }
 /* ---------- 카드 사진 자르기(1:1): 끌어서 위치, 막대·휠로 확대 ---------- */
@@ -1340,39 +1402,82 @@ function cropper(box, zoomEl, src, crop){
 }
 /* ---------- 멤버 정보 수정(관리자) ---------- */
 const MFIELDS = [['age', '나이'], ['birthday', '생일'], ['rp', 'RP'], ['debut', '데뷔일'], ['mbti', 'MBTI'], ['hours', '방송시간'], ['game', '게임'], ['fandom', '팬덤명']];
+// 멤버 채널: 관리자가 넣은 목록(links), 없으면 예전 유튜브 설정에서 만든다
+function chOf(m){
+  if (Array.isArray(m.links)) return m.links.filter(c => /^https:\/\//.test(c.url || ''));
+  return String(ytOf(m) || '').split(/[\s,]+/).map(ytUrl).filter(Boolean).map((url, i) => ({label: '유튜브' + (i ? ' ' + (i + 1) : ''), url}));
+}
 function memberForm(m){
   if (!ADMIN.on) return;
   closeProfile();
+  const row = (k, l, v, area) => `<label class="mrow"><span>${l}</span>${area ? `<textarea data-mf="${k}" rows="2" maxlength="50">${esc(v || '')}</textarea>` : `<input data-mf="${k}" maxlength="50" value="${esc(v || '')}">`}</label>`;
+  const chRow = c => `<div class="chrow"><input class="cL" maxlength="20" placeholder="채널명 (예: 유튜브)" value="${esc(c ? c.label || '' : '')}"><input class="cU" type="url" placeholder="https://…" value="${esc(c ? c.url || '' : '')}"><button type="button" class="btn ex" aria-label="이 채널 지우기">×</button></div>`;
+  const fans = (m.fans || []).filter(u => /^https:\/\//.test(u)).map(u => ({url: u}));
   openModal(`<h2>${esc(m.name)} 정보 수정</h2>
-    <div class="mgrid">${MFIELDS.map(([k, l]) => `<label class="fld">${l}<input data-mf="${k}" maxlength="80" value="${esc(m[k] || '')}"></label>`).join('')}
-    <label class="fld full">한 마디 <span class="note" style="font-weight:500">(소개 사진 위 말풍선)</span><textarea data-mf="say" rows="2" maxlength="140">${esc(m.say || '')}</textarea></label>
-    <label class="fld full">유튜브 채널 <span class="note" style="font-weight:500">(여러 개면 줄마다 하나 · 영상·쇼츠가 자동으로 올라와요)</span><textarea id="ytV" rows="2" placeholder="https://www.youtube.com/@채널이름">${esc(String(D.yt[m.id] || ytOf(m) || '').split(/[\s,]+/).filter(Boolean).join('\n'))}</textarea></label></div>
+    <div class="mrows">${row('nick', '카드 별명', m.nick)}${MFIELDS.map(([k, l]) => row(k, l, m[k])).join('')}${row('say', '한 마디', m.say, true)}</div>
+    <div class="msec">채널</div><div id="chRows">${chOf(m).map(chRow).join('')}</div>
+    <button type="button" class="btn" id="chAdd" style="margin-bottom:14px">+ 채널 추가</button>
     ${imgField('imCard', '멤버 카드 이미지 (1:1로 잘라서 써요)', m.photo, '16/9')}
     <div class="cropbox"><div class="crop" id="cropBox"><img alt=""><i></i></div><div class="cropctl">카드에 보일 부분<span class="note" style="font-weight:500">사진을 끌어서 위치를 옮기고, 막대나 마우스 휠로 확대해요.</span><label>확대 <input type="range" id="cropZ" min="100" max="600" value="100"></label></div></div>
     ${imgField('imWide', '멤버 소개 이미지 (바탕화면 크기 16:9)', m.wide, '16/9')}
+    <div class="msec">팬캐릭터 <span class="note" style="font-weight:500">(배경이 투명한 PNG 추천 · 소개 이미지 위에 1~3개가 무작위로 올라가요)</span></div>
+    <div class="fans" id="fanList"></div>
+    <div class="imgf small" id="imFan" tabindex="0"><div class="imgp"></div><div class="imgh"><b>팬캐릭터 이미지를 여기서 Ctrl+V</b><span>끌어다 놓기 · <label>파일 선택<input type="file" accept="image/*" hidden></label></span></div></div>
     <p class="err" id="mErr"></p><div class="acts"><button type="button" class="btn" data-close>취소</button><button class="btn pri" id="mSave">저장</button></div>`, async () => {
     const patch = {};
-    document.querySelectorAll('[data-mf]').forEach(x => { patch[x.dataset.mf] = x.value.trim(); });
-    const yl = $('#ytV').value.split(/[\s,]+/).map(x => x.trim()).filter(Boolean);
-    if (yl.some(x => !ytUrl(x) || !/youtube\.com|^UC|^@/.test(x))) { $('#mErr').textContent = '유튜브 채널 주소(https://www.youtube.com/…)를 확인해 주세요.'; return false; }
+    document.querySelectorAll('[data-mf]').forEach(x => { patch[x.dataset.mf] = x.value.trim().slice(0, 50); });
+    const links = [...document.querySelectorAll('#chRows .chrow')].map(r => ({label: r.querySelector('.cL').value.trim(), url: r.querySelector('.cU').value.trim()})).filter(c => c.label || c.url);
+    if (links.some(c => !/^https:\/\//.test(c.url))) { $('#mErr').textContent = '채널 주소는 https://로 시작해야 해요.'; return false; }
+    links.forEach(c => { if (!c.label) c.label = /youtu/.test(c.url) ? '유튜브' : '채널'; });
+    patch.links = links;
+    const yt = links.filter(c => /youtube\.com\/(channel\/UC|@|c\/|user\/)/.test(c.url)).map(c => c.url).join(' ');
     const card = $('#imCard'), wide = $('#imWide');
     $('#mSave').disabled = true;
     try {
       if (card.file) { $('#mErr').textContent = '카드 이미지를 올리는 중…'; patch.photo = await uploadImg(card.file, 1600); }
       if (wide.file) { $('#mErr').textContent = '소개 이미지를 올리는 중…'; patch.wide = await uploadImg(wide.file, 1920); }
+      const out = [];
+      for (const f of fans) { if (f.url) out.push(f.url); else { $('#mErr').textContent = `팬캐릭터를 올리는 중… (${out.length + 1}/${fans.length})`; out.push(await uploadImg(f.file, 700, true)); } }
+      patch.fans = out;
     } catch (e) { $('#mSave').disabled = false; $('#mErr').textContent = (e && e.message) || '이미지를 올리지 못했어요.'; return false; }
     if (card.file || m.photo) patch.crop = CROP.get();
-    const ok = await write(d => { d.doc('members/' + m.id).set(patch); d.doc('yt/' + m.id).set({url: yl.join(' ')}); }, '멤버 정보를 저장했어요.');
+    const ok = await write(d => { d.doc('members/' + m.id).set(patch); d.doc('yt/' + m.id).set({url: yt}); }, '멤버 정보를 저장했어요.');
     if (!ok) { $('#mSave').disabled = false; $('#mErr').textContent = ''; return false; }
     FEED.data = null; setTimeout(() => openProfile(m.id), 60);
     return true;
   });
   $('#mform').classList.add('wide');
   bindImgFields($('#mform'));
+  const bindX = () => document.querySelectorAll('#chRows .ex').forEach(b => b.onclick = () => b.closest('.chrow').remove());
+  $('#chAdd').onclick = () => { $('#chRows').insertAdjacentHTML('beforeend', chRow(null)); bindX(); $('#chRows .chrow:last-child .cL').focus(); };
+  bindX();
+  const paintFans = () => { $('#fanList').innerHTML = fans.map((f, i) => `<div class="fan" style="background-image:url('${esc(f.url || f.prev)}')"><button type="button" data-fx="${i}" aria-label="팬캐릭터 지우기">×</button></div>`).join('');
+    document.querySelectorAll('[data-fx]').forEach(b => b.onclick = () => { fans.splice(+b.dataset.fx, 1); paintFans(); }); };
+  paintFans();
+  const fz = $('#imFan');
+  fz.addEventListener('imgchange', e => { if (fans.length >= 8) { toast('팬캐릭터는 8개까지 넣을 수 있어요.'); } else fans.push({file: fz.file, prev: e.detail});
+    fz.file = null; fz.classList.remove('has'); fz.querySelector('.imgp').innerHTML = ''; paintFans(); });
   const CROP = cropper($('#cropBox'), $('#cropZ'), /^https:\/\//.test(m.photo || '') ? m.photo : '', m.crop);
   $('#imCard').addEventListener('imgchange', e => CROP.load(e.detail, null));
 }
-function closeProfile(){ $('#prof').classList.remove('on'); }
+// 방송국 바로가기 아이콘(관리자)
+function iconForm(key, label){
+  if (!ADMIN.on) return;
+  openModal(`<h2>${esc(label)} 아이콘</h2>${imgField('imIcon', '아이콘 이미지 (정사각형 추천)', D.icons[key], '1/1')}
+    ${D.icons[key] ? '<label class="chk"><input type="checkbox" id="icDel">아이콘 지우기 (글자로 돌아가요)</label>' : ''}
+    <p class="err" id="icErr"></p><div class="acts"><button type="button" class="btn" data-close>취소</button><button class="btn pri" id="icSave">저장</button></div>`, async () => {
+    const f = $('#imIcon').file, del = $('#icDel') && $('#icDel').checked;
+    if (!f && !del) return true;
+    let url = '';
+    if (!del) { $('#icSave').disabled = true; $('#icErr').textContent = '올리는 중…'; try { url = await uploadImg(f, 256, true); } catch (e) { $('#icSave').disabled = false; $('#icErr').textContent = (e && e.message) || '올리지 못했어요.'; return false; } }
+    const ok = await write(d => d.doc('icons/' + key).set({url}), del ? '아이콘을 지웠어요.' : '아이콘을 바꿨어요.');
+    if (ok && current === 'channels') CH.paint();
+    return ok;
+  });
+  $('#imIcon').style.maxWidth = '220px';
+  bindImgFields($('#mform'));
+}
+function closeProfile(){ $('#prof').classList.remove('on'); setTimeout(() => MV.place(), 0); }
 $('#prof').addEventListener('click', e => { if (e.target.id === 'prof' || e.target.closest('[data-pclose]')) closeProfile(); });
 
 /* ================= 일정 ================= */
@@ -1717,7 +1822,7 @@ const GAME = {
 // 관리자 모드의 "LP · 날씨"에서 켜고 끄며, 음원을 올리지 않으면 합성 테스트 음악이 나온다.
 let assets = null;
 (async () => { try { assets = window.claude && window.claude.use ? await window.claude.use('assets') : null; } catch (e) { assets = null; } })();
-const SITE = () => ({founded: D.founded, seeded: true, lpOn: D.lp.on, lpTitle: D.lp.title, lpUrl: D.lp.url, lpId: D.lp.id, weather: D.weather, bgm: D.bgm});
+const SITE = () => ({founded: D.founded, seeded: true, lpOn: D.lp.on, lpTitle: D.lp.title, lpUrl: D.lp.url, lpId: D.lp.id, weather: D.weather, bgm: D.bgm, bgmTitle: D.bgmTitle});
 const LP = {playing: false, audio: null, notesT: 0};
 function paintLP(){ const o = objs.find(x => x.name === 'lp'); if (o) o.el.classList.toggle('off', !D.lp.on); if (typeof paintMenu === 'function') paintMenu(); if (!D.lp.on && LP.playing) lpStop(); }
 function lpStart(){
@@ -1744,6 +1849,7 @@ function decoForm(){
   const W_OPTS = [['auto', '자동 (계절)'], ['snow', '눈'], ['rain', '비'], ['petals', '벚꽃'], ['leaves', '낙엽'], ['none', '없음']];
   openModal(`<h2>BGM · LP · 날씨</h2>
     <label class="fld">사이트 BGM 주소<input id="bgmUrl" type="url" value="${esc(D.bgm)}" placeholder="https://… (mp3 등 음원 파일 주소)"><span class="note" style="font-weight:500">사이트에 들어오면 반복 재생돼요. 비우면 BGM이 꺼져요.</span></label>
+    <label class="fld">BGM 제목 <span class="note" style="font-weight:500">(스피커 음량 막대 위에 흘러가요)</span><input id="bgmTitle" maxlength="60" value="${esc(D.bgmTitle)}" placeholder="예: 원더독 테마"></label>
     <label class="chk"><input type="checkbox" id="lpOn"${D.lp.on ? ' checked' : ''}>LP판 켜기 (선반 위 레코드를 누르면 LP 창이 열려요)</label>
     <label class="fld">곡 제목<input id="lpTitle" maxlength="40" value="${esc(D.lp.title)}" placeholder="예: 대장님 오리지널곡"></label>
     <label class="fld">음원 파일<input id="lpFile" type="file" accept="audio/*,video/mp4"><span class="note" style="font-weight:500">${D.lp.url ? '올린 음원이 있어요. 새 파일을 고르면 바뀌어요.' : '아직 음원이 없어서 합성 테스트 음악이 나와요.'}${assets || REST ? '' : ' (이 화면에서는 파일을 올릴 수 없어요. 편집 권한이 필요해요.)'}</span></label>
@@ -1760,11 +1866,11 @@ function decoForm(){
     }
     const bgm = $('#bgmUrl').value.trim();
     if (bgm && !/^https:\/\//.test(bgm)) { $('#lpErr').textContent = 'BGM 주소는 https://로 시작해야 해요.'; return false; }
-    const prev = {lp: D.lp, weather: D.weather, bgm: D.bgm};
-    D.lp = lp; D.weather = $('#wxSel').value; D.bgm = bgm;
+    const prev = {lp: D.lp, weather: D.weather, bgm: D.bgm, bgmTitle: D.bgmTitle};
+    D.lp = lp; D.weather = $('#wxSel').value; D.bgm = bgm; D.bgmTitle = $('#bgmTitle').value.trim();
     const ok = await write(d => d.doc('settings/site').set(SITE()), '저장했어요.');
-    if (!ok) { D.lp = prev.lp; D.weather = prev.weather; D.bgm = prev.bgm; }
-    sndSync();
+    if (!ok) { D.lp = prev.lp; D.weather = prev.weather; D.bgm = prev.bgm; D.bgmTitle = prev.bgmTitle; }
+    sndSync(); paintSound();
     if (LP.playing) lpStop();
     paintLP(); WX.set();
     return ok;
