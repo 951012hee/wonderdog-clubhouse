@@ -25,12 +25,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 #view{position:fixed;inset:0;overflow:hidden;background:var(--navy);touch-action:none;user-select:none;-webkit-user-select:none}
 #view.hot{cursor:pointer}
 #fill{position:absolute;inset:-60px;background:url(assets/background.webp) center/cover;filter:blur(28px) brightness(.5) saturate(.9);pointer-events:none}
-#world{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;will-change:transform;opacity:0;transition:opacity .9s ease}
+#world{position:absolute;left:0;top:0;width:2560px;height:1080px;transform-origin:0 0;will-change:transform;opacity:0;transition:opacity .9s ease}
 #world.ready{opacity:1}
 #world>img{position:absolute;display:block;pointer-events:none}
-#world>img.bg{left:0;top:0;width:1920px;height:1080px}
-#neondim{left:690px;top:160px;width:710px;height:290px;opacity:0}
-#cake{left:1170px;top:693px;width:194px;height:231px;display:none!important}
+#world>img.bg{left:0;top:0;width:2560px;height:1080px}
+#neondim{left:1040px;top:165px;width:680px;height:260px;opacity:0}
+.post .art img{filter:none}
+#cake{left:1548px;top:690px;width:160px;height:190px;display:none!important}
 #cake.on{display:block!important;animation:cakein .7s cubic-bezier(.3,1.5,.5,1)}
 @keyframes cakein{from{transform:translateY(-18px);opacity:0}}
 .obj{position:absolute;pointer-events:none;outline:none}
@@ -85,7 +86,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .lamp{position:absolute;pointer-events:none;mix-blend-mode:screen;left:1560px;top:150px;width:360px;height:560px;background:radial-gradient(60% 70% at 70% 8%,rgba(255,150,70,.14),transparent 70%);animation:lamp 7s ease-in-out infinite}
 @keyframes lamp{0%,100%{opacity:.55}50%{opacity:1}}
 /* 창밖 날씨: 창유리 모양 마스크 안에서만 그린다 */
-#wx{position:absolute;left:0;top:0;width:290px;height:600px;pointer-events:none;-webkit-mask:url(assets/window-mask.png) 0 0/100% 100% no-repeat;mask:url(assets/window-mask.png) 0 0/100% 100% no-repeat}
+#wx{position:absolute;left:0;top:80px;width:600px;height:570px;pointer-events:none;-webkit-mask:url(assets/window-mask.png) 0 0/100% 100% no-repeat;mask:url(assets/window-mask.png) 0 0/100% 100% no-repeat}
 /* LP: 배경의 레코드판을 원형으로 잘라 위에 겹친 것. 재생 중에만 돈다 */
 /* LP 사물: 배경의 레코드 자켓을 잘라 쓴 것. 마우스를 올리면 커지며 음표가 튄다 */
 .lpo .lift{transform-origin:50% 100%}
@@ -103,7 +104,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   <div id="fill" aria-hidden="true"></div>
   <div id="world">
     <img class="bg" alt="" src="assets/background.webp">
-    <canvas id="wx" width="580" height="1200" aria-hidden="true"></canvas>
+    <canvas id="wx" width="1200" height="1140" aria-hidden="true"></canvas>
     <img id="neondim" alt="" src="assets/neon-dim.webp">
     <div class="lamp"></div>
   </div>
@@ -161,6 +162,24 @@ body.admin #adminDoor{display:none}
 .wsel .wx{width:32px;min-height:40px;border:0;border-left:1px solid rgba(42,34,56,.12);background:none;font-size:18px;cursor:pointer;color:var(--ink)}
 .wadd{width:40px;height:40px;border-radius:50%;border:1px dashed rgba(42,34,56,.4);background:#fff;font-size:22px;line-height:1;font-weight:700;color:var(--ink);cursor:pointer;display:grid;place-items:center}
 [hidden]{display:none!important}
+.pcwrap{display:grid;gap:16px;justify-items:center;text-align:center}
+.pcwrap img{width:100%;max-width:560px;height:auto;filter:drop-shadow(0 14px 24px rgba(0,0,0,.3));animation:pcIn .5s cubic-bezier(.2,.7,.3,1)}
+@keyframes pcIn{from{opacity:0;transform:translateY(16px) rotate(-3deg) scale(.94)}}
+.pcwrap p{margin:0;max-width:520px;font:700 clamp(18px,2.4vw,22px)/1.5 'Hyejaroun',var(--sans);color:var(--ink);word-break:keep-all;overflow-wrap:break-word}
+.pcwrap p.pcnone{opacity:.5;font-weight:600;font-family:var(--sans);font-size:15px}
+.plrows{display:grid;gap:6px;margin-bottom:8px}
+.plrow{display:grid;grid-template-columns:28px 1fr 1.6fr 40px;gap:6px;align-items:center}
+.plrow b{text-align:center;font-size:13px;opacity:.6}
+.plrow input{min-height:42px;padding:8px 10px;border-radius:10px;border:1px solid rgba(42,34,56,.25);background:#fff;font:inherit;font-size:14px;color:var(--ink);width:100%}
+.plrow .ex{min-height:42px;padding:0}
+@media (max-width:520px){.plrow{grid-template-columns:24px 1fr 40px}.plrow input:nth-of-type(2){grid-column:2}}
+.plist{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:6px;max-height:320px;overflow:auto}
+.plist button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 14px;border-radius:12px;border:1px solid rgba(255,245,232,.12);background:rgba(255,245,232,.05);color:var(--ivory);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
+.plist button i{font-style:normal;width:22px;text-align:center;opacity:.6;font-size:13px}
+.plist button.on{background:rgba(255,140,40,.22);border-color:var(--orange);color:#fff}
+.plist button.on i{opacity:1;color:var(--orange)}
+.pctl{display:flex;gap:8px;flex-wrap:wrap}
+.pctl .btn:not(.pri){color:var(--ivory);border-color:rgba(255,245,232,.3)}
 #ytbgm{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none;overflow:hidden}
 #ytbgm iframe{width:200px;height:120px;border:0}
 .who label{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:14px;border:1px solid rgba(42,34,56,.2);font-size:13px;font-weight:600;cursor:pointer}
@@ -184,7 +203,7 @@ body.admin #adminDoor{display:none}
 <div id="tip" aria-hidden="true"><b></b><span></span></div>
 <div id="load"><div><p>WONDERDOG</p><i id="bar"></i></div></div>
 <button id="adminDoor" aria-label="관리자 로그인"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
-<div id="adminPill"><span>관리자 모드</span><button id="decoBtn" type="button">LP(BGM) · 날씨</button><button id="cakeBtn" type="button">케이크 보기</button><button id="adminOut" type="button">나가기</button></div>
+<div id="adminPill"><span>관리자 모드</span><button id="decoBtn" type="button">플레이리스트 · 날씨</button><button id="cakeBtn" type="button">케이크 보기</button><button id="adminOut" type="button">나가기</button></div>
 <div id="toast" role="status"></div>
 <div class="modal" id="modal"><form id="mform" novalidate></form></div>
 <div id="prof"></div>
@@ -655,7 +674,7 @@ const FALLBACK = {
   ],
   videos: []
 };
-const D = {bgm: '', bgmTitle: '', icons: {}, yt: {}, recs: [], lp: {on: false, title: '', url: '', id: ''}, weather: 'auto', founded: FALLBACK.founded, events: FALLBACK.events, recurring: FALLBACK.recurring, videos: [], scores: [], live: false};
+const D = {bgm: '', bgmTitle: '', icons: {}, postcard: {}, yt: {}, recs: [], lp: {on: false, title: '', url: '', id: ''}, weather: 'auto', founded: FALLBACK.founded, events: FALLBACK.events, recurring: FALLBACK.recurring, videos: [], scores: [], live: false};
 window.WD = D;
 
 const $ = s => document.querySelector(s);
@@ -665,31 +684,33 @@ const pad = n => String(n).padStart(2, '0');
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); }
 
 /* ================= 무대 · 카메라 ================= */
-const W = 1920, H = 1080;
+const W = 2560, H = 1080;
 const view = $('#view'), world = $('#world'), tip = $('#tip'), page = $('#page');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const finePtr = matchMedia('(hover: hover) and (pointer: fine)');
 const LAYOUT_FALLBACK = {objects:[
-{file:'tv.png',route:'/videos',x:145,y:374,width:407,height:339},
-{file:'board.png',route:'/members',x:313,y:87,width:267,height:274},
-{file:'calendar.png',route:'/schedule',x:1395,y:136,width:181,height:241},
-{file:'computer.png',route:'/channels',x:1545,y:319,width:334,height:236},
-{file:'album.png',route:'/archive',x:707,y:796,width:480,height:169},
-{file:'basket.png',route:'/shop',x:1455,y:650,width:437,height:402}]};
-// 컨트롤러는 controller-layer.png에서 사물이 차지하는 영역 그대로 잘라 쓴다
-const CONTROLLER = {file:'controller.png',route:'/minigames',x:838,y:570,width:173,height:91};
-const LPOBJ = {file:'lp.png',route:'/lp',x:1024,y:20,width:132,height:120};
+{file:'tv.png',route:'/videos',x:470,y:377,width:399,height:323},
+{file:'board.png',route:'/members',x:635,y:89,width:264,height:270},
+{file:'calendar.png',route:'/schedule',x:1717,y:176,width:177,height:198},
+{file:'computer.png',route:'/channels',x:1904,y:320,width:295,height:231},
+{file:'album.png',route:'/archive',x:1028,y:799,width:478,height:165},
+{file:'basket.png',route:'/shop',x:1779,y:652,width:430,height:396}]};
+// 가로형 일러스트(2560×1080)에서 잘라 낸 사물들
+const CONTROLLER = {file:'controller.png',route:'/minigames',x:1203,y:617,width:132,height:43};
+const LPOBJ = {file:'lp.png',route:'/lp',x:1348,y:24,width:129,height:115};
+const POSTOBJ = {file:'postcard.png',route:'/postcard',x:1580,y:373,width:135,height:85};
 const META = {
-  videos:   {cls:'tv',       en:'VIDEO',   ko:'영상',     screen:[146,46,390,256], native:[433,361], fill:'cover'},
+  videos:   {cls:'tv',       en:'VIDEO',   ko:'영상',     screen:[133,40,363,238], native:[399,323], fill:'cover'},
   members:  {cls:'board',    en:'MEMBERS', ko:'멤버',     fill:.78},
   schedule: {cls:'calendar', en:'SCHEDULE',ko:'일정',     fill:.8},
-  channels: {cls:'pc',       en:'CHANNEL', ko:'방송국',   screen:[83,22,329,214], native:[443,313], fill:'cover'},
+  channels: {cls:'pc',       en:'CHANNEL', ko:'방송국',   screen:[24,16,191,147], native:[295,231], fill:'cover'},
   archive:  {cls:'album',    en:'ARCHIVE', ko:'앨범',     fill:.9},
   shop:     {cls:'basket',   en:'SHOP',    ko:'굿즈',     fill:.78},
   minigames:{cls:'ctrl',     en:'GAMES',   ko:'미니게임', fill:.42},
-  lp:       {cls:'lpo',      en:'LP',      ko:'LP판',     fill:.55}
+  lp:       {cls:'lpo',      en:'PLAYLIST',ko:'플레이리스트', fill:.55},
+  postcard: {cls:'post',     en:'POSTCARD',ko:'엽서',     fill:.5}
 };
-const ORDER = ['videos','members','schedule','channels','archive','shop','minigames','lp'];
+const ORDER = ['videos','members','schedule','channels','archive','shop','minigames','lp','postcard'];
 let objs = [];
 let vw = innerWidth, vh = innerHeight;
 let base = {cx:W/2, cy:H/2, s:1}, cam = {cx:W/2, cy:H/2, s:1}, T = {x:0, y:0};
@@ -697,14 +718,14 @@ let par = {x:0, y:0, tx:0, ty:0}, pan = 0, anim = null, current = null;
 
 function computeBase(){
   vw = innerWidth; vh = innerHeight;
-  const bx0 = 110, bx1 = 1905, by0 = 60, by1 = 1065;
   const cover = Math.max(vw / W, vh / H);
-  // 가로로 넓은 화면은 빈 곳 없이 꽉 채운다(위아래가 조금 잘릴 수 있음). 4:3처럼 좁은 화면만 사물이 모두 보이게 줄인다.
-  // 가로로 넓은 화면: 위 LP판(y≈15)부터 아래 바구니(y≈1058)까지 세로로 다 들어오게 맞춘다. 남는 양옆은 흐린 배경(#fill)이 채운다.
-  const wide = vw / vh >= 1.45, top = 12, bot = 1062;
-  let s = wide ? Math.min(cover, vh / (bot - top)) : Math.min(cover, Math.min(vw / (bx1 - bx0), vh / (by1 - by0)));
+  // 가로형 일러스트: 보통 모니터(16:9~)에서는 세로 전체가 보이고 양옆만 조금 잘린다.
+  // 4:3처럼 좁은 화면은 TV~바구니(x 440~2240)가 다 들어오게 줄이고, 남는 위아래는 흐린 배경이 채운다.
+  let s, cx = W / 2;
+  if (vw / vh >= 1.6) s = cover;
+  else { s = Math.min(cover, vw / 1800, vh / H); cx = 1340; }
   if (vw < vh) s = Math.max(s, vh / H);
-  base = clampCam({cx: wide ? W / 2 : (bx0 + bx1) / 2, cy: wide ? (top + bot) / 2 : (by0 + by1) / 2, s});
+  base = clampCam({cx, cy: H / 2, s});
 }
 function clampCam(c){
   const hw = vw / 2 / c.s, hh = vh / 2 / c.s;
@@ -785,7 +806,7 @@ function setHot(name){
   hot = name;
   objs.forEach(x => x.el.classList.toggle('hot', x.name === name));
   view.classList.toggle('hot', !!name);
-  const lab = name === 'lp' ? {en: 'LP', ko: D.lp.title || 'LP판'} : META[name];
+  const lab = META[name];
   if (name) { tip.querySelector('b').textContent = lab.en; tip.querySelector('span').textContent = lab.ko; tip.style.opacity = 1; }
   else tip.style.opacity = 0;
 }
@@ -837,8 +858,8 @@ function neonTap(e){
 }
 
 /* ================= 이동 ================= */
-function go(name){ location.hash = name; }
-function route(){ setTimeout(() => { sndSync(); if (MV) MV.follow(1600); }, 0); const name = location.hash.slice(1); if (META[name]) enter(name); else leave(); }
+function go(name){ if (name === 'postcard') { openPostcard(); return; } location.hash = name; }
+function route(){ setTimeout(() => { sndSync(); if (MV) MV.follow(1600); }, 0); let name = location.hash.slice(1); if (name === 'postcard') { history.replaceState(null, '', location.pathname + location.search); openPostcard(); name = ''; } if (META[name]) enter(name); else leave(); }
 function enter(name){
   if (current === name) return;
   if (current) { stopPage(); page.classList.remove('on', 'flash'); objs.forEach(x => x.el.classList.remove('hot')); }
@@ -897,9 +918,19 @@ try { const v = localStorage.getItem('wd-vol'); if (v !== null && !isNaN(+v)) SN
 // 음악 = LP판에 등록한 곡(링크). 음원 파일 주소와 유튜브 링크 둘 다 된다. 사이트 BGM으로 자동 재생된다.
 const MUS = {kind: '', src: '', el: null, yt: null, ytReady: false, playing: false, paused: false, ytTitle: ''};
 const ytId = u => { const m = String(u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/); return m ? m[1] : ''; };
-const musSrc = () => (D.lp && D.lp.url) || D.bgm || '';
+// 플레이리스트: [{title, url}] 순서대로 재생하고 끝나면 처음으로. 예전 한 곡짜리 설정도 읽는다.
+function plist(){
+  const L = Array.isArray(D.lp && D.lp.list) ? D.lp.list.filter(x => /^https:\/\//.test(x.url || '')) : [];
+  if (L.length) return L;
+  const u = (D.lp && D.lp.url) || D.bgm || ''; return u ? [{title: (D.lp && D.lp.url ? D.lp.title : D.bgmTitle) || '', url: u}] : [];
+}
+MUS.i = 0;
+const curTrack = () => { const L = plist(); if (!L.length) return null; if (MUS.i >= L.length) MUS.i = 0; return L[MUS.i]; };
+const musSrc = () => (curTrack() || {}).url || '';
+function musNext(step = 1){ const L = plist(); if (!L.length) return; MUS.i = (MUS.i + step + L.length) % L.length; MUS.paused = false; sndSync(); paintSound(); paintPlayer(); }
+function musPlay(i){ MUS.i = i; MUS.paused = false; if (SND.muted || !SND.vol) { SND.muted = false; if (!SND.vol) SND.vol = .5; paintSound(); } sndSync(); paintSound(); paintPlayer(); }
 function musTitle(){
-  const t = (D.lp && D.lp.url ? D.lp.title : '') || D.bgmTitle || MUS.ytTitle; if (t) return t;
+  const t = (curTrack() || {}).title || MUS.ytTitle; if (t) return t;
   const u = musSrc(); if (!u) return ''; if (ytId(u)) return '유튜브 음악';
   try { return decodeURIComponent(u.split(/[?#]/)[0].split('/').pop()).replace(/\.[a-z0-9]{2,4}$/i, ''); } catch (e) { return 'BGM'; }
 }
@@ -909,19 +940,22 @@ function musEnsure(){
   if (MUS.yt) { try { MUS.yt.destroy(); } catch (e) {} MUS.yt = null; }
   MUS.ytReady = false; MUS.playing = false; MUS.ytTitle = ''; const host = $('#ytbgm'); if (host) host.innerHTML = '';
   MUS.src = src; MUS.kind = !src ? '' : ytId(src) ? 'yt' : 'audio';
-  if (MUS.kind === 'audio') { const a = MUS.el = new Audio(src); a.loop = true; a.preload = 'auto';
-    a.onplay = () => { MUS.playing = true; paintPlayer(); }; a.onpause = () => { MUS.playing = false; paintPlayer(); }; }
+  if (MUS.kind === 'audio') { const a = MUS.el = new Audio(src); a.loop = plist().length < 2; a.preload = 'auto';
+    a.onplay = () => { MUS.playing = true; paintPlayer(); }; a.onpause = () => { MUS.playing = false; paintPlayer(); };
+    a.onended = () => { if (!a.loop) musNext(1); }; a.onerror = () => { if (plist().length > 1) setTimeout(() => musNext(1), 800); }; }
   if (MUS.kind === 'yt') ytLoad(ytId(src));
 }
 function ytLoad(id){
   let host = $('#ytbgm'); if (!host) { host = document.createElement('div'); host.id = 'ytbgm'; host.setAttribute('aria-hidden', 'true'); document.body.appendChild(host); }
   const f = document.createElement('iframe');
-  f.src = `https://www.youtube.com/embed/${id}?enablejsapi=1&controls=0&loop=1&playlist=${id}&playsinline=1&origin=${encodeURIComponent(location.origin)}`;
+  const solo = plist().length < 2;
+  f.src = `https://www.youtube.com/embed/${id}?enablejsapi=1&controls=0${solo ? `&loop=1&playlist=${id}` : ''}&playsinline=1&origin=${encodeURIComponent(location.origin)}`;
   f.allow = 'autoplay; encrypted-media'; f.title = '배경 음악'; f.tabIndex = -1; host.appendChild(f);
   const mk = () => { if (!f.isConnected) return;
     MUS.yt = new YT.Player(f, {events: {
-      onReady: () => { MUS.ytReady = true; try { MUS.ytTitle = (MUS.yt.getVideoData() || {}).title || ''; } catch (e) {} paintSound(); sndSync(); },
-      onStateChange: e => { MUS.playing = e.data === 1; if (e.data === 0) { MUS.yt.seekTo(0); MUS.yt.playVideo(); } paintPlayer(); }
+      onReady: () => { MUS.ytReady = true; try { MUS.ytTitle = (MUS.yt.getVideoData() || {}).title || ''; } catch (e) {} paintSound(); paintPlayer(); sndSync(); },
+      onStateChange: e => { MUS.playing = e.data === 1; if (e.data === 0) { if (plist().length > 1) musNext(1); else { MUS.yt.seekTo(0); MUS.yt.playVideo(); } } paintPlayer(); },
+      onError: () => { if (plist().length > 1) setTimeout(() => musNext(1), 800); }
     }}); };
   if (window.YT && YT.Player) mk();
   else { (window._ytq = window._ytq || []).push(mk);
@@ -1027,7 +1061,7 @@ function applyState(){
   const site = S.site || {}, ch = site.ch || {};
   if (site.founded) D.founded = site.founded;
   D.videos = (ch.videos || []).slice().sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
-  D.yt = ch.yt || {}; D.recs = ch.recs || []; D.lp = Object.assign({on: false, title: '', url: '', id: ''}, ch.lp || {}); D.weather = ch.weather || 'auto'; D.bgm = /^https:\/\//.test(ch.bgm || '') ? ch.bgm : ''; D.bgmTitle = ch.bgmTitle || ''; D.icons = ch.icons || {};
+  D.yt = ch.yt || {}; D.recs = ch.recs || []; D.lp = Object.assign({on: false, title: '', url: '', id: '', list: []}, ch.lp || {}); D.weather = ch.weather || 'auto'; D.bgm = /^https:\/\//.test(ch.bgm || '') ? ch.bgm : ''; D.bgmTitle = ch.bgmTitle || ''; D.icons = ch.icons || {}; D.postcard = ch.postcard || {};
   D.live = true;
   paintLP(); WX.set(); updateCake(); refresh('all'); sndSync(); paintSound(); MV.sync();
 }
@@ -1036,7 +1070,7 @@ async function loadState(){
     const exact = ADMIN.on && PASS;
     const r = await fetch('/api/state' + (exact ? '?exact=1' : ''), {headers: exact ? {'x-admin-pass': encodeURIComponent(PASS)} : {}, cache: 'no-store'});
     if (!r.ok) throw new Error(r.status);
-    S = await r.json(); applyState();
+    S = await r.json(); if (!PENDING.length && !pushing) SRV = S; applyState();
   } catch (e) { toast('서버 데이터를 불러오지 못했어요. 잠시 후 새로고침해 주세요.'); }
 }
 // 미리보기용 데이터베이스 호출(doc/collection)을 서버 저장 형식으로 옮겨 적는 얇은 층
@@ -1046,9 +1080,10 @@ function applyOps(st, ops){
   for (const [op, path, data] of ops) {
     const [c, id] = path.split('/');
     if (c === 'members') { const L = st.members = st.members || []; const i = L.findIndex(x => x.id === id); if (i >= 0) L[i] = {...L[i], ...data}; continue; }
+    if (c === 'postcard') { ch.postcard = op === 'del' ? {} : {...data}; continue; }
     if (c === 'icons') { ch.icons = ch.icons || {}; if (op === 'del' || !(data && data.url)) delete ch.icons[id]; else ch.icons[id] = data.url; continue; }
     if (c === 'yt') { ch.yt = ch.yt || {}; if (op === 'del' || !(data && data.url)) delete ch.yt[id]; else ch.yt[id] = data.url; continue; }
-    if (c === 'settings') { st.site.founded = data.founded; ch.lp = {on: !!data.lpOn, title: data.lpTitle || '', url: data.lpUrl || '', id: data.lpId || ''}; ch.weather = data.weather || 'auto'; ch.bgm = data.bgm || ''; ch.bgmTitle = data.bgmTitle || ''; continue; }
+    if (c === 'settings') { st.site.founded = data.founded; ch.lp = {on: !!data.lpOn, title: data.lpTitle || '', url: data.lpUrl || '', id: data.lpId || '', list: Array.isArray(data.lpList) ? data.lpList : []}; ch.weather = data.weather || 'auto'; ch.bgm = data.bgm || ''; ch.bgmTitle = data.bgmTitle || ''; continue; }
     const get = {events: () => st.events = st.events || [], recurring: () => st.recurring = st.recurring || [], videos: () => ch.videos = ch.videos || [], recs: () => ch.recs = ch.recs || []}[c];
     if (!get) continue; const L = get();
     if (op === 'add') L.push({...data, id: 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)});
@@ -1056,23 +1091,46 @@ function applyOps(st, ops){
     else if (op === 'del') { const i = L.findIndex(x => x.id === id); if (i >= 0) L.splice(i, 1); }
   }
 }
+// 저장은 화면에 먼저 반영하고(바로 닫힘·바로 보임) 서버 전송은 뒤에서 차례로 한다. 실패하면 서버 상태로 되돌리고 알려 준다.
+let SRV = null, pushing = false; const PENDING = [];
+const clone = o => JSON.parse(JSON.stringify(o));
+async function fetchSrv(){
+  const exact = ADMIN.on && PASS;
+  const r = await fetch('/api/state' + (exact ? '?exact=1' : ''), {headers: exact ? {'x-admin-pass': encodeURIComponent(PASS)} : {}, cache: 'no-store'});
+  if (!r.ok) throw new Error(r.status); SRV = await r.json();
+}
 async function restWrite(fn, okMsg){
   if (!ADMIN.on || !PASS) { toast('관리자 로그인이 필요해요.'); return false; }
   if (!S) await loadState();
+  if (!S) return false;
   const ops = []; await fn(restShim(ops));
-  for (let tries = 0; tries < 2; tries++) {
-    const next = JSON.parse(JSON.stringify(S)); applyOps(next, ops);
-    try {
-      const d = await api('PUT', '/api/state', {rev: S.rev || 0, state: next});
-      if (d && d.state && typeof d.state === 'object') S = d.state; else { next.rev = d && d.rev != null ? d.rev : (S.rev || 0) + 1; S = next; }
-      applyState(); okMsg && toast(okMsg); return true;
-    } catch (e) {
-      if (e.status === 401) { toast('관리자 비밀번호가 맞지 않아요. 다시 로그인해 주세요.'); return false; }
-      if (tries === 0) { await loadState(); continue; }
-      toast('저장하지 못했어요. 잠시 후 다시 해 주세요.'); return false;
+  if (!SRV) SRV = S;
+  const next = clone(S); applyOps(next, ops); S = next; applyState(); okMsg && toast(okMsg);
+  PENDING.push(ops); pump();
+  return true;
+}
+async function pump(){
+  if (pushing) return; pushing = true; let failed = false;
+  while (PENDING.length) {
+    const ops = PENDING[0]; let done = false;
+    for (let tries = 0; tries < 2 && !done; tries++) {
+      const base = SRV, next = clone(base); applyOps(next, ops);
+      try {
+        const d = await api('PUT', '/api/state', {rev: base.rev || 0, state: next});
+        SRV = d && d.state && typeof d.state === 'object' ? d.state : Object.assign(next, {rev: d && d.rev != null ? d.rev : (base.rev || 0) + 1});
+        done = true;
+      } catch (e) {
+        if (e.status === 401) { toast('관리자 비밀번호가 맞지 않아 저장되지 않았어요. 다시 로그인해 주세요.'); PENDING.length = 0; failed = true; break; }
+        if (tries === 0) { try { await fetchSrv(); } catch (e2) {} continue; }
+      }
     }
+    PENDING.shift();
+    if (!done && !failed) { failed = true; toast('저장하지 못한 변경이 있어요. 잠시 후 다시 해 주세요.'); }
   }
-  return false;
+  pushing = false;
+  // 다 보냈으면 서버가 확인한 상태로 맞춘다. 화면 내용이 같으면 다시 그리지 않는다.
+  const same = (() => { const a = clone(SRV), b = clone(S); delete a.rev; delete b.rev; delete a.savedAt; delete b.savedAt; return JSON.stringify(a) === JSON.stringify(b); })();
+  S = SRV; if (!same || failed) applyState();
 }
 const RANK = {tokens: {}, boards: null, month: '',
   async load(){ try { const d = await (await fetch('/api/rank?t=' + Date.now(), {cache: 'no-store'})).json(); this.boards = d.boards || {}; this.month = d.month || ''; } catch (e) {} paintRank(); },
@@ -1101,7 +1159,7 @@ const live = {settings: false};
   if (!db) return;
   let seeded = false, ev = null, rec = null;
   const sync = () => { if (!seeded) return; if (ev) D.events = ev; if (rec) D.recurring = rec; D.live = true; refresh('schedule'); updateCake(); };
-  db.doc('settings/site').onSnapshot(s => { if (s.exists) { seeded = true; const d = s.data(); if (d.founded) D.founded = d.founded; D.lp = {on: !!d.lpOn, title: d.lpTitle || '', url: d.lpUrl || '', id: d.lpId || ''}; D.weather = d.weather || 'auto'; D.bgm = /^https:\/\//.test(d.bgm || '') ? d.bgm : ''; D.bgmTitle = d.bgmTitle || ''; paintLP(); WX.set(); sync(); sndSync(); paintSound(); } }, () => {});
+  db.doc('settings/site').onSnapshot(s => { if (s.exists) { seeded = true; const d = s.data(); if (d.founded) D.founded = d.founded; D.lp = {on: !!d.lpOn, title: d.lpTitle || '', url: d.lpUrl || '', id: d.lpId || '', list: Array.isArray(d.lpList) ? d.lpList : []}; D.weather = d.weather || 'auto'; D.bgm = /^https:\/\//.test(d.bgm || '') ? d.bgm : ''; D.bgmTitle = d.bgmTitle || ''; paintLP(); WX.set(); sync(); sndSync(); paintSound(); } }, () => {});
   db.collection('events').onSnapshot(s => { ev = s.docs.map(d => ({...d.data(), id: d.id})); sync(); }, () => {});
   db.collection('recurring').onSnapshot(s => { rec = s.docs.map(d => ({...d.data(), id: d.id})); sync(); }, () => {});
   db.collection('videos').onSnapshot(s => { D.videos = s.docs.map(d => ({...d.data(), id: d.id})).sort((a, b) => String(b.at || '').localeCompare(String(a.at || ''))); refresh('videos'); }, () => {});
@@ -1219,10 +1277,16 @@ const PAGES = {
     tick(); CH.paint();
   },
   lp(el){
-    el.innerHTML = `<div class="wrap lpwrap"><h1 class="ttl"><b>LP</b><span>${esc(D.lp.title || 'LP판')}</span></h1><p class="note">임시 화면 · LP 창 디자인은 나중에 바꿀 예정이에요</p>
-      <div class="player"><div class="sleeve"><img src="assets/lp.webp" alt="LP 자켓"></div><div class="disc" id="lpDisc"><i></i></div>
-      <div class="pinfo"><strong>${esc(musTitle() || '대장님 오리지널곡')}</strong><span>${musSrc() ? '사이트 BGM으로 재생 중인 곡이에요' : '음원 준비 중 · 지금은 테스트 음악이 나와요'}</span><button class="btn pri" id="lpPlay" aria-pressed="false">재생</button></div></div></div>`;
-    $('#lpPlay').onclick = () => lpToggle(); paintPlayer();
+    const L = plist(), cur = curTrack();
+    el.innerHTML = `<div class="wrap lpwrap"><h1 class="ttl"><b>PLAYLIST</b><span>플레이리스트</span></h1><p class="note">사이트 BGM으로 순서대로 재생돼요 · 곡을 누르면 그 곡부터 들려요</p>
+      <div class="player"><div class="sleeve"><img src="assets/lp.webp" alt="플레이리스트 자켓"></div><div class="disc" id="lpDisc"><i></i></div>
+      <div class="pinfo"><strong id="lpNow">${esc(cur ? musTitle() : '대장님 오리지널곡')}</strong><span>${L.length ? `${MUS.i + 1} / ${L.length}곡` : '아직 등록된 곡이 없어요 · 지금은 테스트 음악이 나와요'}</span>
+      <div class="pctl">${L.length > 1 ? '<button class="btn" id="lpPrev" aria-label="이전 곡">이전</button>' : ''}<button class="btn pri" id="lpPlay" aria-pressed="false">재생</button>${L.length > 1 ? '<button class="btn" id="lpNext" aria-label="다음 곡">다음</button>' : ''}</div></div></div>
+      ${L.length ? `<ul class="plist">${L.map((t, i) => `<li><button type="button" data-tr="${i}" class="${i === MUS.i ? 'on' : ''}"><i>${i === MUS.i ? '♪' : i + 1}</i>${esc(t.title || (ytId(t.url) ? '유튜브 음악 ' + (i + 1) : '곡 ' + (i + 1)))}</button></li>`).join('')}</ul>` : ''}</div>`;
+    $('#lpPlay').onclick = () => lpToggle();
+    const pv = $('#lpPrev'), nx = $('#lpNext'); if (pv) pv.onclick = () => musNext(-1); if (nx) nx.onclick = () => musNext(1);
+    el.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => musPlay(+b.dataset.tr));
+    paintPlayer();
   },
   archive(el){
     el.innerHTML = `<div class="wrap">${head('archive', '임시 화면 · 사진은 관리자 페이지에서 올리게 돼요')}
@@ -1596,6 +1660,31 @@ function iconForm(key, label){
   $('#imIcon').style.maxWidth = '220px';
   bindImgFields($('#mform'));
 }
+/* ---------- 벽 엽서: 누르면 엽서 이미지와 한 문장 ---------- */
+function openPostcard(){
+  const pc = D.postcard || {}, img = /^https:\/\//.test(pc.img || '') ? pc.img : 'assets/postcard-full.webp';
+  openModal(`<div class="pcwrap"><img src="${esc(img)}" alt="원더독 엽서" referrerpolicy="no-referrer">${pc.text ? `<p>${esc(pc.text)}</p>` : `<p class="pcnone">${ADMIN.on ? '아래 버튼으로 엽서에 한 문장을 적어 주세요.' : '아직 적힌 문장이 없어요.'}</p>`}</div>
+    <div class="acts"><button type="button" class="btn adm" id="pcEdit">엽서 수정</button><button type="button" class="btn pri" data-close>닫기</button></div>`, () => true);
+  $('#mform').classList.add('wide');
+  const ed = $('#pcEdit'); if (ed) ed.onclick = () => postcardForm();
+}
+function postcardForm(){
+  if (!ADMIN.on) return;
+  const pc = D.postcard || {};
+  openModal(`<h2>엽서 수정</h2><label class="fld">엽서에 적을 한 문장<textarea id="pcText" rows="2" maxlength="100">${esc(pc.text || '')}</textarea></label>
+    ${imgField('imPost', '엽서 이미지 (비워 두면 기본 엽서)', pc.img, '1527/956')}
+    ${pc.img ? '<label class="chk"><input type="checkbox" id="pcReset">기본 엽서 이미지로 되돌리기</label>' : ''}
+    <p class="err" id="pcErr"></p><div class="acts"><button type="button" class="btn" data-close>취소</button><button class="btn pri" id="pcSave">저장</button></div>`, async () => {
+    const data = {text: $('#pcText').value.trim().slice(0, 100), img: ($('#pcReset') && $('#pcReset').checked) ? '' : (pc.img || '')};
+    const f = $('#imPost').file;
+    if (f) { $('#pcSave').disabled = true; $('#pcErr').textContent = '이미지를 올리는 중…'; try { data.img = await uploadImg(f, 1600); } catch (e) { $('#pcSave').disabled = false; $('#pcErr').textContent = (e && e.message) || '올리지 못했어요.'; return false; } }
+    const ok = await write(d => d.doc('postcard/main').set(data), '엽서를 저장했어요.');
+    if (ok) setTimeout(openPostcard, 30);
+    return ok;
+  });
+  $('#mform').classList.add('wide');
+  bindImgFields($('#mform'));
+}
 function closeProfile(){ $('#prof').classList.remove('on'); setTimeout(() => MV.place(), 0); }
 $('#prof').addEventListener('click', e => { if (e.target.id === 'prof' || e.target.closest('[data-pclose]')) closeProfile(); });
 
@@ -1947,7 +2036,7 @@ const GAME = {
 // 관리자 모드의 "LP · 날씨"에서 켜고 끄며, 음원을 올리지 않으면 합성 테스트 음악이 나온다.
 let assets = null;
 (async () => { try { assets = window.claude && window.claude.use ? await window.claude.use('assets') : null; } catch (e) { assets = null; } })();
-const SITE = () => ({founded: D.founded, seeded: true, lpOn: D.lp.on, lpTitle: D.lp.title, lpUrl: D.lp.url, lpId: D.lp.id, weather: D.weather, bgm: D.bgm, bgmTitle: D.bgmTitle});
+const SITE = () => ({founded: D.founded, seeded: true, lpOn: D.lp.on, lpTitle: D.lp.title, lpUrl: D.lp.url, lpId: D.lp.id, lpList: D.lp.list || [], weather: D.weather, bgm: D.bgm, bgmTitle: D.bgmTitle});
 const LP = {playing: false, audio: null, notesT: 0};
 function paintLP(){ const o = objs.find(x => x.name === 'lp'); if (o) o.el.classList.toggle('off', !D.lp.on); if (typeof paintMenu === 'function') paintMenu(); }
 // LP 재생 버튼 = 사이트 음악 재생/멈춤. 곡이 없으면 합성 테스트 음악.
@@ -1966,34 +2055,41 @@ function lpStop(){
 }
 const lpOn = () => musSrc() ? MUS.playing : LP.playing;
 function lpToggle(){ lpOn() ? lpStop() : lpStart(); }
-function paintPlayer(){ const on = lpOn(); const b = document.getElementById('lpPlay'); if (b) { b.textContent = on ? '멈추기' : '재생'; b.setAttribute('aria-pressed', on); } const d = document.getElementById('lpDisc'); if (d) d.classList.toggle('spin', on); }
+function paintPlayer(){ const on = lpOn(); const b = document.getElementById('lpPlay'); if (b) { b.textContent = on ? '멈추기' : '재생'; b.setAttribute('aria-pressed', on); } const d = document.getElementById('lpDisc'); if (d) d.classList.toggle('spin', on);
+  const now = document.getElementById('lpNow'); if (now && curTrack()) { now.textContent = musTitle(); const sp = now.nextElementSibling; if (sp) sp.textContent = `${MUS.i + 1} / ${plist().length}곡`; }
+  document.querySelectorAll('[data-tr]').forEach(x => { const i = +x.dataset.tr, on2 = i === MUS.i; x.classList.toggle('on', on2); x.querySelector('i').textContent = on2 ? '♪' : i + 1; }); }
 function decoForm(){
   const W_OPTS = [['auto', '자동 (계절)'], ['snow', '눈'], ['rain', '비'], ['petals', '벚꽃'], ['leaves', '낙엽'], ['none', '없음']];
-  openModal(`<h2>LP(BGM) · 날씨</h2>
-    <label class="chk"><input type="checkbox" id="lpOn"${D.lp.on ? ' checked' : ''}>선반 위 LP판 보이기 (누르면 LP 창이 열려요 · BGM 재생과는 따로예요)</label>
-    <label class="fld">곡 제목 <span class="note" style="font-weight:500">(스피커 음량 막대 위에 흘러가요)</span><input id="lpTitle" maxlength="60" value="${esc(D.lp.title || (!D.lp.url ? D.bgmTitle : ''))}" placeholder="예: 대장님 오리지널곡"></label>
-    <label class="fld">곡 링크 <span class="note" style="font-weight:500">(유튜브 링크 또는 음원 파일 주소 · 사이트에 들어오면 BGM으로 반복 재생돼요)</span><input id="lpUrl" type="url" value="${esc(musSrc())}" placeholder="https://www.youtube.com/watch?v=… 또는 https://….mp3"></label>
-    <label class="fld">또는 음원 파일 올리기<input id="lpFile" type="file" accept="audio/*,video/mp4"><span class="note" style="font-weight:500">파일을 고르면 위 링크 대신 이 파일이 쓰여요. 링크를 비우면 BGM이 꺼져요.${assets || REST ? '' : ' (이 화면에서는 파일을 올릴 수 없어요.)'}</span></label>
+  const row = (t, i) => `<div class="plrow"><b>${i + 1}</b><input class="pT" maxlength="60" placeholder="곡 제목" value="${esc(t ? t.title || '' : '')}"><input class="pU" type="url" placeholder="https://www.youtube.com/watch?v=… 또는 https://….mp3" value="${esc(t ? t.url || '' : '')}"><button type="button" class="btn ex" aria-label="이 곡 빼기">×</button></div>`;
+  openModal(`<h2>플레이리스트 · 날씨</h2>
+    <label class="chk"><input type="checkbox" id="lpOn"${D.lp.on ? ' checked' : ''}>선반 위 레코드 보이기 (누르면 플레이리스트 창이 열려요)</label>
+    <div class="fld" style="margin-bottom:6px">플레이리스트 <span class="note" style="font-weight:500">(유튜브 링크나 음원 파일 주소 · 사이트 BGM으로 위에서부터 차례로 재생돼요)</span></div>
+    <div class="plrows" id="plRows">${plist().map(row).join('')}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><button type="button" class="btn" id="plAdd">+ 곡 추가</button><label class="btn" style="cursor:pointer">음원 파일 올려서 추가<input type="file" id="plFile" accept="audio/*,video/mp4" hidden></label></div>
     <label class="fld">창밖 날씨<select id="wxSel">${W_OPTS.map(([k, l]) => `<option value="${k}"${D.weather === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
     <p class="err" id="lpErr"></p><div class="acts"><button type="button" class="btn" data-close>취소</button><button class="btn pri" id="lpSave">저장</button></div>`, async () => {
-    const f = $('#lpFile').files[0], link = $('#lpUrl').value.trim(), lp = {...D.lp, on: $('#lpOn').checked, title: $('#lpTitle').value.trim()};
-    if (link && !/^https:\/\//.test(link)) { $('#lpErr').textContent = '곡 링크는 https://로 시작해야 해요.'; return false; }
-    if (link !== musSrc()) { lp.url = link; lp.id = ''; }
-    if (f) {
-      if (!assets && !REST) { $('#lpErr').textContent = '파일을 올릴 수 없는 화면이에요.'; return false; }
-      $('#lpSave').disabled = true; $('#lpErr').textContent = '음원을 올리는 중이에요…';
-      try { if (REST) { const r = await api('POST', '/api/upload', f, f.type || 'audio/mpeg'); lp.url = r.url; lp.id = ''; } else { const r = await assets.upload(f); lp.url = r.url || ('/_blob/' + r.id); lp.id = r.id; } }
-      catch (e) { $('#lpSave').disabled = false; $('#lpErr').textContent = (e && e.message) || '음원을 올리지 못했어요.'; return false; }
-    }
-    const prev = {lp: D.lp, weather: D.weather, bgm: D.bgm, bgmTitle: D.bgmTitle};
-    D.lp = lp; D.weather = $('#wxSel').value; D.bgm = ''; D.bgmTitle = '';
+    const list = [...document.querySelectorAll('#plRows .plrow')].map(r => ({title: r.querySelector('.pT').value.trim(), url: r.querySelector('.pU').value.trim()})).filter(t => t.title || t.url);
+    if (list.some(t => !/^https:\/\//.test(t.url))) { $('#lpErr').textContent = '곡 링크는 https://로 시작해야 해요.'; return false; }
+    const curUrl = musSrc();
+    D.lp = {...D.lp, on: $('#lpOn').checked, list, url: '', title: '', id: ''}; D.weather = $('#wxSel').value; D.bgm = ''; D.bgmTitle = '';
+    const ni = list.findIndex(t => t.url === curUrl); MUS.i = ni >= 0 ? ni : 0;
     const ok = await write(d => d.doc('settings/site').set(SITE()), '저장했어요.');
-    if (!ok) { D.lp = prev.lp; D.weather = prev.weather; D.bgm = prev.bgm; D.bgmTitle = prev.bgmTitle; }
-    sndSync(); paintSound();
-    if (LP.playing) lpStop();
-    paintLP(); WX.set();
+    sndSync(); paintSound(); paintPlayer(); paintLP(); WX.set();
     return ok;
   });
+  $('#mform').classList.add('wide');
+  const renum = () => document.querySelectorAll('#plRows .plrow').forEach((r, i) => { r.querySelector('b').textContent = i + 1; r.querySelector('.ex').onclick = () => { r.remove(); renum(); }; });
+  $('#plAdd').onclick = () => { $('#plRows').insertAdjacentHTML('beforeend', row(null, 0)); renum(); $('#plRows .plrow:last-child .pT').focus(); };
+  $('#plFile').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    if (!assets && !REST) { $('#lpErr').textContent = '파일을 올릴 수 없는 화면이에요.'; return; }
+    $('#lpErr').textContent = '음원을 올리는 중이에요…';
+    try { let url; if (REST) url = (await api('POST', '/api/upload', f, f.type || 'audio/mpeg')).url; else { const r = await assets.upload(f); url = r.url || ('/_blob/' + r.id); }
+      $('#plRows').insertAdjacentHTML('beforeend', row({title: f.name.replace(/\.[^.]+$/, ''), url}, 0)); renum(); $('#lpErr').textContent = ''; }
+    catch (err) { $('#lpErr').textContent = (err && err.message) || '음원을 올리지 못했어요.'; }
+    e.target.value = '';
+  };
+  renum();
 }
 
 /* ================= 창밖 날씨 ================= */
@@ -2004,12 +2100,12 @@ const WX = {
   set(){ const m = D.weather === 'auto' || !D.weather ? this.auto() : D.weather; if (m === this.mode) return; this.mode = m; this.init(); },
   init(){
     this.cv = $('#wx'); this.g = this.cv.getContext('2d'); this.g.setTransform(2, 0, 0, 2, 0, 0);
-    const n = {snow: 130, rain: 70, petals: 26, leaves: 22, none: 0}[this.mode] || 0;
+    const n = {snow: 260, rain: 140, petals: 50, leaves: 44, none: 0}[this.mode] || 0;
     this.parts = Array.from({length: n}, () => this.spawn(true));
-    this.g.clearRect(0, 0, 290, 600);
+    this.g.clearRect(0, 0, 600, 570);
   },
   spawn(any){
-    const z = Math.random(), p = {x: Math.random() * 300 - 5, y: any ? Math.random() * 600 : -10, z, ph: Math.random() * 6.28, rot: Math.random() * 6.28};
+    const z = Math.random(), p = {x: Math.random() * 620 - 10, y: any ? Math.random() * 570 : -10, z, ph: Math.random() * 6.28, rot: Math.random() * 6.28};
     if (this.mode === 'snow') { p.r = 1.1 + z * 2.3; p.vy = .3 + z * .8; p.vx = -.1 - z * .15; }
     else if (this.mode === 'rain') { p.len = 8 + z * 10; p.vy = 6 + z * 5; p.vx = -1.2; }
     else if (this.mode === 'petals') { p.r = 2.2 + z * 2; p.vy = .35 + z * .5; p.vx = .3 + z * .3; p.c = Math.random() < .5 ? '255,196,214' : '255,222,232'; }
@@ -2018,11 +2114,11 @@ const WX = {
   },
   step(t){
     if (!this.g || !this.parts.length) return;
-    const g = this.g; g.clearRect(0, 0, 290, 600);
+    const g = this.g; g.clearRect(0, 0, 600, 570);
     for (const p of this.parts) {
       p.ph += .02; p.rot += .03;
       p.x += p.vx + (this.mode === 'rain' ? 0 : Math.sin(p.ph) * (this.mode === 'snow' ? .25 : .6)); p.y += p.vy;
-      if (p.y > 610 || p.x < -20 || p.x > 310) Object.assign(p, this.spawn(false));
+      if (p.y > 580 || p.x < -20 || p.x > 630) Object.assign(p, this.spawn(false));
       if (this.mode === 'snow') { g.fillStyle = `rgba(255,255,255,${.55 + p.z * .4})`; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.283); g.fill(); }
       else if (this.mode === 'rain') { g.strokeStyle = `rgba(220,225,255,${.25 + p.z * .25})`; g.lineWidth = .8 + p.z * .6; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x + p.vx * 2, p.y + p.len); g.stroke(); }
       else { g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.fillStyle = `rgba(${p.c},.9)`; g.beginPath(); g.ellipse(0, 0, p.r, p.r * .55, 0, 0, 6.283); g.fill(); g.restore(); }
@@ -2037,7 +2133,7 @@ requestAnimationFrame(loop);
 (async () => {
   let L = LAYOUT_FALLBACK;
   try { const r = await fetch('assets/layout.json'); if (r.ok) L = await r.json(); } catch (e) {}
-  objs = L.objects.concat([CONTROLLER, LPOBJ]).map(buildObj); paintLP();
+  objs = (L.width === 2560 ? L.objects : LAYOUT_FALLBACK.objects).concat([CONTROLLER, LPOBJ, POSTOBJ]).map(buildObj); paintLP();
   const cake = document.createElement('img'); cake.id = 'cake'; cake.alt = ''; cake.src = 'assets/cake.webp'; world.insertBefore(cake, $('#neondim'));
   const imgs = [world.querySelector('img.bg'), neon, ...objs.map(x => x.img)];
   let n = 0;
