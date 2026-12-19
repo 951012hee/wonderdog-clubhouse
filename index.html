@@ -895,7 +895,8 @@ async function restWrite(fn, okMsg){
     const next = JSON.parse(JSON.stringify(S)); applyOps(next, ops);
     try {
       const d = await api('PUT', '/api/state', {rev: S.rev || 0, state: next});
-      next.rev = d && d.rev != null ? d.rev : (S.rev || 0) + 1; S = next; applyState(); okMsg && toast(okMsg); return true;
+      if (d && d.state && typeof d.state === 'object') S = d.state; else { next.rev = d && d.rev != null ? d.rev : (S.rev || 0) + 1; S = next; }
+      applyState(); okMsg && toast(okMsg); return true;
     } catch (e) {
       if (e.status === 401) { toast('관리자 비밀번호가 맞지 않아요. 다시 로그인해 주세요.'); return false; }
       if (tries === 0) { await loadState(); continue; }
