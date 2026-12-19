@@ -155,10 +155,18 @@ body.admin #adminDoor{display:none}
 .chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14px;font-weight:700;cursor:pointer}
 .chk input{width:18px;height:18px}
 .who{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.withs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:14px}
+.wsel{display:inline-flex;align-items:center;border:1px solid rgba(42,34,56,.25);border-radius:12px;background:#fff;overflow:hidden}
+.wsel select{min-height:40px;padding:0 6px 0 10px;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--ink)}
+.wsel .wx{width:32px;min-height:40px;border:0;border-left:1px solid rgba(42,34,56,.12);background:none;font-size:18px;cursor:pointer;color:var(--ink)}
+.wadd{width:40px;height:40px;border-radius:50%;border:1px dashed rgba(42,34,56,.4);background:#fff;font-size:22px;line-height:1;font-weight:700;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+[hidden]{display:none!important}
+#ytbgm{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none;overflow:hidden}
+#ytbgm iframe{width:200px;height:120px;border:0}
 .who label{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:14px;border:1px solid rgba(42,34,56,.2);font-size:13px;font-weight:600;cursor:pointer}
 .who input{accent-color:var(--orange)}
 .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
-.btn{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid rgba(42,34,56,.25);background:none;font-weight:700;font-size:14px;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:6px;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid rgba(42,34,56,.25);background:none;font-weight:700;font-size:14px;cursor:pointer}
 .btn.pri{background:var(--orange);border-color:var(--orange);color:var(--navy)}
 .btn.del{color:#c43b2a;border-color:rgba(196,59,42,.4);margin-right:auto}
 .err{color:#c43b2a;font-size:13px;font-weight:700;min-height:18px;margin:0 0 6px}
@@ -176,7 +184,7 @@ body.admin #adminDoor{display:none}
 <div id="tip" aria-hidden="true"><b></b><span></span></div>
 <div id="load"><div><p>WONDERDOG</p><i id="bar"></i></div></div>
 <button id="adminDoor" aria-label="관리자 로그인"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
-<div id="adminPill"><span>관리자 모드</span><button id="decoBtn" type="button">BGM · LP · 날씨</button><button id="cakeBtn" type="button">케이크 보기</button><button id="adminOut" type="button">나가기</button></div>
+<div id="adminPill"><span>관리자 모드</span><button id="decoBtn" type="button">LP(BGM) · 날씨</button><button id="cakeBtn" type="button">케이크 보기</button><button id="adminOut" type="button">나가기</button></div>
 <div id="toast" role="status"></div>
 <div class="modal" id="modal"><form id="mform" novalidate></form></div>
 <div id="prof"></div>
@@ -202,6 +210,9 @@ body.admin #adminDoor{display:none}
 .adm{display:none}
 body.admin .adm{display:inline-flex}
 body:not(.admin) .adm{display:none!important}
+button,.tab,.eb,.chip{text-align:center}
+a.btn{text-decoration:none;color:inherit}
+a.btn.pri{color:#171426}
 .modal form.wide{width:min(640px,100%)}
 .imgf{position:relative;border:2px dashed rgba(42,34,56,.3);border-radius:12px;background:#fff;overflow:hidden;cursor:pointer;outline:none;min-height:120px;max-height:220px;display:grid;place-items:center}
 .imgf:focus,.imgf.cur{border-color:var(--orange);box-shadow:0 0 0 3px rgba(240,138,29,.25)}
@@ -214,7 +225,7 @@ body:not(.admin) .adm{display:none!important}
 .imgf.has .imgh{position:absolute;right:8px;bottom:8px;padding:6px 10px}
 .imgf.has .imgh b{display:none}
 .cropbox{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:-2px 0 14px}
-.crop{position:relative;width:220px;height:220px;border-radius:10px;overflow:hidden;background:#1c1830;cursor:grab;touch-action:none;flex:none}
+.crop{position:relative;width:220px;height:220px;border-radius:10px;overflow:hidden;background:var(--mc,#1c1830);cursor:grab;touch-action:none;flex:none}
 .crop:active{cursor:grabbing}
 .crop img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .crop i{position:absolute;inset:0;border:2px solid rgba(255,255,255,.85);border-radius:10px;pointer-events:none;box-shadow:inset 0 0 0 9999px rgba(0,0,0,0)}
@@ -421,14 +432,24 @@ body:not(.admin) .adm{display:none!important}
 .rhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;margin:14px 0}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;align-items:start}
 .win.rec{margin:0;max-width:none}
-.win .cnt{margin-left:auto;font-size:12px;opacity:.75}
+.win.rec header{font-size:18px;font-weight:800;padding:10px 8px 10px 12px;cursor:pointer;user-select:none}
+.win.rec header .rt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.win.rec header .fold{display:grid;place-items:center;width:36px;height:36px;margin-left:4px;border:0;border-radius:10px;background:rgba(255,255,255,.35);color:#171426;cursor:pointer;flex:none}
+.win.rec header .fold svg{transition:transform .2s}
+.win.rec.closed header .fold svg{transform:rotate(-90deg)}
+.win.rec.closed>div{display:none}
+.win .cnt{margin-left:auto;font-size:13px;opacity:.75;flex:none}
 .rnote{margin:0 0 10px;font-size:14px;opacity:.75}
-.rlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.rlist li{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:10px;background:color-mix(in srgb,var(--mc) 14%,#fff);border-left:4px solid var(--mc)}
-.rlist li.none{border:0;background:none;opacity:.6;font-size:14px}
+.rlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+@media (max-width:420px){.rlist{grid-template-columns:1fr}}
+.rlist li{display:flex;align-items:center;gap:6px;min-width:0;min-height:42px;padding:4px 10px 4px 4px;border-radius:10px;background:color-mix(in srgb,var(--mc) 14%,#fff);border-left:4px solid var(--mc)}
+.rlist li.none{grid-column:1/-1;border:0;background:none;opacity:.6;font-size:14px}
 .rchk{display:grid;place-items:center;width:32px;height:32px;cursor:pointer}
-.rchk input{width:20px;height:20px;accent-color:var(--orange)}
-.rlist a{font-weight:800;color:var(--ink);text-decoration:none;font-size:15px}
+.rchk input{appearance:none;-webkit-appearance:none;margin:0;padding:0;flex:none;box-sizing:border-box;width:22px;height:22px;min-width:22px;min-height:22px;max-height:22px;border-radius:50%;border:2px solid color-mix(in srgb,var(--mc) 70%,#171426);background:#fff;display:grid;place-items:center;cursor:pointer;transition:background .15s}
+.rchk input:checked{background:var(--orange);border-color:var(--orange)}
+.rchk input:checked::after{content:'';width:6px;height:11px;margin-top:-2px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.rchk input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.rlist a,.rlist li>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800;color:var(--ink);text-decoration:none;font-size:15px}
 .rlist a:hover{text-decoration:underline}
 .rlist li:has(input:checked) a,.rlist li:has(input:checked) span{opacity:.5;text-decoration:line-through}
 .erow{display:grid;grid-template-columns:120px 1fr 44px;gap:6px;margin-bottom:6px}
@@ -679,9 +700,11 @@ function computeBase(){
   const bx0 = 110, bx1 = 1905, by0 = 60, by1 = 1065;
   const cover = Math.max(vw / W, vh / H);
   // 가로로 넓은 화면은 빈 곳 없이 꽉 채운다(위아래가 조금 잘릴 수 있음). 4:3처럼 좁은 화면만 사물이 모두 보이게 줄인다.
-  let s = vw / vh >= 1.45 ? cover : Math.min(cover, Math.min(vw / (bx1 - bx0), vh / (by1 - by0)));
+  // 가로로 넓은 화면: 위 LP판(y≈15)부터 아래 바구니(y≈1058)까지 세로로 다 들어오게 맞춘다. 남는 양옆은 흐린 배경(#fill)이 채운다.
+  const wide = vw / vh >= 1.45, top = 12, bot = 1062;
+  let s = wide ? Math.min(cover, vh / (bot - top)) : Math.min(cover, Math.min(vw / (bx1 - bx0), vh / (by1 - by0)));
   if (vw < vh) s = Math.max(s, vh / H);
-  base = clampCam({cx:(bx0 + bx1) / 2, cy:(by0 + by1) / 2, s});
+  base = clampCam({cx: wide ? W / 2 : (bx0 + bx1) / 2, cy: wide ? (top + bot) / 2 : (by0 + by1) / 2, s});
 }
 function clampCam(c){
   const hw = vw / 2 / c.s, hh = vh / 2 / c.s;
@@ -871,27 +894,60 @@ $('#menu').addEventListener('click', () => menu(false));
 // 브라우저는 사용자가 한 번도 누르지 않은 페이지의 소리 자동 재생을 막는 경우가 많아서, 막히면 첫 클릭·터치·키 입력 때 시작한다.
 const SND = {vol: .5, muted: false, el: null, wasPlaying: false};
 try { const v = localStorage.getItem('wd-vol'); if (v !== null && !isNaN(+v)) SND.vol = Math.min(1, Math.max(0, +v)); SND.muted = localStorage.getItem('wd-mute') === '1'; } catch (e) {}
-function sndWant(){ const h = location.hash.slice(1); return !!D.bgm && !SND.muted && SND.vol > 0 && h !== 'minigames' && !(typeof LP !== 'undefined' && LP.playing) && !(MV && MV.ids.length); }
+// 음악 = LP판에 등록한 곡(링크). 음원 파일 주소와 유튜브 링크 둘 다 된다. 사이트 BGM으로 자동 재생된다.
+const MUS = {kind: '', src: '', el: null, yt: null, ytReady: false, playing: false, paused: false, ytTitle: ''};
+const ytId = u => { const m = String(u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/); return m ? m[1] : ''; };
+const musSrc = () => (D.lp && D.lp.url) || D.bgm || '';
+function musTitle(){
+  const t = (D.lp && D.lp.url ? D.lp.title : '') || D.bgmTitle || MUS.ytTitle; if (t) return t;
+  const u = musSrc(); if (!u) return ''; if (ytId(u)) return '유튜브 음악';
+  try { return decodeURIComponent(u.split(/[?#]/)[0].split('/').pop()).replace(/\.[a-z0-9]{2,4}$/i, ''); } catch (e) { return 'BGM'; }
+}
+function musEnsure(){
+  const src = musSrc(); if (src === MUS.src) return;
+  if (MUS.el) { MUS.el.pause(); MUS.el = null; }
+  if (MUS.yt) { try { MUS.yt.destroy(); } catch (e) {} MUS.yt = null; }
+  MUS.ytReady = false; MUS.playing = false; MUS.ytTitle = ''; const host = $('#ytbgm'); if (host) host.innerHTML = '';
+  MUS.src = src; MUS.kind = !src ? '' : ytId(src) ? 'yt' : 'audio';
+  if (MUS.kind === 'audio') { const a = MUS.el = new Audio(src); a.loop = true; a.preload = 'auto';
+    a.onplay = () => { MUS.playing = true; paintPlayer(); }; a.onpause = () => { MUS.playing = false; paintPlayer(); }; }
+  if (MUS.kind === 'yt') ytLoad(ytId(src));
+}
+function ytLoad(id){
+  let host = $('#ytbgm'); if (!host) { host = document.createElement('div'); host.id = 'ytbgm'; host.setAttribute('aria-hidden', 'true'); document.body.appendChild(host); }
+  const f = document.createElement('iframe');
+  f.src = `https://www.youtube.com/embed/${id}?enablejsapi=1&controls=0&loop=1&playlist=${id}&playsinline=1&origin=${encodeURIComponent(location.origin)}`;
+  f.allow = 'autoplay; encrypted-media'; f.title = '배경 음악'; f.tabIndex = -1; host.appendChild(f);
+  const mk = () => { if (!f.isConnected) return;
+    MUS.yt = new YT.Player(f, {events: {
+      onReady: () => { MUS.ytReady = true; try { MUS.ytTitle = (MUS.yt.getVideoData() || {}).title || ''; } catch (e) {} paintSound(); sndSync(); },
+      onStateChange: e => { MUS.playing = e.data === 1; if (e.data === 0) { MUS.yt.seekTo(0); MUS.yt.playVideo(); } paintPlayer(); }
+    }}); };
+  if (window.YT && YT.Player) mk();
+  else { (window._ytq = window._ytq || []).push(mk);
+    if (!document.getElementById('ytapi')) { window.onYouTubeIframeAPIReady = () => (window._ytq || []).splice(0).forEach(g => g());
+      const sc = document.createElement('script'); sc.id = 'ytapi'; sc.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(sc); } }
+}
+function sndWant(){ const h = location.hash.slice(1); return !!musSrc() && !SND.muted && SND.vol > 0 && !MUS.paused && h !== 'minigames' && !(MV && MV.ids.length); }
 function sndSync(){
   if (typeof AU !== 'undefined' && AU.master) AU.master.gain.value = SND.muted ? 0 : .7 * Math.min(1, SND.vol * 2);
-  if (!D.bgm) { if (SND.el) SND.el.pause(); return; }
-  if (!SND.el || SND.el.dataset.src !== D.bgm) { if (SND.el) SND.el.pause(); SND.el = new Audio(D.bgm); SND.el.loop = true; SND.el.preload = 'auto'; SND.el.dataset.src = D.bgm; }
-  SND.el.volume = SND.vol;
-  if (sndWant()) { if (SND.el.paused) SND.el.play().catch(() => {}); } else SND.el.pause();
+  musEnsure();
+  const want = sndWant();
+  if (MUS.kind === 'audio') { MUS.el.volume = SND.vol; if (want) { if (MUS.el.paused) MUS.el.play().catch(() => {}); } else if (!MUS.el.paused) MUS.el.pause(); }
+  else if (MUS.kind === 'yt' && MUS.ytReady) { try { MUS.yt.setVolume(Math.round(SND.vol * 100)); const st = MUS.yt.getPlayerState(); if (want) { if (st !== 1 && st !== 3) MUS.yt.playVideo(); } else if (st === 1 || st === 3) MUS.yt.pauseVideo(); } catch (e) {} }
 }
 function paintSound(){
   const on = !SND.muted && SND.vol > 0;
   $('#snd').setAttribute('aria-pressed', on); $('#snd').setAttribute('aria-label', on ? '음소거' : '음소거 해제');
   $('#sndwave').setAttribute('opacity', on ? 1 : .25); $('#sndx').style.display = on ? 'none' : '';
   $('#volR').value = Math.round(SND.vol * 100); $('#volO').textContent = Math.round(SND.vol * 100);
-  let t = D.bgmTitle || ''; if (!t && D.bgm) { try { t = decodeURIComponent(D.bgm.split(/[?#]/)[0].split('/').pop()).replace(/\.[a-z0-9]{2,4}$/i, ''); } catch (e) { t = 'BGM'; } }
-  const el = $('#bgmT'), txt = D.bgm ? '♪ ' + t : '등록된 BGM이 없어요'; if (el.textContent !== txt) el.textContent = txt;
+  const el = $('#bgmT'), txt = musSrc() ? '♪ ' + musTitle() : '등록된 BGM이 없어요'; if (el.textContent !== txt) el.textContent = txt;
 }
-['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { SND.wasPlaying = !!(SND.el && !SND.el.paused); if (!SND.wasPlaying) sndSync(); }, {capture: true, passive: true}));
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { SND.wasPlaying = MUS.playing; if (!SND.wasPlaying) sndSync(); }, {capture: true, passive: true}));
 $('#snd').addEventListener('click', () => {
   const w = $('#snd').parentNode; w.classList.add('show'); clearTimeout(SND.showT); SND.showT = setTimeout(() => w.classList.remove('show'), 3500);
   // 자동 재생이 막혀 있던 상태에서 누른 첫 클릭은 "켜기"로 처리한다.
-  if (!SND.kicked && !SND.muted && !SND.wasPlaying && D.bgm && SND.vol > 0) { SND.kicked = true; sndSync(); paintSound(); return; }
+  if (!SND.kicked && !SND.muted && !SND.wasPlaying && musSrc() && !MUS.paused && SND.vol > 0) { SND.kicked = true; sndSync(); paintSound(); return; }
   SND.kicked = true;
   if (SND.vol === 0) { SND.vol = .5; SND.muted = false; } else SND.muted = !SND.muted;
   try { localStorage.setItem('wd-mute', SND.muted ? '1' : '0'); localStorage.setItem('wd-vol', SND.vol); } catch (e) {}
@@ -933,7 +989,7 @@ function bdayMD(s){
   return m ? pad(+m[1]) + '-' + pad(+m[2]) : '';
 }
 const MAIN_COLOR = '#ffd584';
-const OFF_COLOR = '#c3c8d4';
+const OFF_COLOR = '#c4c4c4';
 const colorOf = e => isOff(e) ? OFF_COLOR : e.bday ? '#ff8fb1' : e.category === 'main' ? MAIN_COLOR : (member(e.category)?.color || e.color || '#b49aff');
 const isOff = e => e.off === true || /휴방/.test(e.title || '');
 const labelOf = e => { if (e.category === 'main' || e.group || e.bday) return e.title; const m = member(e.category); return m ? `${m.name} · ${e.title}` : e.title; };
@@ -1165,7 +1221,7 @@ const PAGES = {
   lp(el){
     el.innerHTML = `<div class="wrap lpwrap"><h1 class="ttl"><b>LP</b><span>${esc(D.lp.title || 'LP판')}</span></h1><p class="note">임시 화면 · LP 창 디자인은 나중에 바꿀 예정이에요</p>
       <div class="player"><div class="sleeve"><img src="assets/lp.webp" alt="LP 자켓"></div><div class="disc" id="lpDisc"><i></i></div>
-      <div class="pinfo"><strong>${esc(D.lp.title || '대장님 오리지널곡')}</strong><span>${D.lp.url ? '원더독 LP' : '음원 준비 중 · 지금은 테스트 음악이 나와요'}</span><button class="btn pri" id="lpPlay" aria-pressed="false">재생</button></div></div></div>`;
+      <div class="pinfo"><strong>${esc(musTitle() || '대장님 오리지널곡')}</strong><span>${musSrc() ? '사이트 BGM으로 재생 중인 곡이에요' : '음원 준비 중 · 지금은 테스트 음악이 나와요'}</span><button class="btn pri" id="lpPlay" aria-pressed="false">재생</button></div></div></div>`;
     $('#lpPlay').onclick = () => lpToggle(); paintPlayer();
   },
   archive(el){
@@ -1253,6 +1309,7 @@ const CH = {
   tab: 'multi', live: null, liveErr: false,
   checks: (() => { try { return JSON.parse(localStorage.getItem('wd-rec-checks') || '{}'); } catch (e) { return {}; } })(),
   saveChecks(){ try { localStorage.setItem('wd-rec-checks', JSON.stringify(this.checks)); } catch (e) {} },
+  folds: (() => { try { return JSON.parse(localStorage.getItem('wd-rec-fold') || '{}'); } catch (e) { return {}; } })(),
   async loadLive(){
     // 정식 사이트(Vercel)에서는 이전 사이트의 /api/live 가 SOOP 방송 상태를 알려 준다.
     try {
@@ -1290,12 +1347,13 @@ const CH = {
       const recs = D.recs.slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || String(a.at || '').localeCompare(String(b.at || '')));
       box.innerHTML = `<div class="rhead"><p class="note" style="color:#fff">멤버 이름을 누르면 신청 링크로 이동해요. 체크 표시는 이 기기에만 저장되는 나만의 기록이에요.</p><button class="btn pri adm" id="recAdd">+ 컨텐츠 추가</button></div>
         ${recs.length ? `<div class="rgrid">${recs.map(r => { const done = (r.entries || []).filter(x => this.checks[r.id + ':' + x.member]).length;
-          return `<section class="win rec"><header><i></i><i></i><i></i>&nbsp;${esc(r.title)}<span class="cnt">${done}/${(r.entries || []).length}</span></header><div>
-            ${r.note ? `<p class="rnote">${esc(r.note)}</p>` : ''}
+          const closed = !!this.folds[r.id];
+          return `<section class="win rec${closed ? ' closed' : ''}"><header data-fold="${esc(r.id)}"><i></i><i></i><i></i>&nbsp;<span class="rt">${esc(r.title)}</span><span class="cnt">${done}/${(r.entries || []).length}</span><button type="button" class="fold" aria-expanded="${!closed}" aria-label="${esc(r.title)} ${closed ? '펼치기' : '접기'}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></header><div>
             <ul class="rlist">${(r.entries || []).map(x => { const m = member(x.member), key = r.id + ':' + x.member, url = /^https:\/\//.test(x.url || '') ? x.url : '';
               return `<li style="--mc:${m?.color || '#b49aff'}"><label class="rchk"><input type="checkbox" data-chk="${esc(key)}"${this.checks[key] ? ' checked' : ''} aria-label="${esc(m?.name || x.member)} 추천 완료"></label>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(m?.name || x.member)}</a>` : `<span>${esc(m?.name || x.member)}</span>`}</li>`; }).join('') || '<li class="none">아직 신청한 멤버가 없어요</li>'}</ul>
             <div class="adm" style="gap:6px;margin-top:10px"><button class="btn" data-redit="${esc(r.id)}">수정</button></div></div></section>`; }).join('')}</div>`
         : `<div class="offair"><b>아직 등록된 컨텐츠가 없어요</b><span>${ADMIN.on ? '위의 버튼으로 컨텐츠를 추가해 주세요.' : '곧 추천 컨텐츠가 올라와요.'}</span></div>`}`;
+      box.querySelectorAll('[data-fold]').forEach(h => h.onclick = () => { const id = h.dataset.fold; if (this.folds[id]) delete this.folds[id]; else this.folds[id] = 1; try { localStorage.setItem('wd-rec-fold', JSON.stringify(this.folds)); } catch (e) {} this.paint(); });
       box.querySelectorAll('[data-chk]').forEach(c => c.onchange = () => { if (c.checked) this.checks[c.dataset.chk] = 1; else delete this.checks[c.dataset.chk]; this.saveChecks(); this.paint(); });
       const add = box.querySelector('#recAdd'); if (add) add.onclick = () => this.form();
       box.querySelectorAll('[data-redit]').forEach(b => b.onclick = () => this.form(D.recs.find(x => x.id === b.dataset.redit)));
@@ -1306,7 +1364,6 @@ const CH = {
     const row = x => `<div class="erow"><select class="eM"><option value="">멤버 선택</option>${PEOPLE.map(m => `<option value="${m.id}"${x && x.member === m.id ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select><input class="eU" type="url" placeholder="https://… (신청 링크)" value="${esc(x ? x.url || '' : '')}"><button type="button" class="btn ex" aria-label="이 줄 지우기">×</button></div>`;
     openModal(`<h2>${r ? '컨텐츠 수정' : '컨텐츠 추가'}</h2>
       <label class="fld">컨텐츠 이름<input id="rTitle" maxlength="40" value="${esc(e.title)}"></label>
-      <label class="fld">설명<input id="rNote" maxlength="120" value="${esc(e.note || '')}"></label>
       <div class="fld" style="margin-bottom:6px">신청한 멤버와 링크</div><div id="eRows">${(e.entries.length ? e.entries : [null]).map(row).join('')}</div>
       <button type="button" class="btn" id="eAdd" style="margin-bottom:12px">+ 멤버 추가</button>
       <p class="err" id="rErr"></p>
@@ -1315,7 +1372,7 @@ const CH = {
       const entries = [...document.querySelectorAll('#eRows .erow')].map(x => ({member: x.querySelector('.eM').value, url: x.querySelector('.eU').value.trim()})).filter(x => x.member);
       if (entries.some(x => x.url && !/^https:\/\//.test(x.url))) { $('#rErr').textContent = '링크는 https://로 시작해야 해요.'; return false; }
       const id = r ? r.id : 'r' + Date.now().toString(36);
-      return write(d => d.doc('recs/' + id).set({title, note: $('#rNote').value.trim(), entries, order: r ? (r.order ?? 0) : D.recs.length, at: r ? (r.at || new Date().toISOString()) : new Date().toISOString()}), r ? '고쳤어요.' : '추가했어요.');
+      return write(d => d.doc('recs/' + id).set({title, note: '', entries, order: r ? (r.order ?? 0) : D.recs.length, at: r ? (r.at || new Date().toISOString()) : new Date().toISOString()}), r ? '고쳤어요.' : '추가했어요.');
     });
     const bindX = () => document.querySelectorAll('#eRows .ex').forEach(b => b.onclick = () => b.closest('.erow').remove());
     $('#eAdd').onclick = () => { $('#eRows').insertAdjacentHTML('beforeend', row(null)); bindX(); };
@@ -1400,12 +1457,33 @@ document.addEventListener('paste', e => {
 async function uploadImg(file, max, alpha){
   const bmp = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(file); });
   const k = Math.min(1, max / Math.max(bmp.naturalWidth, bmp.naturalHeight)), w = Math.round(bmp.naturalWidth * k), h = Math.round(bmp.naturalHeight * k);
-  const cv = Object.assign(document.createElement('canvas'), {width: w, height: h}); const g = cv.getContext('2d'); if (!alpha) { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); } g.drawImage(bmp, 0, 0, w, h);
+  const cv = Object.assign(document.createElement('canvas'), {width: w, height: h}); const g = cv.getContext('2d');
+  // 투명 배경이 있는 이미지는 PNG 그대로 둔다(흰색으로 채우지 않음)
+  if (alpha === undefined) { g.drawImage(bmp, 0, 0, w, h); const px = g.getImageData(0, 0, w, h).data; alpha = false; for (let i = 3; i < px.length; i += 16) if (px[i] < 250) { alpha = true; break; } g.clearRect(0, 0, w, h); }
+  if (!alpha) { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); } g.drawImage(bmp, 0, 0, w, h);
   const type = alpha ? 'image/png' : 'image/jpeg';
   const blob = await new Promise(r => cv.toBlob(r, type, .9));
   if (REST) return (await api('POST', '/api/upload', blob, type)).url;
   if (assets) { const r = await assets.upload(new File([blob], alpha ? 'img.png' : 'img.jpg', {type})); return r.url || ('/_blob/' + r.id); }
   throw new Error('이 화면에서는 이미지를 올릴 수 없어요.');
+}
+/* ---------- 흰 배경 지우기: 가장자리에서 이어진 흰색만 투명하게 (안쪽 흰색은 그대로) ---------- */
+async function removeWhite(src, cut = 232){
+  const im = new Image(); im.crossOrigin = 'anonymous';
+  await new Promise((res, rej) => { im.onload = res; im.onerror = () => rej(new Error('이미지를 불러오지 못했어요.')); im.src = src instanceof Blob ? URL.createObjectURL(src) : src + (src.includes('?') ? '&' : '?') + 'wdcors=1'; });
+  const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.round(im.naturalWidth * k), h = Math.round(im.naturalHeight * k);
+  const cv = Object.assign(document.createElement('canvas'), {width: w, height: h}), g = cv.getContext('2d'); g.drawImage(im, 0, 0, w, h);
+  let id; try { id = g.getImageData(0, 0, w, h); } catch (e) { throw new Error('이 이미지는 저장소 설정 때문에 여기서 바꿀 수 없어요. 원본(투명 PNG)을 다시 붙여넣어 주세요.'); }
+  const d = id.data, seen = new Uint8Array(w * h), q = new Int32Array(w * h); let qh = 0, qt = 0;
+  const lo = i => Math.min(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]);
+  const push = i => { if (!seen[i] && lo(i) >= cut) { seen[i] = 1; q[qt++] = i; } };
+  for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); } for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
+  while (qh < qt) { const i = q[qh++], x = i % w; d[i * 4 + 3] = 0; if (x > 0) push(i - 1); if (x < w - 1) push(i + 1); if (i >= w) push(i - w); if (i < w * (h - 1)) push(i + w); }
+  // 경계를 부드럽게: 지운 곳 옆의 밝은 픽셀은 반투명으로
+  for (let i = 0; i < w * h; i++) { if (seen[i]) continue; const x = i % w; const nb = (x > 0 && seen[i - 1]) || (x < w - 1 && seen[i + 1]) || (i >= w && seen[i - w]) || (i < w * (h - 1) && seen[i + w]); if (nb) { const v = lo(i); if (v > 190) d[i * 4 + 3] = Math.round(255 * Math.max(0, Math.min(1, (cut - v) / (cut - 190)))); } }
+  g.putImageData(id, 0, 0);
+  const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+  return new File([blob], 'card.png', {type: 'image/png'});
 }
 /* ---------- 카드 사진 자르기(1:1): 끌어서 위치, 막대·휠로 확대 ---------- */
 function cropper(box, zoomEl, src, crop){
@@ -1450,7 +1528,7 @@ function memberForm(m){
     <div class="msec">채널</div><div id="chRows">${chOf(m).map(chRow).join('')}</div>
     <button type="button" class="btn" id="chAdd" style="margin-bottom:14px">+ 채널 추가</button>
     ${imgField('imCard', '멤버 카드 이미지 (1:1로 잘라서 써요)', m.photo, '16/9')}
-    <div class="cropbox"><div class="crop" id="cropBox"><img alt=""><i></i></div><div class="cropctl">카드에 보일 부분<span class="note" style="font-weight:500">사진을 끌어서 위치를 옮기고, 막대나 마우스 휠로 확대해요.</span><label>확대 <input type="range" id="cropZ" min="100" max="600" value="100"></label></div></div>
+    <div class="cropbox"><div class="crop" id="cropBox" style="--mc:${m.color}"><img alt=""><i></i></div><div class="cropctl">카드에 보일 부분<span class="note" style="font-weight:500">사진을 끌어서 위치를 옮기고, 막대나 마우스 휠로 확대해요.</span><label>확대 <input type="range" id="cropZ" min="100" max="600" value="100"></label><button type="button" class="btn" id="cutWhite">흰 배경 지우기</button><span class="note" id="cutMsg" style="font-weight:500">투명 배경이었는데 흰색으로 저장된 사진에 써요. 카드 뒤에는 멤버 색이 보여요.</span></div></div>
     ${imgField('imWide', '멤버 소개 이미지 (바탕화면 크기 16:9)', m.wide, '16/9')}
     <div class="msec">팬캐릭터 <span class="note" style="font-weight:500">(배경이 투명한 PNG 추천 · 소개 이미지 위에 1~3개가 무작위로 올라가요)</span></div>
     <div class="fans" id="fanList"></div>
@@ -1490,7 +1568,16 @@ function memberForm(m){
   fz.addEventListener('imgchange', e => { if (fans.length >= 8) { toast('팬캐릭터는 8개까지 넣을 수 있어요.'); } else fans.push({file: fz.file, prev: e.detail});
     fz.file = null; fz.classList.remove('has'); fz.querySelector('.imgp').innerHTML = ''; paintFans(); });
   const CROP = cropper($('#cropBox'), $('#cropZ'), /^https:\/\//.test(m.photo || '') ? m.photo : '', m.crop);
-  $('#imCard').addEventListener('imgchange', e => CROP.load(e.detail, null));
+  $('#imCard').addEventListener('imgchange', e => { if (!$('#imCard').cutting) CROP.load(e.detail, null); });
+  $('#cutWhite').onclick = async () => {
+    const c = $('#imCard'), src = c.file || (/^https:\/\//.test(m.photo || '') ? m.photo : '');
+    if (!src) { $('#cutMsg').textContent = '먼저 카드 이미지를 넣어 주세요.'; return; }
+    $('#cutWhite').disabled = true; $('#cutMsg').textContent = '흰 배경을 지우는 중…';
+    try { const keep = CROP.get(), f = await removeWhite(src); c.cutting = true; setImg(c, f); c.cutting = false; CROP.load(URL.createObjectURL(f), keep);
+      $('#cutMsg').textContent = '지웠어요. 미리보기를 확인하고 저장을 눌러 주세요.'; }
+    catch (e) { $('#cutMsg').textContent = (e && e.message) || '지우지 못했어요.'; }
+    $('#cutWhite').disabled = false;
+  };
 }
 // 방송국 바로가기 아이콘(관리자)
 function iconForm(key, label){
@@ -1585,25 +1672,31 @@ const CAL = {
     root.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => this.form(D.events.find(x => x.id === b.dataset.edit)));
   },
   form(ev, date){
+    const withSel = id => `<span class="wsel"><select aria-label="함께한 멤버"><option value="">멤버 선택</option>${PEOPLE.map(m => `<option value="${m.id}"${m.id === id ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select><button type="button" class="wx" aria-label="이 멤버 빼기">×</button></span>`;
     const e = ev || {start: date || kstToday(), end: date || kstToday(), allDay: false, time: '20:00', category: 'main', with: []};
     openModal(`<h2>${ev ? '일정 수정' : '일정 추가'}</h2>
       <div class="row2" style="grid-template-columns:1fr auto;align-items:end"><label class="fld">제목<input id="eTitle" maxlength="40" value="${esc(e.title || '')}"></label><label class="chk" style="margin-bottom:12px"><input type="checkbox" id="eOff"${isOff(e) && ev ? ' checked' : ''}>휴방</label></div>
-      <div class="row2"><label class="fld">시작<input id="eStart" type="date" value="${e.start}"></label><label class="fld">끝<input id="eEnd" type="date" value="${e.end || e.start}"></label></div>
-      <div class="row2" style="align-items:end"><label class="chk" style="margin-bottom:12px"><input type="checkbox" id="eAll"${e.allDay ? ' checked' : ''}>하루 종일</label><label class="fld">시작 시간<input id="eTime" type="time" value="${esc(e.time || '20:00')}"${e.allDay ? ' disabled' : ''}></label></div>
+      <label class="chk" style="margin:0 0 10px"><input type="checkbox" id="eRange"${(e.end || e.start) !== e.start ? ' checked' : ''}>기간 일정 (여러 날)</label>
+      <div class="row2" id="eDates"><label class="fld"><span id="eStartL">${(e.end || e.start) !== e.start ? '시작' : '날짜'}</span><input id="eStart" type="date" value="${e.start}"></label><label class="fld" id="eEndF"${(e.end || e.start) !== e.start ? '' : ' hidden'}>끝<input id="eEnd" type="date" value="${e.end || e.start}"></label></div>
+      <div class="row2" style="align-items:end"><label class="fld">시작 시간<input id="eTime" type="time" value="${esc(e.time || '20:00')}"${e.allDay ? ' disabled' : ''}></label><label class="chk" style="margin-bottom:12px"><input type="checkbox" id="eAll"${e.allDay ? ' checked' : ''}>하루 종일</label></div>
       <label class="fld">누구 일정인가요<select id="eCat"><option value="main">원더독 콘텐츠</option>${PEOPLE.map(m => `<option value="${m.id}"${e.category === m.id ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>
-      <div class="fld" style="margin-bottom:6px">함께한 멤버</div><div class="who">${PEOPLE.map(m => `<label><input type="checkbox" value="${m.id}"${(e.with || []).includes(m.id) ? ' checked' : ''}>${esc(m.name)}</label>`).join('')}</div>
+      <div class="fld" style="margin-bottom:6px">함께한 멤버</div><div class="withs" id="eWith">${(e.with || []).filter(id => member(id)).map(id => withSel(id)).join('')}<button type="button" class="wadd" id="eWithAdd" aria-label="함께한 멤버 추가">+</button></div>
       <label class="fld">메모<textarea id="eNote" maxlength="200">${esc(e.note || '')}</textarea></label>
       <p class="err" id="eErr"></p>
       <div class="acts">${ev ? '<button type="button" class="btn del" id="eDel">삭제</button>' : ''}<button type="button" class="btn" data-close>취소</button><button class="btn pri">저장</button></div>`, async () => {
       const off = $('#eOff').checked, title = $('#eTitle').value.trim() || (off ? '휴방' : '');
-      const start = $('#eStart').value, end = $('#eEnd').value || start, allDay = $('#eAll').checked;
+      const start = $('#eStart').value, end = $('#eRange').checked ? ($('#eEnd').value || start) : start, allDay = $('#eAll').checked;
       if (!title) { $('#eErr').textContent = '제목을 적어 주세요.'; return false; }
       if (!start || end < start) { $('#eErr').textContent = '날짜를 확인해 주세요. 끝 날짜가 시작보다 빨라요.'; return false; }
-      const data = {title, off, start, end, allDay, time: allDay ? '' : $('#eTime').value, category: $('#eCat').value, with: [...document.querySelectorAll('.who input:checked')].map(x => x.value), note: $('#eNote').value.trim()};
+      const data = {title, off, start, end, allDay, time: allDay ? '' : $('#eTime').value, category: $('#eCat').value, with: [...new Set([...document.querySelectorAll('#eWith select')].map(x => x.value).filter(Boolean))], note: $('#eNote').value.trim()};
       const id = ev ? ev.id : 'e' + Date.now().toString(36);
       return write(d => d.doc('events/' + id).set(data), ev ? '일정을 고쳤어요.' : '일정을 추가했어요.');
     });
     $('#eAll').onchange = () => { $('#eTime').disabled = $('#eAll').checked; };
+    $('#eRange').onchange = () => { const on = $('#eRange').checked; $('#eEndF').hidden = !on; $('#eStartL').textContent = on ? '시작' : '날짜'; if (on && $('#eEnd').value < $('#eStart').value) $('#eEnd').value = $('#eStart').value; };
+    const bindWith = () => document.querySelectorAll('#eWith .wx').forEach(b => b.onclick = () => b.closest('.wsel').remove());
+    $('#eWithAdd').onclick = () => { $('#eWithAdd').insertAdjacentHTML('beforebegin', withSel('')); bindWith(); const ss = document.querySelectorAll('#eWith select'); ss[ss.length - 1].focus(); };
+    bindWith();
     $('#eOff').onchange = () => { if ($('#eOff').checked) { if (!$('#eTitle').value.trim()) $('#eTitle').value = '휴방'; $('#eAll').checked = true; $('#eTime').disabled = true; if ($('#eCat').value === 'main') $('#eCat').focus(); } };
     const del = $('#eDel'); if (del) del.onclick = async () => { if (del.dataset.sure) { if (await write(d => d.doc('events/' + ev.id).delete(), '일정을 지웠어요.')) closeModal(); } else { del.dataset.sure = 1; del.textContent = '한 번 더 누르면 삭제'; } };
   },
@@ -1856,50 +1949,44 @@ let assets = null;
 (async () => { try { assets = window.claude && window.claude.use ? await window.claude.use('assets') : null; } catch (e) { assets = null; } })();
 const SITE = () => ({founded: D.founded, seeded: true, lpOn: D.lp.on, lpTitle: D.lp.title, lpUrl: D.lp.url, lpId: D.lp.id, weather: D.weather, bgm: D.bgm, bgmTitle: D.bgmTitle});
 const LP = {playing: false, audio: null, notesT: 0};
-function paintLP(){ const o = objs.find(x => x.name === 'lp'); if (o) o.el.classList.toggle('off', !D.lp.on); if (typeof paintMenu === 'function') paintMenu(); if (!D.lp.on && LP.playing) lpStop(); }
+function paintLP(){ const o = objs.find(x => x.name === 'lp'); if (o) o.el.classList.toggle('off', !D.lp.on); if (typeof paintMenu === 'function') paintMenu(); }
+// LP 재생 버튼 = 사이트 음악 재생/멈춤. 곡이 없으면 합성 테스트 음악.
 function lpStart(){
+  if (musSrc()) { MUS.paused = false; if (SND.muted || SND.vol === 0) { SND.muted = false; if (!SND.vol) SND.vol = .5; try { localStorage.setItem('wd-mute', '0'); localStorage.setItem('wd-vol', SND.vol); } catch (e) {} paintSound(); } sndSync(); paintPlayer(); return; }
   if (LP.playing) return;
-  if (D.lp.url) {
-    LP.audio = LP.audio && LP.audio.dataset.src === D.lp.url ? LP.audio : Object.assign(new Audio(D.lp.url), {loop: true, volume: .7});
-    LP.audio.dataset.src = D.lp.url;
-    LP.audio.play().catch(() => { toast('음원을 재생하지 못했어요.'); lpStop(); });
-  } else {
-    if (!ac()) { toast('이 브라우저에서는 소리를 낼 수 없어요.'); return; }
-    if (AU.playing && AU.song !== 'lp') bgmStop();
-    AU.song = 'lp'; AU.playing = true; AU.step = 0; AU.next = AU.ctx.currentTime + .1; clearInterval(AU.timer); AU.timer = setInterval(bgmTick, 60); bgmTick();
-  }
-  LP.playing = true; paintPlayer(); sndSync();
+  if (!ac()) { toast('이 브라우저에서는 소리를 낼 수 없어요.'); return; }
+  if (AU.playing && AU.song !== 'lp') bgmStop();
+  AU.song = 'lp'; AU.playing = true; AU.step = 0; AU.next = AU.ctx.currentTime + .1; clearInterval(AU.timer); AU.timer = setInterval(bgmTick, 60); bgmTick();
+  LP.playing = true; paintPlayer();
 }
 function lpStop(){
-  if (LP.audio) LP.audio.pause();
+  if (musSrc()) { MUS.paused = true; sndSync(); paintPlayer(); return; }
   if (AU.song === 'lp') { bgmStop(); AU.song = 'apple'; }
-  LP.playing = false; paintPlayer(); sndSync();
+  LP.playing = false; paintPlayer();
 }
-function lpToggle(){ LP.playing ? lpStop() : lpStart(); }
-function paintPlayer(){ const b = document.getElementById('lpPlay'); if (b) { b.textContent = LP.playing ? '멈추기' : '재생'; b.setAttribute('aria-pressed', LP.playing); } const d = document.getElementById('lpDisc'); if (d) d.classList.toggle('spin', LP.playing); }
+const lpOn = () => musSrc() ? MUS.playing : LP.playing;
+function lpToggle(){ lpOn() ? lpStop() : lpStart(); }
+function paintPlayer(){ const on = lpOn(); const b = document.getElementById('lpPlay'); if (b) { b.textContent = on ? '멈추기' : '재생'; b.setAttribute('aria-pressed', on); } const d = document.getElementById('lpDisc'); if (d) d.classList.toggle('spin', on); }
 function decoForm(){
   const W_OPTS = [['auto', '자동 (계절)'], ['snow', '눈'], ['rain', '비'], ['petals', '벚꽃'], ['leaves', '낙엽'], ['none', '없음']];
-  openModal(`<h2>BGM · LP · 날씨</h2>
-    <label class="fld">사이트 BGM 주소<input id="bgmUrl" type="url" value="${esc(D.bgm)}" placeholder="https://… (mp3 등 음원 파일 주소)"><span class="note" style="font-weight:500">사이트에 들어오면 반복 재생돼요. 비우면 BGM이 꺼져요.</span></label>
-    <label class="fld">BGM 제목 <span class="note" style="font-weight:500">(스피커 음량 막대 위에 흘러가요)</span><input id="bgmTitle" maxlength="60" value="${esc(D.bgmTitle)}" placeholder="예: 원더독 테마"></label>
-    <label class="chk"><input type="checkbox" id="lpOn"${D.lp.on ? ' checked' : ''}>LP판 켜기 (선반 위 레코드를 누르면 LP 창이 열려요)</label>
-    <label class="fld">곡 제목<input id="lpTitle" maxlength="40" value="${esc(D.lp.title)}" placeholder="예: 대장님 오리지널곡"></label>
-    <label class="fld">음원 파일<input id="lpFile" type="file" accept="audio/*,video/mp4"><span class="note" style="font-weight:500">${D.lp.url ? '올린 음원이 있어요. 새 파일을 고르면 바뀌어요.' : '아직 음원이 없어서 합성 테스트 음악이 나와요.'}${assets || REST ? '' : ' (이 화면에서는 파일을 올릴 수 없어요. 편집 권한이 필요해요.)'}</span></label>
-    ${D.lp.url ? '<label class="chk"><input type="checkbox" id="lpDel">올린 음원 지우기 (테스트 음악으로)</label>' : ''}
+  openModal(`<h2>LP(BGM) · 날씨</h2>
+    <label class="chk"><input type="checkbox" id="lpOn"${D.lp.on ? ' checked' : ''}>선반 위 LP판 보이기 (누르면 LP 창이 열려요 · BGM 재생과는 따로예요)</label>
+    <label class="fld">곡 제목 <span class="note" style="font-weight:500">(스피커 음량 막대 위에 흘러가요)</span><input id="lpTitle" maxlength="60" value="${esc(D.lp.title || (!D.lp.url ? D.bgmTitle : ''))}" placeholder="예: 대장님 오리지널곡"></label>
+    <label class="fld">곡 링크 <span class="note" style="font-weight:500">(유튜브 링크 또는 음원 파일 주소 · 사이트에 들어오면 BGM으로 반복 재생돼요)</span><input id="lpUrl" type="url" value="${esc(musSrc())}" placeholder="https://www.youtube.com/watch?v=… 또는 https://….mp3"></label>
+    <label class="fld">또는 음원 파일 올리기<input id="lpFile" type="file" accept="audio/*,video/mp4"><span class="note" style="font-weight:500">파일을 고르면 위 링크 대신 이 파일이 쓰여요. 링크를 비우면 BGM이 꺼져요.${assets || REST ? '' : ' (이 화면에서는 파일을 올릴 수 없어요.)'}</span></label>
     <label class="fld">창밖 날씨<select id="wxSel">${W_OPTS.map(([k, l]) => `<option value="${k}"${D.weather === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
     <p class="err" id="lpErr"></p><div class="acts"><button type="button" class="btn" data-close>취소</button><button class="btn pri" id="lpSave">저장</button></div>`, async () => {
-    const f = $('#lpFile').files[0], lp = {...D.lp, on: $('#lpOn').checked, title: $('#lpTitle').value.trim()};
-    if ($('#lpDel') && $('#lpDel').checked) { lp.url = ''; lp.id = ''; }
+    const f = $('#lpFile').files[0], link = $('#lpUrl').value.trim(), lp = {...D.lp, on: $('#lpOn').checked, title: $('#lpTitle').value.trim()};
+    if (link && !/^https:\/\//.test(link)) { $('#lpErr').textContent = '곡 링크는 https://로 시작해야 해요.'; return false; }
+    if (link !== musSrc()) { lp.url = link; lp.id = ''; }
     if (f) {
       if (!assets && !REST) { $('#lpErr').textContent = '파일을 올릴 수 없는 화면이에요.'; return false; }
       $('#lpSave').disabled = true; $('#lpErr').textContent = '음원을 올리는 중이에요…';
       try { if (REST) { const r = await api('POST', '/api/upload', f, f.type || 'audio/mpeg'); lp.url = r.url; lp.id = ''; } else { const r = await assets.upload(f); lp.url = r.url || ('/_blob/' + r.id); lp.id = r.id; } }
       catch (e) { $('#lpSave').disabled = false; $('#lpErr').textContent = (e && e.message) || '음원을 올리지 못했어요.'; return false; }
     }
-    const bgm = $('#bgmUrl').value.trim();
-    if (bgm && !/^https:\/\//.test(bgm)) { $('#lpErr').textContent = 'BGM 주소는 https://로 시작해야 해요.'; return false; }
     const prev = {lp: D.lp, weather: D.weather, bgm: D.bgm, bgmTitle: D.bgmTitle};
-    D.lp = lp; D.weather = $('#wxSel').value; D.bgm = bgm; D.bgmTitle = $('#bgmTitle').value.trim();
+    D.lp = lp; D.weather = $('#wxSel').value; D.bgm = ''; D.bgmTitle = '';
     const ok = await write(d => d.doc('settings/site').set(SITE()), '저장했어요.');
     if (!ok) { D.lp = prev.lp; D.weather = prev.weather; D.bgm = prev.bgm; D.bgmTitle = prev.bgmTitle; }
     sndSync(); paintSound();
