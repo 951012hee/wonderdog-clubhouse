@@ -25,13 +25,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 #view{position:fixed;inset:0;overflow:hidden;background:var(--navy);touch-action:none;user-select:none;-webkit-user-select:none}
 #view.hot{cursor:pointer}
 #fill{position:absolute;inset:-60px;background:url(assets/background.webp) center/cover;filter:blur(28px) brightness(.5) saturate(.9);pointer-events:none}
-#world{position:absolute;left:0;top:0;width:2560px;height:1080px;transform-origin:0 0;will-change:transform;opacity:0;transition:opacity .9s ease}
+#world{position:absolute;left:0;top:0;width:2560px;height:1081px;transform-origin:0 0;will-change:transform;opacity:0;transition:opacity .9s ease}
 #world.ready{opacity:1}
 #world>img{position:absolute;display:block;pointer-events:none}
-#world>img.bg{left:0;top:0;width:2560px;height:1080px}
+#world>img.bg{left:0;top:0;width:2560px;height:1081px}
 #neondim{left:1040px;top:165px;width:680px;height:260px;opacity:0}
 .post .art img{filter:none}
-#cake{left:1548px;top:690px;width:160px;height:190px;display:none!important}
+#cake{left:1530px;top:715px;width:170px;height:170px;display:none!important}
 #cake.on{display:block!important;animation:cakein .7s cubic-bezier(.3,1.5,.5,1)}
 @keyframes cakein{from{transform:translateY(-18px);opacity:0}}
 .obj{position:absolute;pointer-events:none;outline:none}
@@ -684,26 +684,26 @@ const pad = n => String(n).padStart(2, '0');
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); }
 
 /* ================= 무대 · 카메라 ================= */
-const W = 2560, H = 1080;
+const W = 2560, H = 1081;
 const view = $('#view'), world = $('#world'), tip = $('#tip'), page = $('#page');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const finePtr = matchMedia('(hover: hover) and (pointer: fine)');
 const LAYOUT_FALLBACK = {objects:[
-{file:'tv.png',route:'/videos',x:470,y:377,width:399,height:323},
-{file:'board.png',route:'/members',x:635,y:89,width:264,height:270},
-{file:'calendar.png',route:'/schedule',x:1717,y:176,width:177,height:198},
-{file:'computer.png',route:'/channels',x:1904,y:320,width:295,height:231},
-{file:'album.png',route:'/archive',x:1028,y:799,width:478,height:165},
-{file:'basket.png',route:'/shop',x:1779,y:652,width:430,height:396}]};
-// 가로형 일러스트(2560×1080)에서 잘라 낸 사물들
-const CONTROLLER = {file:'controller.png',route:'/minigames',x:1203,y:617,width:132,height:43};
+{file:'tv.png',route:'/videos',x:466,y:374,width:407,height:339},
+{file:'board.png',route:'/members',x:634,y:88,width:267,height:274},
+{file:'calendar.png',route:'/schedule',x:1714,y:134,width:181,height:241},
+{file:'computer.png',route:'/channels',x:1866,y:320,width:334,height:236},
+{file:'album.png',route:'/archive',x:1027,y:796,width:480,height:169},
+{file:'basket.png',route:'/shop',x:1775,y:650,width:437,height:402}]};
+// 원본 사물 PNG를 그대로 쓴다(픽셀 수정 없음). LP·컨트롤러는 배경 그림 속에 있는 것을 hover용으로만 쓴다.
+const CONTROLLER = {file:'controller.png',route:'/minigames',x:1203,y:607,width:138,height:53};
 const LPOBJ = {file:'lp.png',route:'/lp',x:1348,y:24,width:129,height:115};
-const POSTOBJ = {file:'postcard.png',route:'/postcard',x:1578,y:372,width:142,height:91};
+const POSTOBJ = {file:'postcard.webp',route:'/postcard',x:1580,y:372,width:136,height:87};
 const META = {
-  videos:   {cls:'tv',       en:'VIDEO',   ko:'영상',     screen:[133,40,363,238], native:[399,323], fill:'cover'},
+  videos:   {cls:'tv',       en:'VIDEO',   ko:'영상',     screen:[146,46,390,256], native:[433,361], fill:'cover'},
   members:  {cls:'board',    en:'MEMBERS', ko:'멤버',     fill:.78},
   schedule: {cls:'calendar', en:'SCHEDULE',ko:'일정',     fill:.8},
-  channels: {cls:'pc',       en:'CHANNEL', ko:'방송국',   screen:[24,16,191,147], native:[295,231], fill:'cover'},
+  channels: {cls:'pc',       en:'CHANNEL', ko:'방송국',   screen:[83,22,329,214], native:[443,313], fill:'cover'},
   archive:  {cls:'album',    en:'ARCHIVE', ko:'앨범',     fill:.9},
   shop:     {cls:'basket',   en:'SHOP',    ko:'굿즈',     fill:.78},
   minigames:{cls:'ctrl',     en:'GAMES',   ko:'미니게임', fill:.42},
@@ -771,7 +771,7 @@ function buildObj(o){
   if (m.cls === 'tv') extra = '<div class="scr"><canvas width="160" height="120"></canvas><div class="lit"></div></div><div class="play">' + playSvg + '</div>';
   if (m.cls === 'lpo') extra = '<i class="nt">♪</i><i class="nt">♫</i>';
   if (m.cls === 'pc') extra = '<div class="scr"><canvas width="160" height="120"></canvas><div class="lit"></div><div class="sweep"></div></div>';
-  el.innerHTML = `<div class="lift"><div class="art"><img alt="" draggable="false" src="assets/${o.file.replace('.png', '.webp')}">${extra}</div></div>`;
+  el.innerHTML = `<div class="lift"><div class="art"><img alt="" draggable="false" src="assets/${o.file}">${extra}</div></div>`;
   world.insertBefore(el, $('#neondim'));
   el.addEventListener('focus', () => setHot(name));
   el.addEventListener('blur', () => setHot(null));
@@ -1663,7 +1663,7 @@ function iconForm(key, label){
 }
 /* ---------- 벽 엽서: 누르면 엽서 이미지와 한 문장 ---------- */
 function openPostcard(){
-  const pc = D.postcard || {}, img = /^https:\/\//.test(pc.img || '') ? pc.img : 'assets/postcard-full.webp';
+  const pc = D.postcard || {}, img = /^https:\/\//.test(pc.img || '') ? pc.img : 'assets/postcard.webp';
   openModal(`<div class="pcwrap"><img src="${esc(img)}" alt="원더독 엽서" referrerpolicy="no-referrer">${pc.text ? `<p>${esc(pc.text)}</p>` : `<p class="pcnone">${ADMIN.on ? '아래 버튼으로 엽서에 한 문장을 적어 주세요.' : '아직 적힌 문장이 없어요.'}</p>`}</div>
     <div class="acts"><button type="button" class="btn adm" id="pcEdit">엽서 수정</button><button type="button" class="btn pri" data-close>닫기</button></div>`, () => true);
   $('#mform').classList.add('wide');
@@ -2141,7 +2141,7 @@ requestAnimationFrame(loop);
 (async () => {
   let L = LAYOUT_FALLBACK;
   try { const r = await fetch('assets/layout.json'); if (r.ok) L = await r.json(); } catch (e) {}
-  objs = (L.width === 2560 ? L.objects : LAYOUT_FALLBACK.objects).concat([CONTROLLER, LPOBJ, POSTOBJ]).map(buildObj); paintLP();
+  objs = LAYOUT_FALLBACK.objects.concat([CONTROLLER, LPOBJ, POSTOBJ]).map(buildObj); paintLP();
   const cake = document.createElement('img'); cake.id = 'cake'; cake.alt = ''; cake.src = 'assets/cake.webp'; world.insertBefore(cake, $('#neondim'));
   const imgs = [world.querySelector('img.bg'), neon, ...objs.map(x => x.img)];
   let n = 0;
