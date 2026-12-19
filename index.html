@@ -203,7 +203,7 @@ body.admin #adminDoor{display:none}
 <div id="tip" aria-hidden="true"><b></b><span></span></div>
 <div id="load"><div><p>WONDERDOG</p><i id="bar"></i></div></div>
 <button id="adminDoor" aria-label="관리자 로그인"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
-<div id="adminPill"><span>관리자 모드</span><button id="decoBtn" type="button">플레이리스트 · 날씨</button><button id="cakeBtn" type="button">케이크 보기</button><button id="adminOut" type="button">나가기</button></div>
+<div id="adminPill"><span>관리자 모드</span><button id="decoBtn" type="button">날씨</button><button id="cakeBtn" type="button">케이크 보기</button><button id="adminOut" type="button">나가기</button></div>
 <div id="toast" role="status"></div>
 <div class="modal" id="modal"><form id="mform" novalidate></form></div>
 <div id="prof"></div>
@@ -698,7 +698,7 @@ const LAYOUT_FALLBACK = {objects:[
 // 가로형 일러스트(2560×1080)에서 잘라 낸 사물들
 const CONTROLLER = {file:'controller.png',route:'/minigames',x:1203,y:617,width:132,height:43};
 const LPOBJ = {file:'lp.png',route:'/lp',x:1348,y:24,width:129,height:115};
-const POSTOBJ = {file:'postcard.png',route:'/postcard',x:1580,y:373,width:135,height:85};
+const POSTOBJ = {file:'postcard.png',route:'/postcard',x:1578,y:372,width:142,height:91};
 const META = {
   videos:   {cls:'tv',       en:'VIDEO',   ko:'영상',     screen:[133,40,363,238], native:[399,323], fill:'cover'},
   members:  {cls:'board',    en:'MEMBERS', ko:'멤버',     fill:.78},
@@ -1281,11 +1281,12 @@ const PAGES = {
     el.innerHTML = `<div class="wrap lpwrap"><h1 class="ttl"><b>PLAYLIST</b><span>플레이리스트</span></h1><p class="note">사이트 BGM으로 순서대로 재생돼요 · 곡을 누르면 그 곡부터 들려요</p>
       <div class="player"><div class="sleeve"><img src="assets/lp.webp" alt="플레이리스트 자켓"></div><div class="disc" id="lpDisc"><i></i></div>
       <div class="pinfo"><strong id="lpNow">${esc(cur ? musTitle() : '대장님 오리지널곡')}</strong><span>${L.length ? `${MUS.i + 1} / ${L.length}곡` : '아직 등록된 곡이 없어요 · 지금은 테스트 음악이 나와요'}</span>
-      <div class="pctl">${L.length > 1 ? '<button class="btn" id="lpPrev" aria-label="이전 곡">이전</button>' : ''}<button class="btn pri" id="lpPlay" aria-pressed="false">재생</button>${L.length > 1 ? '<button class="btn" id="lpNext" aria-label="다음 곡">다음</button>' : ''}</div></div></div>
+      <div class="pctl">${L.length > 1 ? '<button class="btn" id="lpPrev" aria-label="이전 곡">이전</button>' : ''}<button class="btn pri" id="lpPlay" aria-pressed="false">재생</button>${L.length > 1 ? '<button class="btn" id="lpNext" aria-label="다음 곡">다음</button>' : ''}<button class="btn adm" id="plEdit">플레이리스트 수정</button></div></div></div>
       ${L.length ? `<ul class="plist">${L.map((t, i) => `<li><button type="button" data-tr="${i}" class="${i === MUS.i ? 'on' : ''}"><i>${i === MUS.i ? '♪' : i + 1}</i>${esc(t.title || (ytId(t.url) ? '유튜브 음악 ' + (i + 1) : '곡 ' + (i + 1)))}</button></li>`).join('')}</ul>` : ''}</div>`;
     $('#lpPlay').onclick = () => lpToggle();
     const pv = $('#lpPrev'), nx = $('#lpNext'); if (pv) pv.onclick = () => musNext(-1); if (nx) nx.onclick = () => musNext(1);
     el.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => musPlay(+b.dataset.tr));
+    const pe = $('#plEdit'); if (pe) pe.onclick = () => playlistForm();
     paintPlayer();
   },
   archive(el){
@@ -2060,21 +2061,28 @@ function paintPlayer(){ const on = lpOn(); const b = document.getElementById('lp
   document.querySelectorAll('[data-tr]').forEach(x => { const i = +x.dataset.tr, on2 = i === MUS.i; x.classList.toggle('on', on2); x.querySelector('i').textContent = on2 ? '♪' : i + 1; }); }
 function decoForm(){
   const W_OPTS = [['auto', '자동 (계절)'], ['snow', '눈'], ['rain', '비'], ['petals', '벚꽃'], ['leaves', '낙엽'], ['none', '없음']];
+  openModal(`<h2>창밖 날씨</h2><label class="fld">날씨<select id="wxSel">${W_OPTS.map(([k, l]) => `<option value="${k}"${D.weather === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+    <div class="acts"><button type="button" class="btn" data-close>취소</button><button class="btn pri">저장</button></div>`, async () => {
+    D.weather = $('#wxSel').value; WX.set();
+    return write(d => d.doc('settings/site').set(SITE()), '날씨를 바꿨어요.');
+  });
+}
+function playlistForm(){
+  if (!ADMIN.on) return;
   const row = (t, i) => `<div class="plrow"><b>${i + 1}</b><input class="pT" maxlength="60" placeholder="곡 제목" value="${esc(t ? t.title || '' : '')}"><input class="pU" type="url" placeholder="https://www.youtube.com/watch?v=… 또는 https://….mp3" value="${esc(t ? t.url || '' : '')}"><button type="button" class="btn ex" aria-label="이 곡 빼기">×</button></div>`;
-  openModal(`<h2>플레이리스트 · 날씨</h2>
+  openModal(`<h2>플레이리스트 수정</h2>
     <label class="chk"><input type="checkbox" id="lpOn"${D.lp.on ? ' checked' : ''}>선반 위 레코드 보이기 (누르면 플레이리스트 창이 열려요)</label>
     <div class="fld" style="margin-bottom:6px">플레이리스트 <span class="note" style="font-weight:500">(유튜브 링크나 음원 파일 주소 · 사이트 BGM으로 위에서부터 차례로 재생돼요)</span></div>
     <div class="plrows" id="plRows">${plist().map(row).join('')}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><button type="button" class="btn" id="plAdd">+ 곡 추가</button><label class="btn" style="cursor:pointer">음원 파일 올려서 추가<input type="file" id="plFile" accept="audio/*,video/mp4" hidden></label></div>
-    <label class="fld">창밖 날씨<select id="wxSel">${W_OPTS.map(([k, l]) => `<option value="${k}"${D.weather === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
     <p class="err" id="lpErr"></p><div class="acts"><button type="button" class="btn" data-close>취소</button><button class="btn pri" id="lpSave">저장</button></div>`, async () => {
     const list = [...document.querySelectorAll('#plRows .plrow')].map(r => ({title: r.querySelector('.pT').value.trim(), url: r.querySelector('.pU').value.trim()})).filter(t => t.title || t.url);
     if (list.some(t => !/^https:\/\//.test(t.url))) { $('#lpErr').textContent = '곡 링크는 https://로 시작해야 해요.'; return false; }
     const curUrl = musSrc();
-    D.lp = {...D.lp, on: $('#lpOn').checked, list, url: '', title: '', id: ''}; D.weather = $('#wxSel').value; D.bgm = ''; D.bgmTitle = '';
+    D.lp = {...D.lp, on: $('#lpOn').checked, list, url: '', title: '', id: ''}; D.bgm = ''; D.bgmTitle = '';
     const ni = list.findIndex(t => t.url === curUrl); MUS.i = ni >= 0 ? ni : 0;
     const ok = await write(d => d.doc('settings/site').set(SITE()), '저장했어요.');
-    sndSync(); paintSound(); paintPlayer(); paintLP(); WX.set();
+    sndSync(); paintSound(); paintLP(); if (current === 'lp') PAGES.lp($('#pin'));
     return ok;
   });
   $('#mform').classList.add('wide');
