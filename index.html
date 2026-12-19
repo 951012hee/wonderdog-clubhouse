@@ -216,6 +216,9 @@ body.admin .adm{display:inline-flex}
 .vt{border-radius:14px;overflow:hidden;background:rgba(96,228,223,.06);border:1px solid rgba(96,228,223,.2);display:flex;flex-direction:column}
 .vt .th{aspect-ratio:16/9;position:relative;background:#0a1418}
 .short .vt .th{aspect-ratio:9/16}
+.vt .th img.vimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1}
+.vt .th .auto{position:absolute;right:10px;top:10px;padding:3px 7px;border-radius:8px;background:rgba(255,211,110,.9);color:#171426;font-size:11px;font-weight:700}
+.vt a.th{display:block}
 .vt canvas{width:100%;height:100%;display:block;opacity:.45}
 .vt .th b{position:absolute;left:10px;top:10px;padding:3px 8px;border-radius:8px;background:rgba(10,20,24,.8);font:11px/1.2 var(--disp);font-weight:400;color:var(--mint)}
 .vt .th svg{position:absolute;left:50%;top:50%;width:44px;transform:translate(-50%,-50%);opacity:.8}
@@ -391,6 +394,34 @@ body.admin .adm{display:inline-flex}
 .pinfo span{font-size:14px;opacity:.7}
 .pinfo .btn{justify-self:start;color:var(--navy)}
 /* 멤버 소개 창 */
+/* 멀티뷰: 페이지 밖에 고정해 두고, 크기만 바꿔서 영상이 끊기지 않게 한다 */
+#mv{position:fixed;z-index:48;inset:0;display:none;flex-direction:column;background:#0b0a14;transition:inset .35s ease,width .35s ease,height .35s ease,border-radius .35s}
+#mv.on{display:flex}
+#mv .mvbar{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 10px 6px 16px;background:#171426;color:var(--ivory);font-size:14px}
+#mv .mvbar b{font-family:var(--disp);font-weight:400;color:var(--mint);letter-spacing:.04em}
+#mv .mvbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.8}
+#mv .mvbar button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,245,232,.2);background:rgba(255,245,232,.08);color:inherit;font:inherit;font-weight:700;cursor:pointer}
+#mv .mvgrid{flex:1;display:grid;gap:4px;padding:4px;min-height:0;grid-template-columns:1fr;grid-auto-rows:1fr}
+#mv .mvgrid.n2,#mv .mvgrid.n3,#mv .mvgrid.n4{grid-template-columns:1fr 1fr}
+#mv .mvgrid.n3 .mvc:first-child{grid-column:1/3}
+#mv .mvc{position:relative;background:#000;min-height:0;border-radius:6px;overflow:hidden}
+#mv .mvc iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#mv .mvc em{position:absolute;left:8px;top:8px;z-index:1;padding:2px 8px;border-radius:8px;background:rgba(10,8,20,.7);color:#fff;font-size:12px;font-style:normal;pointer-events:none}
+#mv.dock{inset:auto max(12px,env(safe-area-inset-right)) 58px auto;width:min(460px,46vw);height:calc(min(460px,46vw) * 9 / 16 + 44px);border-radius:14px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.5);border:1px solid rgba(255,245,232,.18)}
+#mv.dock .mvbar{min-height:44px;padding:2px 6px 2px 12px;font-size:12px}
+#mv.dock .mvbar button{min-height:36px;padding:0 9px}
+#mv.dock .mvbar .full-only{display:none}
+#mv:not(.dock) .dock-only{display:none}
+@media (max-width:700px){#mv.dock{width:62vw;height:calc(62vw * 9 / 16 + 44px)}}
+.lcard{position:relative;cursor:pointer}
+.lcard .lsel{position:absolute;right:8px;top:8px;z-index:2;width:28px;height:28px;border-radius:50%;background:rgba(10,8,20,.6);border:2px solid #fff;color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.lcard.sel{outline:4px solid var(--mc);outline-offset:-4px}
+.lcard.sel .lsel{background:var(--mc)}
+.lcard .lgo{display:inline-block;margin-top:4px;font-size:12px;color:#5b4fa3}
+.mvpick{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 0}
+.mvpick span{font-size:14px;color:var(--ink)}
+.ytrow{display:flex;gap:6px;margin:0 0 8px}
+.ytrow input{flex:1}
 #prof{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:16px;background:rgba(10,8,20,.66);overflow:auto}
 #prof.on{display:grid}
 .pcard{position:relative;width:min(720px,100%);max-height:calc(100vh - 32px);overflow:auto;border-radius:22px;background:#fff6e9;color:var(--ink);box-shadow:0 30px 70px rgba(0,0,0,.5);animation:pIn .5s cubic-bezier(.2,.7,.3,1)}
@@ -485,6 +516,7 @@ body.admin .adm{display:inline-flex}
 .rank li b{font-variant-numeric:tabular-nums}
 </style>
 <div id="page" role="dialog" aria-modal="true"></div>
+<div id="mv" role="region" aria-label="멀티뷰"><div class="mvbar"><b>MULTIVIEW</b><span id="mvNames"></span><button type="button" id="mvHome" class="full-only">아지트로</button><button type="button" id="mvSize">작게</button><button type="button" id="mvClose" aria-label="멀티뷰 닫기">닫기</button></div><div class="mvgrid" id="mvGrid"></div></div>
 
 <script>
 {
@@ -546,7 +578,7 @@ const FALLBACK = {
   ],
   videos: []
 };
-const D = {recs: [], lp: {on: false, title: '', url: '', id: ''}, weather: 'auto', founded: FALLBACK.founded, events: FALLBACK.events, recurring: FALLBACK.recurring, videos: [], scores: [], live: false};
+const D = {yt: {}, recs: [], lp: {on: false, title: '', url: '', id: ''}, weather: 'auto', founded: FALLBACK.founded, events: FALLBACK.events, recurring: FALLBACK.recurring, videos: [], scores: [], live: false};
 window.WD = D;
 
 const $ = s => document.querySelector(s);
@@ -590,7 +622,8 @@ function computeBase(){
   vw = innerWidth; vh = innerHeight;
   const bx0 = 110, bx1 = 1905, by0 = 60, by1 = 1065;
   const cover = Math.max(vw / W, vh / H);
-  let s = Math.min(cover, Math.min(vw / (bx1 - bx0), vh / (by1 - by0)));
+  // 가로로 넓은 화면은 빈 곳 없이 꽉 채운다(위아래가 조금 잘릴 수 있음). 4:3처럼 좁은 화면만 사물이 모두 보이게 줄인다.
+  let s = vw / vh >= 1.45 ? cover : Math.min(cover, Math.min(vw / (bx1 - bx0), vh / (by1 - by0)));
   if (vw < vh) s = Math.max(s, vh / H);
   base = clampCam({cx:(bx0 + bx1) / 2, cy:(by0 + by1) / 2, s});
 }
@@ -726,7 +759,7 @@ function neonTap(e){
 
 /* ================= 이동 ================= */
 function go(name){ location.hash = name; }
-function route(){ const name = location.hash.slice(1); if (META[name]) enter(name); else leave(); }
+function route(){ if (MV && MV.ids.length) MV.small(); const name = location.hash.slice(1); if (META[name]) enter(name); else leave(); }
 function enter(name){
   if (current === name) return;
   if (current) { stopPage(); page.classList.remove('on', 'flash'); objs.forEach(x => x.el.classList.remove('hot')); }
@@ -861,7 +894,7 @@ function applyState(){
   const site = S.site || {}, ch = site.ch || {};
   if (site.founded) D.founded = site.founded;
   D.videos = (ch.videos || []).slice().sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
-  D.recs = ch.recs || []; D.lp = Object.assign({on: false, title: '', url: '', id: ''}, ch.lp || {}); D.weather = ch.weather || 'auto';
+  D.yt = ch.yt || {}; D.recs = ch.recs || []; D.lp = Object.assign({on: false, title: '', url: '', id: ''}, ch.lp || {}); D.weather = ch.weather || 'auto';
   D.live = true;
   paintLP(); WX.set(); updateCake(); refresh('all');
 }
@@ -879,6 +912,7 @@ function applyOps(st, ops){
   st.site = st.site || {}; const ch = st.site.ch = st.site.ch || {};
   for (const [op, path, data] of ops) {
     const [c, id] = path.split('/');
+    if (c === 'yt') { ch.yt = ch.yt || {}; if (op === 'del' || !(data && data.url)) delete ch.yt[id]; else ch.yt[id] = data.url; continue; }
     if (c === 'settings') { st.site.founded = data.founded; ch.lp = {on: !!data.lpOn, title: data.lpTitle || '', url: data.lpUrl || '', id: data.lpId || ''}; ch.weather = data.weather || 'auto'; continue; }
     const get = {events: () => st.events = st.events || [], recurring: () => st.recurring = st.recurring || [], videos: () => ch.videos = ch.videos || [], recs: () => ch.recs = ch.recs || []}[c];
     if (!get) continue; const L = get();
@@ -935,7 +969,7 @@ async function write(fn, okMsg){
 
 /* ================= 관리자 ================= */
 // 비밀번호는 화면에서 관리 메뉴를 여는 용도. 실제 저장은 아티팩트 편집 권한(Owner·Editor)이 있어야만 된다.
-const PW_HASH = ''; // 정식 사이트는 서버(/api/auth)가 비밀번호를 확인한다
+const PW_HASH = '';
 const ADMIN = {on: false};
 try { ADMIN.on = sessionStorage.getItem('wd-admin') === '1'; } catch (e) {}
 if (REST && !PASS) ADMIN.on = false;
@@ -969,7 +1003,7 @@ function updateCake(){
 
 /* 모달 */
 let modalSubmit = null;
-function openModal(html, onSubmit){ $('#mform').innerHTML = html; modalSubmit = onSubmit; $('#modal').classList.add('on'); }
+function openModal(html, onSubmit){ if (MV && MV.ids.length) MV.small(); $('#mform').innerHTML = html; modalSubmit = onSubmit; $('#modal').classList.add('on'); }
 function closeModal(){ $('#modal').classList.remove('on'); $('#mform').innerHTML = ''; modalSubmit = null; }
 $('#mform').addEventListener('submit', async e => { e.preventDefault(); if (!modalSubmit) return; const r = await modalSubmit(); if (r !== false) closeModal(); });
 $('#mform').addEventListener('click', e => { if (e.target.closest('[data-close]')) closeModal(); });
@@ -977,17 +1011,43 @@ $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeM
 
 /* ================= 서브페이지 ================= */
 const head = (n, sub) => `<h1 class="ttl"><b>${META[n].en}</b><span>${META[n].ko}</span></h1>${sub ? `<p class="note">${sub}</p>` : ''}`;
-const VTYPES = [{k:'youtube', l:'유튜브', en:'YOUTUBE'}, {k:'shorts', l:'쇼츠', en:'SHORTS'}, {k:'clip', l:'클립', en:'CLIP'}];
+const VTYPES = [{k:'youtube', l:'유튜브', en:'YOUTUBE'}, {k:'shorts', l:'쇼츠', en:'SHORTS'}, {k:'clip', l:'클립', en:'CLIP'}, {k:'catch', l:'캐치', en:'CATCH'}];
 let vtab = 'youtube';
+// 자동 피드: /api/feed 가 멤버 유튜브 채널 RSS와 SOOP 캐치 목록을 모아 준다(서버 캐시 15분).
+const FEED = {data: null, err: false, busy: false,
+  async load(){
+    if (!REST || this.busy || this.data) return; this.busy = true;
+    try { const r = await fetch('/api/feed'); if (!r.ok) throw new Error(r.status); this.data = await r.json(); this.err = false; }
+    catch (e) { this.err = true; }
+    this.busy = false; if (current === 'videos') { const el = $('#pin'); if (el) PAGES.videos(el); };
+  }};
+function ytOf(m){
+  if (!m) return '';
+  if (D.yt[m.id]) return D.yt[m.id];
+  const l = LINKS.find(l => /youtu/.test(l.url || '') && (l.label || '').replace(/\s/g, '').startsWith(m.name + '유튜브'));
+  return l ? l.url : '';
+}
+const ytUrl = v => { v = String(v || '').trim().split(/[\s,]+/)[0] || ''; return /^UC[\w-]{22}$/.test(v) ? 'https://www.youtube.com/channel/' + v : /^@/.test(v) ? 'https://www.youtube.com/' + v : /^https:\/\//.test(v) ? v : ''; };
+const dateOf = d => { if (!d) return ''; const t = new Date(d); return isNaN(t) ? String(d).slice(0, 10) : new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Seoul'}).format(t); };
 const PAGES = {
   videos(el){
-    const list = D.videos.filter(v => v.type === vtab), t = VTYPES.find(x => x.k === vtab);
-    el.innerHTML = `<div class="wrap">${head('videos', '썸네일과 재생은 정식 사이트에서 붙어요. 지금은 원본 링크로 열려요.')}
+    const t = VTYPES.find(x => x.k === vtab);
+    const manual = D.videos.filter(v => v.type === vtab);
+    const seen = new Set(manual.map(v => v.url));
+    const auto = ((FEED.data && FEED.data[vtab]) || []).filter(v => !seen.has(v.url));
+    const list = [...manual, ...auto].sort((a, b) => String(b.date || b.at || '').localeCompare(String(a.date || a.at || '')));
+    const sub = !REST ? '자동 업데이트와 썸네일은 정식 사이트에서 붙어요.'
+      : FEED.busy && !FEED.data ? '최신 영상을 불러오는 중…'
+      : vtab === 'catch' ? '멤버별 가장 최신 캐치를 SOOP에서 자동으로 가져와요.'
+      : vtab === 'clip' ? '클립은 아직 자동으로 가져오지 못해요. 관리자가 등록한 클립만 보여요.'
+      : '멤버 소개에 넣은 유튜브 채널에서 자동으로 가져와요.';
+    if (REST && !FEED.data && !FEED.err) FEED.load();
+    el.innerHTML = `<div class="wrap">${head('videos', sub)}
       <div class="crt"><div class="glass">
         <div class="vhead"><div class="tabs" role="tablist">${VTYPES.map(x => `<button class="tab" role="tab" data-v="${x.k}" aria-selected="${x.k === vtab}">${x.l}</button>`).join('')}</div>
         <button class="vbtn adm" id="vadd">+ ${t.l} 등록</button></div>
-        ${list.length ? `<div class="vgrid${vtab === 'shorts' ? ' short' : ''}">${list.map(v => `<div class="vt"><div class="th"><canvas width="96" height="${vtab === 'shorts' ? 170 : 54}"></canvas><b>${t.en}</b>${'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="none" stroke="#60E4DF" stroke-width="3"/><path d="M26 20v24l19-12z" fill="#60E4DF"/></svg>'}</div>
-          <div class="meta"><strong>${esc(v.title)}</strong><small>${esc(member(v.member)?.name || '원더독')}${v.date ? ' · ' + esc(v.date) : ''}</small>${/^https:\/\//.test(v.url || '') ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">원본 보기 ↗</a>` : ''}<button class="x adm" data-vdel="${esc(v.id)}">삭제</button></div></div>`).join('')}</div>`
+        ${list.length ? `<div class="vgrid${vtab === 'shorts' ? ' short' : ''}">${list.map(v => { const go = /^https:\/\//.test(v.url || '') ? v.url : '', img = /^https:\/\//.test(v.thumb || '') ? v.thumb : ''; return `<div class="vt"><${go ? `a href="${esc(go)}" target="_blank" rel="noopener"` : 'div'} class="th">${img ? `<img class="vimg" src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<canvas width="96" height="${vtab === 'shorts' ? 170 : 54}"></canvas>`}<b>${t.en}</b>${v.auto ? '<i class="auto">자동</i>' : ''}${img ? '' : '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="none" stroke="#60E4DF" stroke-width="3"/><path d="M26 20v24l19-12z" fill="#60E4DF"/></svg>'}</${go ? 'a' : 'div'}>
+          <div class="meta"><strong>${esc(v.title)}</strong><small>${esc(member(v.member)?.name || '원더독')}${v.date ? ' · ' + esc(dateOf(v.date)) : ''}</small>${go ? `<a href="${esc(go)}" target="_blank" rel="noopener">원본 보기 ↗</a>` : ''}${v.auto ? '' : `<button class="x adm" data-vdel="${esc(v.id)}">삭제</button>`}</div></div>`; }).join('')}</div>`
           : `<div class="empty"><div>아직 등록된 ${t.l}${vtab === 'youtube' ? ' 영상이' : '가'} 없어요${ADMIN.on ? '<br><small>위의 등록 버튼으로 추가할 수 있어요</small>' : ''}</div></div>`}
       </div></div></div>`;
     el.querySelectorAll('.vt canvas').forEach(noise);
@@ -1047,6 +1107,32 @@ function videoForm(){
   });
 }
 
+/* ================= 멀티뷰 =================
+   iframe은 한 번 만들면 옮기지 않는다(옮기면 방송이 다시 로딩됨). 크게/작게는 #mv의 클래스만 바꾼다. */
+var MV = {
+  pick: [], ids: [],
+  toggle(id){ const i = this.pick.indexOf(id); if (i >= 0) this.pick.splice(i, 1); else if (this.pick.length < 4) this.pick.push(id); else toast('멀티뷰는 최대 4개까지 볼 수 있어요.'); },
+  open(ids){
+    if (!ids.length) return;
+    const box = $('#mv'), grid = $('#mvGrid');
+    // 이미 켜져 있는 방송은 그대로 두고, 빠진 것만 지우고 새 것만 붙인다.
+    [...grid.children].forEach(c => { if (!ids.includes(c.dataset.id)) c.remove(); });
+    ids.forEach(id => { if (!grid.querySelector(`[data-id="${CSS.escape(id)}"]`)) { const m = PEOPLE.find(p => p.soop === id);
+      grid.insertAdjacentHTML('beforeend', `<div class="mvc" data-id="${esc(id)}"><em>${esc(m ? m.name : id)}</em><iframe src="https://play.sooplive.co.kr/${encodeURIComponent(id)}/embed" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="origin" title="${esc(m ? m.name : id)} 방송"></iframe></div>`); } });
+    ids.forEach(id => grid.appendChild(grid.querySelector(`[data-id="${CSS.escape(id)}"]`)));
+    this.ids = ids.slice(); grid.className = 'mvgrid n' + ids.length;
+    $('#mvNames').textContent = ids.map(id => (PEOPLE.find(p => p.soop === id) || {}).name || id).join(' · ');
+    box.classList.add('on'); this.big();
+    if (!REST) toast('미리보기에서는 방송 화면이 막혀 있어요. 정식 사이트에서 재생돼요.');
+  },
+  big(){ $('#mv').classList.remove('dock'); $('#mvSize').textContent = '작게'; },
+  small(){ if (!this.ids.length) return; $('#mv').classList.add('dock'); $('#mvSize').textContent = '크게'; },
+  close(){ $('#mv').classList.remove('on', 'dock'); $('#mvGrid').innerHTML = ''; this.ids = []; if (current === 'channels') CH.paint(); }
+};
+$('#mvSize').onclick = () => $('#mv').classList.contains('dock') ? MV.big() : MV.small();
+$('#mvClose').onclick = () => MV.close();
+$('#mvHome').onclick = () => { MV.small(); go(''); };
+
 /* ================= 방송국: 멀티뷰 · 컨텐츠 추천 ================= */
 const CH = {
   tab: 'multi', live: null, liveErr: false,
@@ -1071,11 +1157,17 @@ const CH = {
         ${this.live === null && !this.liveErr ? '<p class="note">방송 정보를 불러오는 중…</p>'
         : this.liveErr ? `<div class="offair"><b>실시간 방송 정보를 불러올 수 없어요</b><span>이 미리보기 화면은 외부 서버에 연결할 수 없어서, 방송 썸네일은 정식 사이트(Vercel)로 옮기면 나와요. 지금은 아래 방송국 바로가기를 이용해 주세요.</span></div>`
         : live.length ? `<div class="lgrid">${live.map(x => { const m = bySoop[x.id || x.soop || x.user_id], th = x.thumb || (x.broadNo ? 'https://liveimg.sooplive.co.kr/m/' + encodeURIComponent(x.broadNo) + '?t=' + Math.floor(Date.now() / 60000) : '');
-            return `<a class="lcard" href="https://play.sooplive.co.kr/${encodeURIComponent(m.soop)}" target="_blank" rel="noopener" style="--mc:${m.color}"><span class="lth">${/^https:\/\//.test(th) ? `<img src="${esc(th)}" alt="" referrerpolicy="no-referrer">` : ''}<b>LIVE</b>${x.viewers ? `<em>${Number(x.viewers).toLocaleString('ko-KR')}명</em>` : ''}</span><span class="lmeta"><strong>${esc(m.name)}</strong><small>${esc(x.title || '방송 중')}</small></span></a>`; }).join('')}</div>`
+            const on = MV.pick.includes(m.soop), n = MV.pick.indexOf(m.soop) + 1;
+            return `<div class="lcard${on ? ' sel' : ''}" role="button" tabindex="0" aria-pressed="${on}" data-pick="${esc(m.soop)}" style="--mc:${m.color}"><i class="lsel">${on ? n : ''}</i><span class="lth">${/^https:\/\//.test(th) ? `<img src="${esc(th)}" alt="" referrerpolicy="no-referrer">` : ''}<b>LIVE</b>${x.viewers ? `<em>${Number(x.viewers).toLocaleString('ko-KR')}명</em>` : ''}</span><span class="lmeta"><strong>${esc(m.name)}</strong><small>${esc(x.title || '방송 중')}</small><a class="lgo" href="https://play.sooplive.co.kr/${encodeURIComponent(m.soop)}" target="_blank" rel="noopener">SOOP에서 보기 ↗</a></span></div>`; }).join('')}</div>
+          <div class="mvpick"><span>보고 싶은 방송을 최대 4개까지 골라 주세요 · <b>${MV.pick.length}/4</b></span><button class="btn pri" id="mvGo"${MV.pick.length ? '' : ' disabled'}>${MV.ids.length ? '멀티뷰 바꾸기' : '멀티뷰 보기'}</button>${MV.pick.length ? '<button class="btn" id="mvClr">선택 해제</button>' : ''}</div>`
         : '<div class="offair"><b>지금 방송 중인 멤버가 없어요</b><span>방송이 시작되면 여기에 썸네일이 나와요.</span></div>'}
       </div></section>
       <h2 class="dsub">방송국 바로가기</h2>
       <div class="icons">${PEOPLE.map(m => `<a class="ico" style="--mc:${m.color}" href="https://www.sooplive.co.kr/station/${encodeURIComponent(m.soop)}" target="_blank" rel="noopener"><span class="face">${esc(m.name.slice(0, 1))}</span><span>${esc(m.name)}</span></a>`).join('')}${LINKS.map(l => `<a class="ico" href="${esc(l.url)}" target="_blank" rel="noopener" style="--mc:#ffd36e"><span class="face" style="color:#171426">★</span><span>${esc(l.label)}</span></a>`).join('')}</div>`;
+      box.querySelectorAll('[data-pick]').forEach(c => { const tog = e => { if (e.target.closest('a')) return; MV.toggle(c.dataset.pick); this.paint(); };
+        c.onclick = tog; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(e); } }; });
+      const g = box.querySelector('#mvGo'); if (g) g.onclick = () => MV.open(MV.pick.slice());
+      const cl = box.querySelector('#mvClr'); if (cl) cl.onclick = () => { MV.pick = []; this.paint(); };
       if (this.live === null && !this.liveErr) this.loadLive();
       clearTimeout(this.liveT); if (REST) this.liveT = setTimeout(() => { if (current === 'channels' && this.tab === 'multi') this.loadLive(); }, 60000);
     } else {
@@ -1124,6 +1216,7 @@ function photoBox(m){
   return `<img class="cimg" src="${esc(m.photo)}" alt="" referrerpolicy="no-referrer" style="${st}">`;
 }
 function openProfile(id){
+  if (MV && MV.ids.length) MV.small();
   const i = MEMBERS.findIndex(m => m.id === id), m = MEMBERS[i]; if (!m) return;
   const rows = [['데뷔', m.debut], ['나이', m.age], ['생일', m.birthday], ['MBTI', m.mbti], ['방송시간', m.hours], ['게임', m.game], ['RP', m.rp], ['팬덤', m.fandom]].filter(r => r[1]);
   const prev = MEMBERS[(i - 1 + MEMBERS.length) % MEMBERS.length], next = MEMBERS[(i + 1) % MEMBERS.length];
@@ -1132,11 +1225,25 @@ function openProfile(id){
     <div class="phero"><div class="ppic">${(m.wide || m.photo) && /^https:\/\//.test(m.wide || m.photo) ? `<img src="${esc(m.wide || m.photo)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc(m.name.slice(0, 1))}</span>`}<i class="spark"></i><i class="spark"></i><i class="spark"></i><i class="spark"></i><i class="spark"></i></div>${m.say ? `<p class="psay">${esc(m.say)}</p>` : ''}</div>
     <div class="pinfo2"><h2 class="pname">${esc(m.name)}</h2>${m.nick ? `<p class="pnick">${esc(m.nick)}</p>` : ''}
       ${rows.length ? `<dl class="pfacts">${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>` : ''}
-      <div class="plinks">${m.soop ? `<a class="btn pri" href="https://www.sooplive.co.kr/station/${encodeURIComponent(m.soop)}" target="_blank" rel="noopener">SOOP 방송국</a>` : ''}</div></div>
+      <div class="plinks">${m.soop ? `<a class="btn pri" href="https://www.sooplive.co.kr/station/${encodeURIComponent(m.soop)}" target="_blank" rel="noopener">SOOP 방송국</a>` : ''}${String(ytOf(m)).split(/[\s,]+/).map(ytUrl).filter(Boolean).map((u, k) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">유튜브${k ? ' ' + (k + 1) : ''}</a>`).join('')}<button class="btn adm" data-ytset="${esc(m.id)}">유튜브 채널 설정</button></div></div>
     <div class="pnav"><button class="btn" data-pgo="${prev.id}">‹ ${esc(prev.name)}</button><button class="btn" data-pgo="${next.id}">${esc(next.name)} ›</button></div></div>`;
   $('#prof').classList.add('on');
   $('#prof').querySelectorAll('[data-pgo]').forEach(b => b.onclick = () => openProfile(b.dataset.pgo));
+  const ys = $('#prof').querySelector('[data-ytset]'); if (ys) ys.onclick = () => ytForm(m);
   $('#prof').querySelector('[data-pclose]').focus({preventScroll: true});
+}
+function ytForm(m){
+  closeProfile();
+  openModal(`<h2>${esc(m.name)} 유튜브 채널</h2>
+    <p class="note" style="margin:0 0 10px">채널 주소를 넣으면 영상·쇼츠가 자동으로 올라와요. 채널이 여러 개면 줄마다 하나씩 적어 주세요.<br>예) https://www.youtube.com/@채널이름 · https://www.youtube.com/channel/UC…</p>
+    <label class="fld">채널 주소<textarea id="ytV" rows="3" style="width:100%;font:inherit;padding:10px;border-radius:10px">${esc(String(D.yt[m.id] || ytOf(m) || '').split(/[\s,]+/).join('\n'))}</textarea></label>
+    <p class="err" id="ytErr"></p><div class="acts"><button type="button" class="btn" data-close>취소</button><button class="btn pri">저장</button></div>`, async () => {
+    const list = $('#ytV').value.split(/[\s,]+/).map(x => x.trim()).filter(Boolean);
+    if (list.some(x => !ytUrl(x) || !/youtube\.com|^UC|^@/.test(x))) { $('#ytErr').textContent = '유튜브 채널 주소(https://www.youtube.com/…)를 넣어 주세요.'; return false; }
+    const ok = await write(d => d.doc('yt/' + m.id).set({url: list.join(' ')}), list.length ? '유튜브 채널을 저장했어요. 영상은 15분 안에 반영돼요.' : '유튜브 채널을 지웠어요.');
+    if (ok) FEED.data = null;
+    return ok;
+  });
 }
 function closeProfile(){ $('#prof').classList.remove('on'); }
 $('#prof').addEventListener('click', e => { if (e.target.id === 'prof' || e.target.closest('[data-pclose]')) closeProfile(); });
