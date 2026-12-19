@@ -235,8 +235,8 @@ body:not(.admin) .adm{display:none!important}
 @media (max-width:520px){.mfrow{grid-template-columns:1fr;gap:4px}.mfrow .cnt{grid-column:1}.chrow{grid-template-columns:1fr 40px}.chrow input:nth-child(2){grid-column:1}}
 .ppic .tw{position:absolute;z-index:1;width:var(--z);height:var(--z);background:#fff;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 4px #fff);opacity:0;animation:tw var(--d) ease-in-out var(--dl) infinite;pointer-events:none}
 @keyframes tw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}45%{opacity:1;transform:scale(1) rotate(45deg)}60%{opacity:.9}}
-.ppic .fanc{position:absolute;z-index:2;width:var(--w);cursor:grab;touch-action:none;user-select:none;animation:fanbob 3.4s ease-in-out var(--dl) infinite}
-.ppic .fanc img{position:static;width:100%;height:auto;object-fit:contain;transform:scaleX(var(--fx)) rotate(var(--rt));filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
+.ppic .fanc{position:absolute;z-index:2;width:auto;line-height:0;cursor:grab;touch-action:none;user-select:none;animation:fanbob 3.4s ease-in-out var(--dl) infinite}
+.ppic .fanc img{position:static;inset:auto;display:block;width:80px;height:80px;object-fit:contain;transform:scaleX(var(--fx)) rotate(var(--rt));filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
 .ppic .fanc.drag{cursor:grabbing;animation-play-state:paused;z-index:3}
 .ppic .fanc img{pointer-events:none;-webkit-user-drag:none}
 @keyframes fanbob{0%,100%{translate:0 0}50%{translate:0 -6px}}
@@ -289,7 +289,7 @@ body:not(.admin) .adm{display:none!important}
 .pg-members{background:#7a4a2a}
 .cork{border-radius:18px;padding:34px 22px 40px;margin-top:20px;background:#b97a45 radial-gradient(rgba(70,35,10,.35) 1px,transparent 1.5px) 0 0/7px 7px;box-shadow:inset 0 0 0 14px #8a5330,inset 0 0 0 16px #5e351c,0 26px 50px rgba(0,0,0,.4)}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:30px 20px;padding:10px}
-.pol{position:relative;font:inherit;cursor:pointer;background:#fff6e9;padding:10px 10px 12px;border-radius:3px;box-shadow:0 6px 14px rgba(40,20,5,.35);transform:rotate(var(--r));transition:transform .3s cubic-bezier(.3,1.4,.5,1),box-shadow .3s;color:var(--ink);border:0;text-align:center}
+.pol{position:relative;font:inherit;cursor:pointer;background:color-mix(in srgb,var(--mc) 32%,#fff8ee);padding:10px 10px 12px;border-radius:3px;box-shadow:0 6px 14px rgba(40,20,5,.35);transform:rotate(var(--r));transition:transform .3s cubic-bezier(.3,1.4,.5,1),box-shadow .3s;color:var(--ink);border:0;text-align:center}
 .pol:hover{transform:rotate(calc(var(--r) * -.5)) translateY(-6px);box-shadow:0 14px 24px rgba(40,20,5,.4)}
 .pol .pic{position:relative;overflow:hidden;aspect-ratio:1;background:var(--mc);display:grid;place-items:center;color:rgba(255,255,255,.92);font:34px/1 var(--disp);text-shadow:0 2px 0 rgba(0,0,0,.2)}
 .pol b{display:block;margin-top:10px;font-size:23px;line-height:1.2;letter-spacing:-.01em}
@@ -493,7 +493,7 @@ body:not(.admin) .adm{display:none!important}
 @keyframes spk{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.9;transform:scale(1.2)}}
 .psay{position:absolute;left:50%;bottom:0;transform:translateX(-50%);max-width:80%;word-break:keep-all;overflow-wrap:break-word;margin:0;padding:12px 18px;border-radius:18px;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.15);font-weight:700;font-size:15px;text-align:center;animation:pFade .6s .25s both}
 .psay::before{content:"";position:absolute;left:50%;bottom:-7px;width:14px;height:14px;margin-left:-7px;background:#fff;transform:rotate(45deg)}
-.pinfo2{padding:6px clamp(32px,10vw,96px) 14px}
+.pinfo2{padding:6px clamp(24px,6vw,80px) 14px}
 .pname{margin:10px 0 0;text-align:center;font:700 clamp(32px,5.4vw,46px)/1.1 'Hyejaroun',var(--disp);color:var(--c);animation:pFade .6s .35s both}
 .pnick{margin:4px 0 0;text-align:center;font-weight:700;opacity:.7;animation:pFade .6s .45s both}
 .pfacts{display:grid;grid-template-columns:auto 1fr;gap:10px 22px;margin:22px 0 0;padding:20px 28px;border-radius:16px;background:#fff;animation:pFade .6s .55s both}
@@ -1340,7 +1340,7 @@ function openProfile(id){
   const tw = Array.from({length: 16}, () => `<i class="tw" style="left:${rnd(3, 95).toFixed(1)}%;top:${rnd(4, 90).toFixed(1)}%;--z:${rnd(6, 16).toFixed(0)}px;--d:${rnd(2.2, 4.6).toFixed(2)}s;--dl:${rnd(0, 4).toFixed(2)}s"></i>`).join('');
   const fl = (m.fans || []).filter(u => /^https:\/\//.test(u)); let fans = '';
   if (fl.length) { const n = 1 + Math.floor(Math.random() * 3), slots = [0, 1, 2].sort(() => Math.random() - .5).slice(0, n);
-    fans = slots.map(sl => { const u = fl[Math.floor(Math.random() * fl.length)], w = rnd(13, 20) * .8;
+    fans = slots.map(sl => { const u = fl[Math.floor(Math.random() * fl.length)], w = 11;
       return `<span class="fanc" style="--w:${w.toFixed(1)}%;left:${(sl * 33 + rnd(1, 33 - w)).toFixed(1)}%;top:${rnd(38, 100 - w * 1.9 - 4).toFixed(1)}%;--fx:${Math.random() < .5 ? -1 : 1};--rt:${rnd(-18, 18).toFixed(0)}deg;--dl:${rnd(0, 2).toFixed(2)}s"><img src="${esc(u)}" alt="" referrerpolicy="no-referrer"></span>`; }).join(''); }
   const prev = MEMBERS[(i - 1 + MEMBERS.length) % MEMBERS.length], next = MEMBERS[(i + 1) % MEMBERS.length];
   $('#prof').innerHTML = `<div class="pcard" role="dialog" aria-modal="true" aria-label="${esc(m.name)} 소개" style="--c:${m.color}">
