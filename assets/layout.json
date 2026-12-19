@@ -1,0 +1,13 @@
+{"width":1920,"height":1080,"background":"background.png","objects":[
+{"file":"tv.png","route":"/videos","x":145,"y":374,"width":407,"height":339}
+,
+{"file":"board.png","route":"/members","x":313,"y":87,"width":267,"height":274}
+,
+{"file":"calendar.png","route":"/schedule","x":1395,"y":136,"width":181,"height":241}
+,
+{"file":"computer.png","route":"/channels","x":1545,"y":319,"width":334,"height":236}
+,
+{"file":"album.png","route":"/archive","x":707,"y":796,"width":480,"height":169}
+,
+{"file":"basket.png","route":"/shop","x":1455,"y":650,"width":437,"height":402}
+]}
