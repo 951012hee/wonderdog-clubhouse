@@ -179,7 +179,7 @@ body.admin #adminDoor{display:none}
 .plist button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 14px;border-radius:12px;border:1px solid rgba(255,245,232,.12);background:rgba(255,245,232,.05);color:var(--ivory);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
 @media (max-width:720px){.lpwrap .sleeve,.lpwrap .disc{display:none}.lpwrap .player{padding:20px}}
 .plist li{display:flex;align-items:center;gap:6px}
-.plist li.dragging{opacity:.75}
+.plist li.dragging{position:relative;z-index:5;opacity:.95;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
 .plist li.dragging button{border-color:var(--mint);background:rgba(96,228,223,.12)}
 .plist .drag{flex:none;display:grid;place-items:center;width:32px;height:48px;border-radius:10px;color:var(--ivory);opacity:.55;font-size:20px;cursor:grab;touch-action:none;user-select:none}
 .plist .drag:hover{opacity:1;background:rgba(255,245,232,.08)}
@@ -351,6 +351,7 @@ a.btn.pri{color:#171426}
 .rings i{width:10px;height:30px;border-radius:6px;background:#2c2540}
 .dday{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:22px;padding:22px 26px;border-radius:20px;background:linear-gradient(135deg,#ff792e,#ff9b52);color:var(--navy);box-shadow:0 20px 40px rgba(0,0,0,.35)}
 .dday .k{font-size:16px;font-weight:800}
+#ddN{display:inline-block;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dday .n{font:clamp(44px,7vw,72px)/1 var(--disp);font-weight:400;letter-spacing:.01em}
 .dday .s{font-size:14px;font-weight:700;opacity:.75}
 .dday .grow{margin-left:auto;display:flex;gap:8px;align-items:center}
@@ -379,10 +380,10 @@ a.btn.pri{color:#171426}
 .wd{min-height:150px;padding:8px 6px;border-right:1px solid rgba(44,37,64,.12);display:flex;flex-direction:column;gap:6px}
 .wd:nth-child(7n){border-right:0}
 .wd.today{background:#fff1e2}
-.it{display:block;width:100%;text-align:left;padding:6px 8px;border-radius:9px;border:0;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 18%,#fff);color:var(--ink);font-size:12.5px;font-weight:700;line-height:1.3;cursor:pointer}
+.it{display:block;width:100%;text-align:left;padding:6px 8px;border-radius:9px;border:0;background:color-mix(in srgb,var(--c) 18%,#fff);color:var(--ink);font-size:12.5px;font-weight:700;line-height:1.3;cursor:pointer}
 .it time{display:block;font-size:11px;font-weight:700;opacity:.65}
-.it.off{border-left-color:#9aa3b5;background:#eceef3;color:#4b5164}
-.it.bd{border-left-color:#ff8fb1;background:#ffe6ee}
+.it.off{background:#eceef3;color:#4b5164}
+.it.bd{background:#ffe6ee}
 /* 월간 */
 .mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:2px solid #2c2540;border-left:1px solid rgba(44,37,64,.2)}
 .mgrid .dw{padding:6px 0;text-align:center;font-size:12px;font-weight:700;opacity:.65;border-right:1px solid rgba(44,37,64,.2);border-bottom:1px solid rgba(44,37,64,.2)}
@@ -412,8 +413,8 @@ a.btn.pri{color:#171426}
 .mbar{pointer-events:auto;margin:0 4px;height:20px;padding:0 7px;border:0;border-radius:6px;background:var(--c);color:#1a1424;font-size:11px;font-weight:800;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .mbar.cl{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}
 .mbar.cr{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
-.chip{display:block;padding:2px 6px;border-radius:5px;background:color-mix(in srgb,var(--c) 30%,#fff);border-left:3px solid var(--c);font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chip.off{background:#eceef3;border-left-color:#9aa3b5;color:#4b5164}
+.chip{display:block;padding:2px 6px;border-radius:5px;background:color-mix(in srgb,var(--c) 30%,#fff);font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.off{background:#eceef3;color:#4b5164}
 .more{font-size:11px;font-weight:700;opacity:.6}
 .daypop{margin:0;max-height:70vh;overflow:auto}
 .detail{margin-top:16px;padding:16px;border-radius:12px;background:#fff8ee;border:1px solid rgba(44,37,64,.15)}
@@ -498,8 +499,9 @@ a.btn.pri{color:#171426}
 .win.rec header .rt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .win.rec header .fold{display:grid;place-items:center;width:36px;height:36px;margin-left:4px;border:0;border-radius:10px;background:rgba(255,255,255,.35);color:#171426;cursor:pointer;flex:none}
 .win.rec header .fold svg{transition:transform .2s}
-.win.rec.closed header .fold svg{transform:rotate(-90deg)}
+.win.rec.closed header .fold svg,.win.rec.closing header .fold svg{transform:rotate(-90deg)}
 .win.rec.closed>div{display:none}
+.win.rec>div.anim{overflow:hidden}
 .win .cnt{margin-left:auto;font-size:13px;opacity:.75;flex:none}
 .rnote{margin:0 0 10px;font-size:14px;opacity:.75}
 .rlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -604,6 +606,13 @@ a.btn.pri{color:#171426}
 .ph.has button{display:block;padding:0;border:0;background:#2b2442;aspect-ratio:4/3;overflow:hidden;cursor:zoom-in;width:100%}
 .ph.has img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
 .ph.has button:hover img{transform:scale(1.05)}
+.ablk{position:relative;margin:0 0 14px;padding:12px 14px 4px;border:1px solid rgba(42,34,56,.18);border-radius:14px;background:rgba(255,255,255,.45)}
+.ablk legend{padding:0 6px;font-weight:800;font-size:14px}
+.ablkx{position:absolute;right:8px;top:-12px;width:30px;height:30px;border-radius:50%;border:0;background:#171426;color:#fff;font-size:17px;cursor:pointer}
+.aadd{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.aview h2{margin:4px 0 0;font-size:20px}
+.aview time{font-size:14px;font-weight:700;opacity:.7}
+.ph.has figcaption small{display:block;font-size:11px;font-weight:600;opacity:.6;margin-top:1px}
 .ph.has figcaption{padding:6px 4px 0;font-size:13px;font-weight:600;line-height:1.3;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .aempty{margin:40px 0 0;text-align:center;font-size:15px;opacity:.6}
 .aacts{display:flex;justify-content:flex-end;margin:10px auto 0;max-width:1000px}
@@ -1374,7 +1383,7 @@ const PAGES = {
     const L = D.album || [], per = innerWidth < 760 ? 4 : 8, pages = Math.max(1, Math.ceil(L.length / per));
     if (ALB.page >= pages) ALB.page = pages - 1;
     const part = L.slice(ALB.page * per, ALB.page * per + per), half = Math.ceil(per / 2);
-    const ph = (a, k) => `<figure class="ph has" style="--r:${[-2, 3, 2, -3][k % 4]}deg"><button type="button" data-aview="${esc(a.id)}" aria-label="${esc(a.desc || '사진')} 크게 보기"><img src="${esc(a.img)}" alt="${esc(a.desc || '')}" loading="lazy" referrerpolicy="no-referrer"></button>${a.desc ? `<figcaption>${esc(a.desc)}</figcaption>` : ''}</figure>`;
+    const ph = (a, k) => `<figure class="ph has" style="--r:${[-2, 3, 2, -3][k % 4]}deg"><button type="button" data-aview="${esc(a.id)}" aria-label="${esc(a.desc || '사진')} 크게 보기"><img src="${esc(a.img)}" alt="${esc(a.desc || '')}" loading="lazy" referrerpolicy="no-referrer"></button>${a.title || a.desc || albDate(a) ? `<figcaption>${esc(a.title || a.desc || '')}${albDate(a) ? `<small>${albDate(a)}</small>` : ''}</figcaption>` : ''}</figure>`;
     const leaf = (items, off) => items.length ? `<div class="photos">${items.map((a, k) => ph(a, k + off)).join('')}</div>` : `<p class="aempty">${L.length ? '' : (ADMIN.on ? '“+ 사진 추가”로 첫 사진을 넣어 주세요.' : '아직 사진이 없어요.')}</p>`;
     el.innerHTML = `<div class="wrap">${head('archive', '원더독의 추억을 모아 두는 앨범이에요 · 사진을 누르면 크게 보여요')}
       <div class="aacts"><button class="btn pri adm" id="aAdd">+ 사진 추가</button></div>
@@ -1506,7 +1515,17 @@ const CH = {
               return `<li style="--mc:${m?.color || '#b49aff'}"><label class="rchk"><input type="checkbox" data-chk="${esc(key)}"${this.checks[key] ? ' checked' : ''} aria-label="${esc(m?.name || x.member)} 추천 완료"></label>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(m?.name || x.member)}</a>` : `<span>${esc(m?.name || x.member)}</span>`}</li>`; }).join('') || '<li class="none">아직 신청한 멤버가 없어요</li>'}</ul>
             <div class="adm" style="gap:6px;margin-top:10px"><button class="btn" data-redit="${esc(r.id)}">수정</button></div></div></section>`; }).join('')}</div>`
         : `<div class="offair"><b>아직 등록된 컨텐츠가 없어요</b><span>${ADMIN.on ? '위의 버튼으로 컨텐츠를 추가해 주세요.' : '곧 추천 컨텐츠가 올라와요.'}</span></div>`}`;
-      box.querySelectorAll('[data-fold]').forEach(h => h.onclick = () => { const id = h.dataset.fold; if (this.folds[id]) delete this.folds[id]; else this.folds[id] = 1; try { localStorage.setItem('wd-rec-fold', JSON.stringify(this.folds)); } catch (e) {} this.paint(); });
+      box.querySelectorAll('[data-fold]').forEach(h => h.onclick = e => { if (e.target.closest('a,input')) return;
+        const id = h.dataset.fold, sec = h.closest('.win.rec'), body = sec.querySelector(':scope>div'), btn = h.querySelector('.fold'), closing = !sec.classList.contains('closed');
+        if (closing) this.folds[id] = 1; else delete this.folds[id];
+        try { localStorage.setItem('wd-rec-fold', JSON.stringify(this.folds)); } catch (e2) {}
+        if (btn) { btn.setAttribute('aria-expanded', !closing); }
+        const ease = 'cubic-bezier(.2,.8,.2,1)', reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (closing) { if (reduce) { sec.classList.add('closed'); return; } const hgt = body.scrollHeight; body.classList.add('anim'); sec.classList.add('closing');
+          body.animate([{height: hgt + 'px', opacity: 1}, {height: '0px', opacity: 0}], {duration: 300, easing: ease}).onfinish = () => { sec.classList.add('closed'); sec.classList.remove('closing'); body.classList.remove('anim'); }; }
+        else { sec.classList.remove('closed'); if (reduce) return; const hgt = body.scrollHeight; body.classList.add('anim');
+          body.animate([{height: '0px', opacity: 0}, {height: hgt + 'px', opacity: 1}], {duration: 340, easing: ease}).onfinish = () => body.classList.remove('anim'); }
+      });
       box.querySelectorAll('[data-chk]').forEach(c => c.onchange = () => { if (c.checked) this.checks[c.dataset.chk] = 1; else delete this.checks[c.dataset.chk]; this.saveChecks(); this.paint(); });
       const add = box.querySelector('#recAdd'); if (add) add.onclick = () => this.form();
       box.querySelectorAll('[data-redit]').forEach(b => b.onclick = () => this.form(D.recs.find(x => x.id === b.dataset.redit)));
@@ -1792,9 +1811,10 @@ function postcardForm(){
 }
 /* ---------- 앨범 ---------- */
 const ALB = {page: 0};
+const albDate = a => a.date ? (a.end && a.end !== a.date ? `${a.date.replace(/-/g, '.')} ~ ${a.end.replace(/-/g, '.')}` : a.date.replace(/-/g, '.')) : '';
 function albumView(id){
   const L = D.album || [], i = L.findIndex(a => a.id === id); if (i < 0) return; const a = L[i];
-  openModal(`<div class="aview"><img src="${esc(a.img)}" alt="${esc(a.desc || '')}" referrerpolicy="no-referrer">${a.desc ? `<p>${esc(a.desc)}</p>` : ''}</div>
+  openModal(`<div class="aview"><img src="${esc(a.img)}" alt="${esc(a.title || a.desc || '')}" referrerpolicy="no-referrer">${a.title ? `<h2>${esc(a.title)}</h2>` : ''}${albDate(a) ? `<time>${albDate(a)}</time>` : ''}${a.desc ? `<p>${esc(a.desc)}</p>` : ''}</div>
     <div class="acts"><button type="button" class="btn" id="avPrev"${i ? '' : ' disabled'}>이전</button><button type="button" class="btn" id="avNext"${i < L.length - 1 ? '' : ' disabled'}>다음</button><span style="flex:1"></span>
     <button type="button" class="btn adm" id="avEdit">수정</button><button type="button" class="btn adm" id="avDel">삭제</button><button type="button" class="btn pri" data-close>닫기</button></div>`, () => true);
   $('#mform').classList.add('wide');
@@ -1807,36 +1827,76 @@ async function uploadPhoto(f){
   if (REST && f.size <= 4 * 1024 * 1024) return (await api('POST', '/api/upload', f, f.type || 'image/jpeg')).url;
   return uploadImg(f, 2400);
 }
+// 사진 한 장 입력 칸: 사진 · 제목 · 날짜(기간 선택) · 설명
+let ALB_N = 0;
+function albBlock(a){
+  const k = ++ALB_N, range = !!(a && a.end && a.end !== a.date);
+  return `<fieldset class="ablk" data-k="${k}"><legend>사진 ${k}</legend>${!a ? '<button type="button" class="ablkx" aria-label="이 사진 빼기">×</button>' : ''}
+    ${imgField('imAlb' + k, a ? '사진 (바꿀 때만 새로 넣어요)' : '사진', a ? a.img : '', '4/3')}
+    <label class="fld">제목<input class="aT" maxlength="60" value="${esc(a ? a.title || '' : '')}" placeholder="예: 첫 합방 기념"></label>
+    <div class="row2"><label class="fld"><span class="aDL">${range ? '시작' : '날짜'}</span><input class="aD" type="date" value="${esc(a ? a.date || '' : '')}"></label><label class="fld aEF"${range ? '' : ' hidden'}>끝<input class="aE" type="date" value="${esc(a ? a.end || '' : '')}"></label></div>
+    <label class="chk" style="margin:-4px 0 10px"><input type="checkbox" class="aR"${range ? ' checked' : ''}>기간으로 적기</label>
+    <label class="fld">설명<textarea class="aDesc" rows="2" maxlength="200" placeholder="언제, 어떤 순간인지 적어 주세요">${esc(a ? a.desc || '' : '')}</textarea></label></fieldset>`;
+}
 function albumForm(a){
   if (!ADMIN.on) return;
-  openModal(`<h2>${a ? '사진 수정' : '사진 추가'}</h2>${imgField('imAlb', a ? '사진 (바꿀 때만 새로 넣어요)' : '사진', a ? a.img : '', '4/3')}
-    <label class="fld">설명<textarea id="aDesc" rows="3" maxlength="200" placeholder="언제, 어떤 순간인지 적어 주세요">${esc(a ? a.desc || '' : '')}</textarea></label>
+  ALB_N = 0;
+  openModal(`<h2>${a ? '사진 수정' : '사진 추가'}</h2><div id="ablks">${albBlock(a)}</div>
+    ${a ? '' : `<div class="aadd"><button type="button" class="btn" id="ablkAdd">+ 사진 한 장 더</button><label class="btn" style="cursor:pointer">여러 장 한꺼번에 고르기<input type="file" id="aMany" accept="image/*" multiple hidden></label></div>`}
     <p class="err" id="aErr"></p><div class="acts"><button type="button" class="btn" data-close>취소</button><button class="btn pri" id="aSave">저장</button></div>`, async () => {
-    const f = $('#imAlb').file;
-    if (!a && !f) { $('#aErr').textContent = '사진을 넣어 주세요.'; return false; }
-    let img = a ? a.img : '';
-    if (f) { $('#aSave').disabled = true; $('#aErr').textContent = '사진을 올리는 중…'; try { img = await uploadPhoto(f); } catch (e) { $('#aSave').disabled = false; $('#aErr').textContent = (e && e.message) || '사진을 올리지 못했어요.'; return false; } }
-    const id = a ? a.id : 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    const data = {id, img, desc: $('#aDesc').value.trim().slice(0, 200), at: a ? a.at || Date.now() : Date.now()};
-    if (!a) ALB.page = Math.max(0, Math.ceil(((D.album || []).length + 1) / (innerWidth < 760 ? 4 : 8)) - 1);
-    const ok = await write(d => d.doc('album/' + id).set(data), a ? '사진을 고쳤어요.' : '사진을 넣었어요.');
+    const blocks = [...document.querySelectorAll('#ablks .ablk')];
+    const items = blocks.map(b => ({b, f: b.querySelector('.imgf').file, title: b.querySelector('.aT').value.trim(), date: b.querySelector('.aD').value, end: b.querySelector('.aR').checked ? b.querySelector('.aE').value : '', desc: b.querySelector('.aDesc').value.trim()}));
+    const use = a ? items : items.filter(x => x.f || x.title || x.desc);
+    if (!a && !use.length) { $('#aErr').textContent = '사진을 넣어 주세요.'; return false; }
+    if (!a && use.some(x => !x.f)) { $('#aErr').textContent = '사진이 빠진 칸이 있어요. 사진을 넣거나 그 칸을 × 로 빼 주세요.'; return false; }
+    if (use.some(x => x.end && x.date && x.end < x.date)) { $('#aErr').textContent = '끝 날짜가 시작 날짜보다 빨라요.'; return false; }
+    $('#aSave').disabled = true;
+    const out = [];
+    try { for (let n = 0; n < use.length; n++) { const x = use[n]; let img = a ? a.img : '';
+        if (x.f) { $('#aErr').textContent = `사진을 올리는 중… (${n + 1}/${use.length})`; img = await uploadPhoto(x.f); }
+        const id = a ? a.id : 'a' + Date.now().toString(36) + n + Math.random().toString(36).slice(2, 6);
+        out.push({id, img, title: x.title.slice(0, 60), date: x.date || '', end: x.end && x.end !== x.date ? x.end : '', desc: x.desc.slice(0, 200), at: a ? a.at || Date.now() : Date.now() + n}); } }
+    catch (e) { $('#aSave').disabled = false; $('#aErr').textContent = (e && e.message) || '사진을 올리지 못했어요.'; return false; }
+    if (!a) ALB.page = Math.max(0, Math.ceil(((D.album || []).length + out.length) / (innerWidth < 760 ? 4 : 8)) - 1);
+    const ok = await write(d => out.forEach(x => d.doc('album/' + x.id).set(x)), a ? '사진을 고쳤어요.' : `사진 ${out.length}장을 넣었어요.`);
     if (ok && current === 'archive') PAGES.archive($('#pin'));
     return ok;
   });
   $('#mform').classList.add('wide');
-  bindImgFields($('#mform'));
+  const wire = () => {
+    document.querySelectorAll('#ablks .ablk').forEach(b => {
+      b.querySelector('.aR').onchange = e => { const on = e.target.checked; b.querySelector('.aEF').hidden = !on; b.querySelector('.aDL').textContent = on ? '시작' : '날짜'; };
+      const x = b.querySelector('.ablkx'); if (x) x.onclick = () => { if (document.querySelectorAll('#ablks .ablk').length > 1) { b.remove(); renumber(); } };
+    });
+    bindImgFields($('#mform'));
+  };
+  const renumber = () => document.querySelectorAll('#ablks .ablk legend').forEach((l, i) => l.textContent = '사진 ' + (i + 1));
+  const addBlock = file => { $('#ablks').insertAdjacentHTML('beforeend', albBlock(null)); renumber(); wire(); const nb = $('#ablks').lastElementChild, f = nb.querySelector('.imgf');
+    if (file) setImg(f, file); f.focus(); IMGF.cur = f; document.querySelectorAll('#mform .imgf').forEach(z => z.classList.toggle('cur', z === f)); return nb; };
+  const add = $('#ablkAdd'); if (add) add.onclick = () => { addBlock(null).scrollIntoView({behavior: 'smooth', block: 'nearest'}); };
+  const many = $('#aMany'); if (many) many.onchange = e => { const fs = [...e.target.files]; if (!fs.length) return;
+    const first = $('#ablks .ablk .imgf'); let start = 0; if (first && !first.file) { setImg(first, fs[0]); start = 1; }
+    fs.slice(start).forEach(f => addBlock(f)); e.target.value = ''; };
+  wire();
 }
-// 목록 끌어서 순서 바꾸기(마우스·터치 공통). 손잡이(.drag)를 잡고 움직인다.
 function dragSort(list, done){
   if (!list) return;
+  // 마그네틱 정렬: 잡은 줄은 손가락을 따라오고, 나머지 줄은 자리가 바뀔 때 부드럽게 미끄러진다(FLIP)
+  const flip = (els, fn) => { const before = new Map(els.map(x => [x, x.getBoundingClientRect().top])); fn();
+    els.forEach(x => { const d = before.get(x) - x.getBoundingClientRect().top; if (d) x.animate([{transform: `translateY(${d}px)`}, {transform: 'translateY(0)'}], {duration: 260, easing: 'cubic-bezier(.2,.9,.25,1.15)'}); }); };
   list.querySelectorAll('.drag').forEach(h => h.addEventListener('pointerdown', e => {
     e.preventDefault(); const li = h.closest('li'); li.classList.add('dragging');
-    const move = ev => { const items = [...list.children].filter(x => x !== li); const y = ev.clientY;
-      const after = items.find(x => { const r = x.getBoundingClientRect(); return y < r.top + r.height / 2; });
-      if (after) { if (li.nextElementSibling !== after) list.insertBefore(li, after); } else if (list.lastElementChild !== li) list.appendChild(li); };
-    // 목록 안에서 요소를 옮기면 포인터 캡처가 풀리므로 창 전체에서 듣는다
-    const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); li.classList.remove('dragging');
-      done([...list.children].map(x => x.dataset.url)); };
+    const y0 = e.clientY, top0 = li.getBoundingClientRect().top; let ty = 0;
+    const place = y => { li.style.transform = 'none'; const nat = li.getBoundingClientRect().top; ty = y - y0 - (nat - top0); li.style.transform = `translateY(${ty}px) scale(1.03)`; };
+    const move = ev => { const others = [...list.children].filter(x => x !== li), y = ev.clientY;
+      const after = others.find(x => { const r = x.getBoundingClientRect(); return y < r.top + r.height / 2; });
+      const need = after ? li.nextElementSibling !== after : list.lastElementChild !== li;
+      if (need) flip(others, () => { if (after) list.insertBefore(li, after); else list.appendChild(li); });
+      place(y); };
+    const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      const a = li.animate([{transform: `translateY(${ty}px) scale(1.03)`}, {transform: 'translateY(0) scale(1)'}], {duration: 320, easing: 'cubic-bezier(.2,1.5,.4,1)'});
+      li.style.transform = ''; li.classList.remove('dragging');
+      a.onfinish = () => done([...list.children].map(x => x.dataset.url)); };
     addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   }));
 }
@@ -1859,6 +1919,7 @@ const CAL = {
     this.paintWeek(); this.paintMonth();
     // 디데이 숫자가 0부터 올라가는 모션
     const dn = $('#ddN'), goal = +dn.dataset.n;
+    dn.style.minWidth = Math.ceil(dn.getBoundingClientRect().width) + 'px'; // 최종 숫자 폭으로 고정해서 옆 문장이 움직이지 않게
     if (goal > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const t0 = performance.now(), T = 1400;
       const step = now => { const k = Math.min(1, (now - t0) / T), v = Math.round(goal * (1 - Math.pow(1 - k, 3))); dn.textContent = 'D+' + v; if (k < 1 && dn.isConnected) requestAnimationFrame(step); };
       dn.textContent = 'D+0'; requestAnimationFrame(step); }
