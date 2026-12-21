@@ -175,6 +175,10 @@ body.admin #adminDoor{display:none}
 @media (max-width:520px){.plrow{grid-template-columns:24px 1fr 40px}.plrow input:nth-of-type(2){grid-column:2}}
 .plist{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:6px;max-height:320px;overflow:auto}
 .plist button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 14px;border-radius:12px;border:1px solid rgba(255,245,232,.12);background:rgba(255,245,232,.05);color:var(--ivory);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
+.plist .pth{flex:none;width:96px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:rgba(255,245,232,.1);display:grid;place-items:center;font-size:20px;color:var(--mint)}
+.plist .pth img{width:100%;height:100%;object-fit:cover;display:block}
+.plist .ptt{min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
+.plist{max-height:420px}
 .plist button i{font-style:normal;width:22px;text-align:center;opacity:.6;font-size:13px}
 .plist button.on{background:rgba(255,140,40,.22);border-color:var(--orange);color:#fff}
 .plist button.on i{opacity:1;color:var(--orange)}
@@ -532,7 +536,7 @@ a.btn.pri{color:#171426}
 .spark{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;opacity:0;animation:spk 3.2s ease-in-out infinite}
 .spark:nth-child(2){left:18%;top:30%}.spark:nth-child(3){left:72%;top:22%;animation-delay:.7s}.spark:nth-child(4){left:40%;top:70%;animation-delay:1.4s}.spark:nth-child(5){left:84%;top:62%;animation-delay:2.1s}.spark:nth-child(6){left:58%;top:44%;animation-delay:2.6s}
 @keyframes spk{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.9;transform:scale(1.2)}}
-.psay{position:absolute;left:50%;bottom:0;transform:translateX(-50%);max-width:80%;word-break:keep-all;overflow-wrap:break-word;margin:0;padding:12px 18px;border-radius:18px;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.15);font-weight:700;font-size:15px;text-align:center;animation:pFade .6s .25s both}
+.psay{position:absolute;left:50%;bottom:0;transform:translateX(-50%);transform-origin:50% 100%;max-width:80%;word-break:keep-all;overflow-wrap:break-word;margin:0;padding:12px 18px;border-radius:18px;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.15);font-weight:700;font-size:15px;text-align:center;animation:sayPop .7s .35s both}
 .psay::before{content:"";position:absolute;left:50%;bottom:-7px;width:14px;height:14px;margin-left:-7px;background:#fff;transform:rotate(45deg)}
 .pinfo2{padding:6px clamp(24px,6vw,80px) 14px}
 .pname{margin:10px 0 0;text-align:center;font:700 clamp(32px,5.4vw,46px)/1.1 'Hyejaroun',var(--disp);color:var(--c);animation:pFade .6s .35s both}
@@ -544,6 +548,7 @@ a.btn.pri{color:#171426}
 .plinks .btn{text-decoration:none;display:inline-flex;align-items:center;color:var(--navy)}
 .pnav{display:flex;justify-content:space-between;gap:8px;padding:10px 18px 18px}
 @keyframes pFade{from{opacity:0;transform:translateY(14px)}}
+@keyframes sayPop{0%{opacity:0;transform:translateX(-50%) translateY(18px) scale(.2)}55%{opacity:1;transform:translateX(-50%) translateY(-6px) scale(1.12)}72%{transform:translateX(-50%) translateY(0) scale(.94)}86%{transform:translateX(-50%) scale(1.03)}100%{opacity:1;transform:translateX(-50%) scale(1)}}
 
 /* ARCHIVE */
 .pg-archive{background:#2a2140}
@@ -939,12 +944,21 @@ function plist(){
   const u = (D.lp && D.lp.url) || D.bgm || ''; return u ? [{title: (D.lp && D.lp.url ? D.lp.title : D.bgmTitle) || '', url: u}] : [];
 }
 MUS.i = 0;
+// 유튜브 제목: 서버(/api/yt)에서 받아 기억해 둔다
+const YTT = (() => { try { return JSON.parse(localStorage.getItem('wd-ytt') || '{}'); } catch (e) { return {}; } })();
+async function ytTitles(ids){
+  ids = [...new Set(ids.filter(id => id && !YTT[id]))]; if (!ids.length || !REST) return false;
+  try { const d = await (await fetch('/api/yt?ids=' + ids.join(','))).json(); Object.entries(d.items || {}).forEach(([k, v]) => { if (v && v.title) YTT[k] = v.title; });
+    try { localStorage.setItem('wd-ytt', JSON.stringify(YTT)); } catch (e) {} return true; } catch (e) { return false; }
+}
+const trackTitle = (t, i) => t.title || YTT[ytId(t.url)] || (ytId(t.url) ? '제목 불러오는 중…' : decodeURIComponent((t.url.split(/[?#]/)[0].split('/').pop() || '곡 ' + (i + 1))).replace(/\.[a-z0-9]{2,4}$/i, ''));
+const trackThumb = t => { const id = ytId(t.url); return id ? `https://i.ytimg.com/vi/${id}/mqdefault.jpg` : ''; };
 const curTrack = () => { const L = plist(); if (!L.length) return null; if (MUS.i >= L.length) MUS.i = 0; return L[MUS.i]; };
 const musSrc = () => (curTrack() || {}).url || '';
 function musNext(step = 1){ const L = plist(); if (!L.length) return; MUS.i = (MUS.i + step + L.length) % L.length; MUS.paused = false; sndSync(); paintSound(); paintPlayer(); }
 function musPlay(i){ MUS.i = i; MUS.paused = false; if (SND.muted || !SND.vol) { SND.muted = false; if (!SND.vol) SND.vol = .5; paintSound(); } sndSync(); paintSound(); paintPlayer(); }
 function musTitle(){
-  const t = (curTrack() || {}).title || MUS.ytTitle; if (t) return t;
+  const c = curTrack() || {}; const t = c.title || YTT[ytId(c.url)] || MUS.ytTitle; if (t) return t;
   const u = musSrc(); if (!u) return ''; if (ytId(u)) return '유튜브 음악';
   try { return decodeURIComponent(u.split(/[?#]/)[0].split('/').pop()).replace(/\.[a-z0-9]{2,4}$/i, ''); } catch (e) { return 'BGM'; }
 }
@@ -1031,6 +1045,7 @@ const fromUTC = t => { const d = new Date(t); return `${d.getUTCFullYear()}-${pa
 const addDays = (ds, n) => fromUTC(toUTC(ds) + n * 864e5);
 const dowOf = ds => new Date(toUTC(ds)).getUTCDay();
 const diffDays = (a, b) => Math.round((toUTC(b) - toUTC(a)) / 864e5);
+const mdow = ds => (dowOf(ds) + 6) % 7; // 월요일 = 0
 const short = ds => `${+ds.slice(5, 7)}/${+ds.slice(8)}(${'일월화수목금토'[dowOf(ds)]})`;
 function bdayMD(s){
   s = String(s || ''); let m = s.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/) || s.match(/(?:^|\D)(\d{1,2})[.\-\/](\d{1,2})(?!\d)/);
@@ -1294,10 +1309,11 @@ const PAGES = {
   lp(el){
     const L = plist(), cur = curTrack();
     el.innerHTML = `<div class="wrap lpwrap"><h1 class="ttl"><b>PLAYLIST</b><span>플레이리스트</span></h1><p class="note">사이트 BGM으로 순서대로 재생돼요 · 곡을 누르면 그 곡부터 들려요</p>
-      <div class="player"><div class="sleeve"><img src="assets/lp.webp" alt="플레이리스트 자켓"></div><div class="disc" id="lpDisc"><i></i></div>
+      <div class="player"><div class="sleeve"><img src="assets/lp.png" alt="플레이리스트 자켓"></div><div class="disc" id="lpDisc"><i></i></div>
       <div class="pinfo"><strong id="lpNow">${esc(cur ? musTitle() : '대장님 오리지널곡')}</strong><span>${L.length ? `${MUS.i + 1} / ${L.length}곡` : '아직 등록된 곡이 없어요 · 지금은 테스트 음악이 나와요'}</span>
       <div class="pctl">${L.length > 1 ? '<button class="btn" id="lpPrev" aria-label="이전 곡">이전</button>' : ''}<button class="btn pri" id="lpPlay" aria-pressed="false">재생</button>${L.length > 1 ? '<button class="btn" id="lpNext" aria-label="다음 곡">다음</button>' : ''}<button class="btn adm" id="plEdit">플레이리스트 수정</button></div></div></div>
-      ${L.length ? `<ul class="plist">${L.map((t, i) => `<li><button type="button" data-tr="${i}" class="${i === MUS.i ? 'on' : ''}"><i>${i === MUS.i ? '♪' : i + 1}</i>${esc(t.title || (ytId(t.url) ? '유튜브 음악 ' + (i + 1) : '곡 ' + (i + 1)))}</button></li>`).join('')}</ul>` : ''}</div>`;
+      ${L.length ? `<ul class="plist">${L.map((t, i) => { const th = trackThumb(t); return `<li><button type="button" data-tr="${i}" class="${i === MUS.i ? 'on' : ''}"><i>${i === MUS.i ? '♪' : i + 1}</i><span class="pth">${th ? `<img src="${th}" alt="" loading="lazy">` : '♫'}</span><span class="ptt">${esc(trackTitle(t, i))}</span></button></li>`; }).join('')}</ul>` : ''}</div>`;
+    ytTitles(L.map(t => ytId(t.url))).then(ch => { if (ch && current === 'lp') { PAGES.lp(el); paintSound(); } });
     $('#lpPlay').onclick = () => lpToggle();
     const pv = $('#lpPrev'), nx = $('#lpNext'); if (pv) pv.onclick = () => musNext(-1); if (nx) nx.onclick = () => musNext(1);
     el.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => musPlay(+b.dataset.tr));
@@ -1321,7 +1337,7 @@ const PAGES = {
     el.querySelectorAll('[data-aview]').forEach(b => b.onclick = () => albumView(b.dataset.aview));
   },
   shop(el){
-    el.innerHTML = `<div class="shop"><div><img src="assets/basket.webp" alt="주황색 장바구니"><h2>GOODS SOON</h2><p>원더독 굿즈를 준비하고 있어요</p><div class="tags">${['멤버별 굿즈', '판매 중', '판매 종료', '외부 구매처 연결'].map(t => `<span>${t}</span>`).join('')}</div></div></div>`;
+    el.innerHTML = `<div class="shop"><div><img src="assets/basket.png" alt="주황색 장바구니"><h2>GOODS SOON</h2><p>원더독 굿즈를 준비하고 있어요</p><div class="tags">${['멤버별 굿즈', '판매 중', '판매 종료', '외부 구매처 연결'].map(t => `<span>${t}</span>`).join('')}</div></div></div>`;
   },
   minigames(el, again){ if (again && GAME.cur) { paintRank(); return; } GAME.render(el); }
 };
@@ -1492,7 +1508,7 @@ function openProfile(id){
     <div class="phero"><div class="ppic">${(m.wide || m.photo) && /^https:\/\//.test(m.wide || m.photo) ? `<img src="${esc(m.wide || m.photo)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc(m.name.slice(0, 1))}</span>`}${tw}</div>${m.say ? `<p class="psay">${esc(m.say)}</p>` : ''}</div>
     <div class="pinfo2"><h2 class="pname">${esc(m.name)}</h2>${m.nick ? `<p class="pnick">${esc(m.nick)}</p>` : ''}
       ${rows.length ? `<dl class="pfacts">${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>` : ''}
-      <div class="plinks">${m.soop ? `<a class="btn pri" href="https://www.sooplive.co.kr/station/${encodeURIComponent(m.soop)}" target="_blank" rel="noopener">SOOP 방송국</a>` : ''}${chOf(m).map(c => `<a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.label || '채널')}</a>`).join('')}<button class="btn adm" data-medit="${esc(m.id)}">정보 수정</button></div></div>
+      <div class="plinks">${m.soop ? `<a class="btn pri" href="https://www.sooplive.co.kr/station/${encodeURIComponent(m.soop)}" target="_blank" rel="noopener">SOOP 방송국</a>` : ''}${linkSort(chOf(m)).map(c => `<a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.label || '채널')}</a>`).join('')}<button class="btn adm" data-medit="${esc(m.id)}">정보 수정</button></div></div>
     <div class="pnav"><button class="btn" data-pgo="${prev.id}">‹ ${esc(prev.name)}</button><button class="btn" data-pgo="${next.id}">${esc(next.name)} ›</button></div>${fans}</div>`;
   $('#prof').classList.add('on');
   $('#prof').querySelectorAll('[data-pgo]').forEach(b => b.onclick = () => openProfile(b.dataset.pgo));
@@ -1602,6 +1618,13 @@ function ymd(v){
   return String(v).replace(/(^|[^\d])(\d{4})\s*[-./]\s*(\d{1,2})\s*[-./]\s*(\d{1,2})\.?(?!\d)/g, (_, p, y, mo, d) => `${p}${y}년 ${+mo}월 ${+d}일`)
     .replace(/^(\d{1,2})\s*[-./]\s*(\d{1,2})\.?$/, (_, mo, d) => `${+mo}월 ${+d}일`);
 }
+// 외부 링크 순서: 방송국 → 팬카페 → 유튜브 → 그 외 (같은 종류는 넣은 순서대로)
+function linkRank(c){ const u = (c.url || '').toLowerCase(), l = (c.label || '').replace(/\s/g, '');
+  if (/sooplive|afreecatv|chzzk|twitch\.tv/.test(u) || /방송국/.test(l)) return 0;
+  if (/cafe\.naver|cafe\.daum/.test(u) || /카페/.test(l)) return 1;
+  if (/youtu\.?be/.test(u) || /유튜브/.test(l)) return 2;
+  return 3; }
+const linkSort = L => L.map((c, i) => [c, i]).sort((a, b) => linkRank(a[0]) - linkRank(b[0]) || a[1] - b[1]).map(x => x[0]);
 // 카드만 있고 소개 창은 열지 않는 멤버(마스코트 또아)
 const CARD_ONLY = id => { const m = member(id); return !!m && (m.id === 'ttoa' || m.name === '또아'); };
 const MAXLEN = k => (k === 'game' || k === 'say') ? 100 : 50;
@@ -1759,7 +1782,7 @@ const CAL = {
   week: null, month: null, sel: null,
   render(el){
     const today = kstToday();
-    if (!this.week) this.week = addDays(today, -dowOf(today));
+    if (!this.week) this.week = addDays(today, -mdow(today));
     if (!this.month) this.month = today.slice(0, 7);
     if (!this.sel) this.sel = today;
     const days = diffDays(D.founded, today);
@@ -1772,7 +1795,7 @@ const CAL = {
   },
   paintWeek(){
     const s = this.week, e = addDays(s, 6), today = kstToday(), dates = [...Array(7)].map((_, i) => addDays(s, i));
-    const wn = Math.ceil((+s.slice(8) + new Date(toUTC(s.slice(0, 8) + '01')).getUTCDay()) / 7);
+    const wn = Math.ceil((+s.slice(8) + mdow(s.slice(0, 8) + '01')) / 7);
     // 기간 일정: 그 주의 첫 날부터 이어지는 막대
     const sp = spans(s, e).sort((a, b) => a.start.localeCompare(b.start) || (b.end || '').localeCompare(a.end || ''));
     const bars = sp.map(ev => { const a = ev.start < s ? s : ev.start, b = (ev.end || ev.start) > e ? e : ev.end, c0 = diffDays(s, a) + 1, c1 = diffDays(s, b) + 2;
@@ -1788,8 +1811,8 @@ const CAL = {
     return `<button class="it${cls}" style="--c:${colorOf(ev)}" data-ev="${esc(ev.id)}" data-date="${ev.start}">${ev.allDay || !ev.time ? '' : `<time>${esc(ev.time)}</time>`}${esc(labelOf(ev))}</button>`;
   },
   paintMonth(){
-    const [y, m] = this.month.split('-').map(Number), first = `${y}-${pad(m)}-01`, start = addDays(first, -dowOf(first)), today = kstToday();
-    const last = new Date(Date.UTC(y, m, 0)).getUTCDate(), weeks = Math.ceil((dowOf(first) + last) / 7);
+    const [y, m] = this.month.split('-').map(Number), first = `${y}-${pad(m)}-01`, start = addDays(first, -mdow(first)), today = kstToday();
+    const last = new Date(Date.UTC(y, m, 0)).getUTCDate(), weeks = Math.ceil((mdow(first) + last) / 7);
     let rows = '';
     for (let w = 0; w < weeks; w++) {
       const ws = addDays(start, w * 7), we = addDays(ws, 6), days = [...Array(7)].map((_, i) => addDays(ws, i));
@@ -1806,7 +1829,7 @@ const CAL = {
       rows += `<div class="mrow"><div class="mbg">${bg}</div><div class="mfg" style="grid-template-rows:24px repeat(${L},22px) 1fr">${fg}${bars.join('')}</div></div>`;
     }
     $('#mo').innerHTML = `<div class="sec"><h2>${y}.${pad(m)}<small>월간 일정</small></h2><div class="nav"><button data-m="-1" aria-label="이전 달">‹</button><button data-m="0">이번 달</button><button data-m="1" aria-label="다음 달">›</button></div></div>
-      <div class="mhead">${'일월화수목금토'.split('').map(d => `<div>${d}</div>`).join('')}</div><div class="mgrid2">${rows}</div>
+      <div class="mhead">${'월화수목금토일'.split('').map(d => `<div>${d}</div>`).join('')}</div><div class="mgrid2">${rows}</div>
       <div class="legend"><span><i style="--c:${MAIN_COLOR}"></i>원더독 콘텐츠</span><span><i style="--c:#E8A02C"></i>멤버 일정 (멤버 색)</span><span><i style="--c:#ff8fb1"></i>생일</span><span><i style="--c:${OFF_COLOR}"></i>휴방</span></div>
       <div class="detail" id="dt"></div>`;
     this.bind($('#mo')); this.paintDetail();
@@ -1819,7 +1842,7 @@ const CAL = {
     this.bind($('#dt'));
   },
   bind(root){
-    root.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const n = +b.dataset.w, t = kstToday(); this.week = n ? addDays(this.week, n) : addDays(t, -dowOf(t)); this.paintWeek(); });
+    root.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const n = +b.dataset.w, t = kstToday(); this.week = n ? addDays(this.week, n) : addDays(t, -mdow(t)); this.paintWeek(); });
     root.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const n = +b.dataset.m; if (!n) this.month = kstToday().slice(0, 7); else { let [y, m] = this.month.split('-').map(Number); m += n; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } this.month = `${y}-${pad(m)}`; } this.paintMonth(); });
     root.querySelectorAll('.mc,.wh[data-day]').forEach(b => b.onclick = () => { this.sel = b.dataset.day; if (b.classList.contains('wh')) this.month = this.sel.slice(0, 7); this.paintMonth(); if (b.classList.contains('wh')) $('#dt').scrollIntoView({behavior: reduce.matches ? 'auto' : 'smooth', block: 'center'}); });
     root.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => { const ev = D.events.find(x => x.id === b.dataset.ev); this.sel = b.dataset.date || (ev ? (ev.start < this.week ? this.week : ev.start) : this.sel); this.month = this.sel.slice(0, 7); this.paintMonth(); $('#dt').scrollIntoView({behavior: reduce.matches ? 'auto' : 'smooth', block: 'center'}); });
@@ -2083,7 +2106,7 @@ const GAME = {
   cur: null, which: store('wd-game') === 'suika' ? 'suika' : 'apple',
   render(el){
     lpStop();
-    el.innerHTML = `<div class="gwrap"><div class="ghead"><img src="assets/controller.webp" alt=""><h1 class="ttl"><b>GAMES</b><span>미니게임</span></h1></div>
+    el.innerHTML = `<div class="gwrap"><div class="ghead"><img src="assets/controller.png" alt=""><h1 class="ttl"><b>GAMES</b><span>미니게임</span></h1></div>
       <div class="gtop"><div class="tabs" role="tablist"><button class="tab" role="tab" data-g="apple" aria-selected="${this.which === 'apple'}">사과게임</button><button class="tab" role="tab" data-g="suika" aria-selected="${this.which === 'suika'}">수박게임</button></div>
       <div class="g-audio"><button type="button" data-gact="bgm" aria-pressed="${AU.bgmOn}">BGM ${AU.bgmOn ? '켜짐' : '꺼짐'}</button><button type="button" data-gact="sfx" aria-pressed="${AU.sfxOn}">효과음 ${AU.sfxOn ? '켜짐' : '꺼짐'}</button></div></div>
       <div class="gbody"><div class="console"><div id="g-stage"></div></div>
@@ -2144,6 +2167,8 @@ function playlistForm(){
     const list = [...document.querySelectorAll('#plRows .plrow')].map(r => ({title: r.querySelector('.pT').value.trim(), url: r.querySelector('.pU').value.trim()})).filter(t => t.title || t.url);
     if (list.some(t => !/^https:\/\//.test(t.url))) { $('#lpErr').textContent = '곡 링크는 https://로 시작해야 해요.'; return false; }
     const curUrl = musSrc();
+    await ytTitles(list.map(t => ytId(t.url)));
+    list.forEach(t => { if (!t.title) t.title = YTT[ytId(t.url)] || ''; });
     D.lp = {...D.lp, on: $('#lpOn').checked, list, url: '', title: '', id: ''}; D.bgm = ''; D.bgmTitle = '';
     const ni = list.findIndex(t => t.url === curUrl); MUS.i = ni >= 0 ? ni : 0;
     const ok = await write(d => d.doc('settings/site').set(SITE()), '저장했어요.');
