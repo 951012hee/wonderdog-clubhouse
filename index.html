@@ -169,12 +169,22 @@ body.admin #adminDoor{display:none}
 .pcwrap p.pcnone{opacity:.5;font-weight:600;font-family:var(--sans);font-size:15px}
 .plrows{display:grid;gap:6px;margin-bottom:8px}
 .plrow{display:grid;grid-template-columns:28px 1fr 1.6fr 40px;gap:6px;align-items:center}
-.plrow b{text-align:center;font-size:13px;opacity:.6}
+.plrow b{text-align:center;font-size:13px;opacity:.6;cursor:grab;touch-action:none;user-select:none;padding:12px 0;border-radius:8px}
+.plrow b:hover{background:rgba(42,34,56,.08);opacity:1}
+.plrow.dragging{opacity:.6}
 .plrow input{min-height:42px;padding:8px 10px;border-radius:10px;border:1px solid rgba(42,34,56,.25);background:#fff;font:inherit;font-size:14px;color:var(--ink);width:100%}
 .plrow .ex{min-height:42px;padding:0}
 @media (max-width:520px){.plrow{grid-template-columns:24px 1fr 40px}.plrow input:nth-of-type(2){grid-column:2}}
 .plist{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:6px;max-height:320px;overflow:auto}
 .plist button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 14px;border-radius:12px;border:1px solid rgba(255,245,232,.12);background:rgba(255,245,232,.05);color:var(--ivory);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
+@media (max-width:720px){.lpwrap .sleeve,.lpwrap .disc{display:none}.lpwrap .player{padding:20px}}
+.plist li{display:flex;align-items:center;gap:6px}
+.plist li.dragging{opacity:.75}
+.plist li.dragging button{border-color:var(--mint);background:rgba(96,228,223,.12)}
+.plist .drag{flex:none;display:grid;place-items:center;width:32px;height:48px;border-radius:10px;color:var(--ivory);opacity:.55;font-size:20px;cursor:grab;touch-action:none;user-select:none}
+.plist .drag:hover{opacity:1;background:rgba(255,245,232,.08)}
+.plhint{margin:14px 0 0;font-size:13px;opacity:.7}
+.linkbtn{border:0;background:none;padding:0 0 0 6px;color:var(--mint);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 .plist .pth{flex:none;width:96px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:rgba(255,245,232,.1);display:grid;place-items:center;font-size:20px;color:var(--mint)}
 .plist .pth img{width:100%;height:100%;object-fit:cover;display:block}
 .plist .ptt{min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
@@ -233,7 +243,7 @@ body.admin #adminDoor{display:none}
 .adm{display:none}
 body.admin .adm{display:inline-flex}
 body:not(.admin) .adm{display:none!important}
-button,.tab,.eb,.chip{text-align:center}
+button,.tab,.eb{text-align:center}
 a.btn{text-decoration:none;color:inherit}
 a.btn.pri{color:#171426}
 .modal form.wide{width:min(640px,100%)}
@@ -270,7 +280,9 @@ a.btn.pri{color:#171426}
 .ppic .tw{position:absolute;z-index:1;width:var(--z);height:var(--z);background:#fff;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 4px #fff);opacity:0;animation:tw var(--d) ease-in-out var(--dl) infinite;pointer-events:none}
 @keyframes tw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}45%{opacity:1;transform:scale(1) rotate(45deg)}60%{opacity:.9}}
 .pcard .fanc{position:absolute;z-index:2;width:auto;line-height:0;cursor:grab;touch-action:none;user-select:none;animation:fanbob 3.4s ease-in-out var(--dl) infinite}
-.pcard .fanc img{position:static;inset:auto;display:block;width:80px;height:80px;object-fit:contain;transform:scaleX(var(--fx)) rotate(var(--rt));filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
+.pcard .fanc img{position:static;inset:auto;display:block;width:80px;height:80px;object-fit:contain;transform:scaleX(var(--fx)) rotate(var(--rt))}
+.pcard .fanc.squish img{animation:squish .6s cubic-bezier(.3,1.4,.5,1)}
+@keyframes squish{0%{scale:1}18%{scale:1.22 .78}38%{scale:.86 1.16}56%{scale:1.08 .93}74%{scale:.97 1.03}100%{scale:1}}
 .pcard .fanc.drag{cursor:grabbing;animation-play-state:paused;z-index:3}
 .pcard .fanc img{pointer-events:none;-webkit-user-drag:none}
 @keyframes fanbob{0%,100%{translate:0 0}50%{translate:0 -6px}}
@@ -403,6 +415,7 @@ a.btn.pri{color:#171426}
 .chip{display:block;padding:2px 6px;border-radius:5px;background:color-mix(in srgb,var(--c) 30%,#fff);border-left:3px solid var(--c);font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip.off{background:#eceef3;border-left-color:#9aa3b5;color:#4b5164}
 .more{font-size:11px;font-weight:700;opacity:.6}
+.daypop{margin:0;max-height:70vh;overflow:auto}
 .detail{margin-top:16px;padding:16px;border-radius:12px;background:#fff8ee;border:1px solid rgba(44,37,64,.15)}
 .detail h3{margin:0 0 10px;font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .detail ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -413,7 +426,32 @@ a.btn.pri{color:#171426}
 .detail li .eb{grid-column:2;justify-self:start;min-height:32px;padding:0 12px;border-radius:14px;border:1px solid rgba(44,37,64,.25);background:none;font-size:12px;font-weight:700;cursor:pointer}
 .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;font-weight:700;opacity:.75}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:5px;vertical-align:-1px}
-@media (max-width:720px){.wd{min-height:110px;padding:5px 3px}.it{font-size:11px;padding:4px 5px}.wh{flex-direction:column;gap:0;padding:6px 4px}.bar{font-size:11px;padding:4px 6px}.paper{padding:22px 12px 16px}}
+/* PC: 일정 글자 1.5배 */
+:root{--lane:22px}
+@media (min-width:721px){
+  :root{--lane:30px}
+  .it{font-size:19px;padding:8px 10px}.it time{font-size:16px}
+  .bar{font-size:19px;padding:6px 12px}
+  .mbar{height:28px;font-size:16px}
+  .chip{font-size:16px;padding:3px 7px}
+  .more{font-size:15px}
+  .detail li{font-size:17px}.detail li time{font-size:16px}
+}
+.more{display:inline-block;width:max-content;padding:1px 6px;border:0;border-radius:6px;background:rgba(44,37,64,.08);color:var(--ink);cursor:pointer;pointer-events:auto}
+.more:hover{background:rgba(255,121,46,.18)}
+/* 모바일: 주간은 세로 목록 (왼쪽 날짜 · 오른쪽 일정) */
+@media (max-width:720px){
+  .paper{padding:22px 12px 16px}
+  .week{grid-template-columns:64px minmax(0,1fr)}
+  .week>*{order:var(--o)}
+  .wh{flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 4px;border-right:1px solid rgba(44,37,64,.12)!important}
+  .wd{min-height:0;padding:8px;border-right:0;border-bottom:1px solid rgba(44,37,64,.12);gap:6px}
+  .wd:last-child{border-bottom:0}
+  .bars{display:flex;flex-direction:column;gap:6px;padding:8px}
+  .bar{grid-column:auto!important;margin:0;font-size:13px;padding:6px 10px;border-radius:9px!important}
+  .it{font-size:14px;padding:7px 9px}
+  .wd:empty::after{content:'일정 없음';font-size:13px;opacity:.4;align-self:center;margin:auto 0}
+}
 
 /* CHANNEL */
 .pg-channels{background:radial-gradient(120% 90% at 30% 20%,#5468d8,#2e3ea0 60%,#202a73)}
@@ -938,8 +976,12 @@ try { const v = localStorage.getItem('wd-vol'); if (v !== null && !isNaN(+v)) SN
 const MUS = {kind: '', src: '', el: null, yt: null, ytReady: false, playing: false, paused: false, ytTitle: ''};
 const ytId = u => { const m = String(u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/); return m ? m[1] : ''; };
 // 플레이리스트: [{title, url}] 순서대로 재생하고 끝나면 처음으로. 예전 한 곡짜리 설정도 읽는다.
+// 관리자가 정한 기본 순서 위에, 이 기기에서 방문자가 바꾼 순서(wd-pl-order: 링크 목록)를 덮어쓴다
+function plOrder(){ try { const v = JSON.parse(localStorage.getItem('wd-pl-order') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
 function plist(){
-  const L = Array.isArray(D.lp && D.lp.list) ? D.lp.list.filter(x => /^https:\/\//.test(x.url || '')) : [];
+  const base = Array.isArray(D.lp && D.lp.list) ? D.lp.list.filter(x => /^https:\/\//.test(x.url || '')) : [];
+  const ord = plOrder();
+  const L = ord.length ? [...ord.map(u => base.find(t => t.url === u)).filter(Boolean), ...base.filter(t => !ord.includes(t.url))] : base;
   if (L.length) return L;
   const u = (D.lp && D.lp.url) || D.bgm || ''; return u ? [{title: (D.lp && D.lp.url ? D.lp.title : D.bgmTitle) || '', url: u}] : [];
 }
@@ -964,20 +1006,26 @@ function musTitle(){
 }
 function musEnsure(){
   const src = musSrc(); if (src === MUS.src) return;
+  // 유튜브 → 유튜브는 같은 플레이어에서 곡만 바꾼다(끝나면 다음 곡이 끊김 없이 자동 재생되도록)
+  if (MUS.kind === 'yt' && ytId(src) && MUS.yt && MUS.ytReady) {
+    MUS.src = src; MUS.ytTitle = ''; const id = ytId(src);
+    try { if (sndWant()) MUS.yt.loadVideoById(id); else MUS.yt.cueVideoById(id); } catch (e) {}
+    setTimeout(() => { try { MUS.ytTitle = (MUS.yt.getVideoData() || {}).title || ''; } catch (e) {} paintSound(); paintPlayer(); }, 1500);
+    return;
+  }
   if (MUS.el) { MUS.el.pause(); MUS.el = null; }
   if (MUS.yt) { try { MUS.yt.destroy(); } catch (e) {} MUS.yt = null; }
   MUS.ytReady = false; MUS.playing = false; MUS.ytTitle = ''; const host = $('#ytbgm'); if (host) host.innerHTML = '';
   MUS.src = src; MUS.kind = !src ? '' : ytId(src) ? 'yt' : 'audio';
-  if (MUS.kind === 'audio') { const a = MUS.el = new Audio(src); a.loop = plist().length < 2; a.preload = 'auto';
+  if (MUS.kind === 'audio') { const a = MUS.el = new Audio(src); a.loop = false; a.preload = 'auto';
     a.onplay = () => { MUS.playing = true; paintPlayer(); }; a.onpause = () => { MUS.playing = false; paintPlayer(); };
-    a.onended = () => { if (!a.loop) musNext(1); }; a.onerror = () => { if (plist().length > 1) setTimeout(() => musNext(1), 800); }; }
+    a.onended = () => { if (plist().length > 1) musNext(1); else { a.currentTime = 0; a.play().catch(() => {}); } }; a.onerror = () => { if (plist().length > 1) setTimeout(() => musNext(1), 800); }; }
   if (MUS.kind === 'yt') ytLoad(ytId(src));
 }
 function ytLoad(id){
   let host = $('#ytbgm'); if (!host) { host = document.createElement('div'); host.id = 'ytbgm'; host.setAttribute('aria-hidden', 'true'); document.body.appendChild(host); }
   const f = document.createElement('iframe');
-  const solo = plist().length < 2;
-  f.src = `https://www.youtube.com/embed/${id}?enablejsapi=1&controls=0${solo ? `&loop=1&playlist=${id}` : ''}&playsinline=1&origin=${encodeURIComponent(location.origin)}`;
+  f.src = `https://www.youtube.com/embed/${id}?enablejsapi=1&controls=0&playsinline=1&origin=${encodeURIComponent(location.origin)}`;
   f.allow = 'autoplay; encrypted-media'; f.title = '배경 음악'; f.tabIndex = -1; host.appendChild(f);
   const mk = () => { if (!f.isConnected) return;
     MUS.yt = new YT.Player(f, {events: {
@@ -1311,13 +1359,15 @@ const PAGES = {
     el.innerHTML = `<div class="wrap lpwrap"><h1 class="ttl"><b>PLAYLIST</b><span>플레이리스트</span></h1><p class="note">사이트 BGM으로 순서대로 재생돼요 · 곡을 누르면 그 곡부터 들려요</p>
       <div class="player"><div class="sleeve"><img src="assets/lp.png" alt="플레이리스트 자켓"></div><div class="disc" id="lpDisc"><i></i></div>
       <div class="pinfo"><strong id="lpNow">${esc(cur ? musTitle() : '대장님 오리지널곡')}</strong><span>${L.length ? `${MUS.i + 1} / ${L.length}곡` : '아직 등록된 곡이 없어요 · 지금은 테스트 음악이 나와요'}</span>
-      <div class="pctl">${L.length > 1 ? '<button class="btn" id="lpPrev" aria-label="이전 곡">이전</button>' : ''}<button class="btn pri" id="lpPlay" aria-pressed="false">재생</button>${L.length > 1 ? '<button class="btn" id="lpNext" aria-label="다음 곡">다음</button>' : ''}<button class="btn adm" id="plEdit">플레이리스트 수정</button></div></div></div>
-      ${L.length ? `<ul class="plist">${L.map((t, i) => { const th = trackThumb(t); return `<li><button type="button" data-tr="${i}" class="${i === MUS.i ? 'on' : ''}"><i>${i === MUS.i ? '♪' : i + 1}</i><span class="pth">${th ? `<img src="${th}" alt="" loading="lazy">` : '♫'}</span><span class="ptt">${esc(trackTitle(t, i))}</span></button></li>`; }).join('')}</ul>` : ''}</div>`;
+      <div class="pctl">${L.length > 1 ? '<button class="btn" id="lpPrev" aria-label="이전 곡">이전</button>' : ''}<button class="btn pri" id="lpPlay" aria-pressed="false">재생</button>${L.length > 1 ? '<button class="btn" id="lpNext" aria-label="다음 곡">다음</button>' : ''}<button class="btn adm" id="plEdit">플레이리스트 수정</button></div></div></div>${L.length > 1 ? `<p class="plhint">⠿ 를 끌어서 이 기기에서 듣는 순서를 바꿀 수 있어요.${plOrder().length ? ' <button type="button" class="linkbtn" id="plReset">기본 순서로</button>' : ''}</p>` : ''}
+      ${L.length ? `<ul class="plist">${L.map((t, i) => { const th = trackThumb(t); return `<li data-url="${esc(t.url)}"><span class="drag" aria-label="끌어서 순서 바꾸기" title="끌어서 순서 바꾸기">⠿</span><button type="button" data-tr="${i}" class="${i === MUS.i ? 'on' : ''}"><i>${i === MUS.i ? '♪' : i + 1}</i><span class="pth">${th ? `<img src="${th}" alt="" loading="lazy">` : '♫'}</span><span class="ptt">${esc(trackTitle(t, i))}</span></button></li>`; }).join('')}</ul>` : ''}</div>`;
     ytTitles(L.map(t => ytId(t.url))).then(ch => { if (ch && current === 'lp') { PAGES.lp(el); paintSound(); } });
     $('#lpPlay').onclick = () => lpToggle();
     const pv = $('#lpPrev'), nx = $('#lpNext'); if (pv) pv.onclick = () => musNext(-1); if (nx) nx.onclick = () => musNext(1);
     el.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => musPlay(+b.dataset.tr));
     const pe = $('#plEdit'); if (pe) pe.onclick = () => playlistForm();
+    const rs = $('#plReset'); if (rs) rs.onclick = () => { const cur = musSrc(); try { localStorage.removeItem('wd-pl-order'); } catch (e) {} MUS.i = Math.max(0, plist().findIndex(t => t.url === cur)); PAGES.lp(el); };
+    dragSort(el.querySelector('.plist'), urls => { const cur = musSrc(); try { localStorage.setItem('wd-pl-order', JSON.stringify(urls)); } catch (e) {} MUS.i = Math.max(0, plist().findIndex(t => t.url === cur)); PAGES.lp(el); });
     paintPlayer();
   },
   archive(el){
@@ -1524,8 +1574,10 @@ function openProfile(id){
     f.addEventListener('pointermove', e => { if (!st) return;
       const x = Math.min(card.clientWidth - f.offsetWidth, Math.max(0, st.l + e.clientX - st.x)), y = Math.min(card.scrollHeight - f.offsetHeight, Math.max(0, st.t + e.clientY - st.y));
       f.style.left = x + 'px'; f.style.top = y + 'px'; });
-    const end = () => { st = null; f.classList.remove('drag'); };
+    const end = e => { if (st && e && e.type === 'pointerup' && Math.abs(e.clientX - st.x) + Math.abs(e.clientY - st.y) < 6) { f.classList.remove('squish'); void f.offsetWidth; f.classList.add('squish'); }
+      st = null; f.classList.remove('drag'); };
     f.addEventListener('pointerup', end); f.addEventListener('pointercancel', end);
+    f.addEventListener('animationend', e => { if (e.animationName === 'squish') f.classList.remove('squish'); });
   });
   const me = $('#prof').querySelector('[data-medit]'); if (me) me.onclick = () => memberForm(m);
   $('#prof').querySelector('[data-pclose]').focus({preventScroll: true});
@@ -1774,6 +1826,20 @@ function albumForm(a){
   $('#mform').classList.add('wide');
   bindImgFields($('#mform'));
 }
+// 목록 끌어서 순서 바꾸기(마우스·터치 공통). 손잡이(.drag)를 잡고 움직인다.
+function dragSort(list, done){
+  if (!list) return;
+  list.querySelectorAll('.drag').forEach(h => h.addEventListener('pointerdown', e => {
+    e.preventDefault(); const li = h.closest('li'); li.classList.add('dragging');
+    const move = ev => { const items = [...list.children].filter(x => x !== li); const y = ev.clientY;
+      const after = items.find(x => { const r = x.getBoundingClientRect(); return y < r.top + r.height / 2; });
+      if (after) { if (li.nextElementSibling !== after) list.insertBefore(li, after); } else if (list.lastElementChild !== li) list.appendChild(li); };
+    // 목록 안에서 요소를 옮기면 포인터 캡처가 풀리므로 창 전체에서 듣는다
+    const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); li.classList.remove('dragging');
+      done([...list.children].map(x => x.dataset.url)); };
+    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  }));
+}
 function closeProfile(){ $('#prof').classList.remove('on'); setTimeout(() => MV.place(), 0); }
 $('#prof').addEventListener('click', e => { if (e.target.id === 'prof' || e.target.closest('[data-pclose]')) closeProfile(); });
 
@@ -1787,10 +1853,15 @@ const CAL = {
     if (!this.sel) this.sel = today;
     const days = diffDays(D.founded, today);
     el.innerHTML = `<div class="wrap">${head('schedule', D.live ? '' : '이전 원더독 사이트의 일정을 보여 주고 있어요.')}
-      <div class="dday"><div><div class="k">원더독과 함께한 지</div><div class="n">D+${days}</div></div><div class="s">${D.founded.replace(/-/g, '.')}부터<br>오늘 ${today.replace(/-/g, '.')}</div><div class="grow adm"><button class="btn" id="fEdit">시작일 바꾸기</button></div></div>
+      <div class="dday"><div><div class="k">원더독과 함께한 지</div><div class="n" id="ddN" data-n="${days}">D+${days}</div></div><div class="s">${D.founded.replace(/-/g, '.')}부터<br>오늘 ${today.replace(/-/g, '.')}</div><div class="grow adm"><button class="btn" id="fEdit">시작일 바꾸기</button></div></div>
       <section class="paper" aria-label="주간 일정"><div class="rings">${'<i></i>'.repeat(14)}</div><div id="wk"></div></section>
       <section class="paper" aria-label="월간 일정"><div class="rings">${'<i></i>'.repeat(14)}</div><div id="mo"></div></section></div>`;
     this.paintWeek(); this.paintMonth();
+    // 디데이 숫자가 0부터 올라가는 모션
+    const dn = $('#ddN'), goal = +dn.dataset.n;
+    if (goal > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const t0 = performance.now(), T = 1400;
+      const step = now => { const k = Math.min(1, (now - t0) / T), v = Math.round(goal * (1 - Math.pow(1 - k, 3))); dn.textContent = 'D+' + v; if (k < 1 && dn.isConnected) requestAnimationFrame(step); };
+      dn.textContent = 'D+0'; requestAnimationFrame(step); }
     const f = el.querySelector('#fEdit'); if (f) f.onclick = () => this.foundedForm();
   },
   paintWeek(){
@@ -1801,9 +1872,10 @@ const CAL = {
     const bars = sp.map(ev => { const a = ev.start < s ? s : ev.start, b = (ev.end || ev.start) > e ? e : ev.end, c0 = diffDays(s, a) + 1, c1 = diffDays(s, b) + 2;
       return `<button class="bar${ev.start < s ? ' cl' : ''}${(ev.end || ev.start) > e ? ' cr' : ''}" style="grid-column:${c0}/${c1};--c:${colorOf(ev)}" data-ev="${esc(ev.id)}">${esc(labelOf(ev))}<small>${short(ev.start)}~${short(ev.end)}</small></button>`; }).join('');
     $('#wk').innerHTML = `<div class="sec"><h2>WEEK<small>${+s.slice(5, 7)}월 ${wn}주차 · ${short(s)} – ${short(e)}</small></h2><div class="nav"><button data-w="-7" aria-label="지난주">‹</button><button data-w="0">이번 주</button><button data-w="7" aria-label="다음 주">›</button><button class="add adm" data-new="${today}">+ 일정</button></div></div>
-      <div class="week">${dates.map(d => { const w = dowOf(d), hol = HOL[d]; return `<div class="wh${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}${hol ? ' hol' : ''}${d === today ? ' today' : ''}" data-day="${d}"><span>${'일월화수목금토'[w]}</span><span class="d">${+d.slice(8)}</span>${hol ? `<span class="h">${hol}</span>` : ''}</div>`; }).join('')}
-      <div class="bars">${bars}</div>
-      ${dates.map(d => `<div class="wd${d === today ? ' today' : ''}">${eventsOn(d).filter(ev => (ev.end || ev.start) === ev.start).map(ev => this.item(ev)).join('')}</div>`).join('')}</div>`;
+      <div class="week">${dates.map((d, di) => { const w = dowOf(d), hol = HOL[d]; return `<div style="--o:${di * 2 + 1}" class="wh${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}${hol ? ' hol' : ''}${d === today ? ' today' : ''}" data-day="${d}"><span>${'일월화수목금토'[w]}</span><span class="d">${+d.slice(8)}</span>${hol ? `<span class="h">${hol}</span>` : ''}</div>`; }).join('')}
+      <div class="bars" style="--o:0">${bars}</div>
+      ${dates.map((d, di) => { const list = eventsOn(d).filter(ev => (ev.end || ev.start) === ev.start), show = list.length > 3 ? 3 : list.length;
+        return `<div class="wd${d === today ? ' today' : ''}" style="--o:${di * 2 + 2}">${list.slice(0, show).map(ev => this.item(ev)).join('')}${list.length > show ? `<button type="button" class="more" data-pop="${d}">+${list.length - show}</button>` : ''}</div>`; }).join('')}</div>`;
     this.bind($('#wk'));
   },
   item(ev){
@@ -1821,12 +1893,12 @@ const CAL = {
       const lanes = [], bars = [];
       sp.forEach(ev => { const a = Math.max(0, diffDays(ws, ev.start)), b = Math.min(6, diffDays(ws, ev.end)); let l = 0; while ((lanes[l] || []).some(([x, z]) => !(b < x || a > z))) l++; (lanes[l] = lanes[l] || []).push([a, b]);
         bars.push(`<button class="mbar${ev.start < ws ? ' cl' : ''}${ev.end > we ? ' cr' : ''}" style="grid-column:${a + 1}/${b + 2};grid-row:${l + 2};--c:${colorOf(ev)}" data-ev="${esc(ev.id)}" data-date="${ev.start < ws ? ws : ev.start}">${ev.start >= ws || a === 0 ? esc(labelOf(ev)) : ''}</button>`); });
-      const L = lanes.length, maxShow = Math.max(1, 3 - L);
+      const L = lanes.length;
       const bg = days.map(d => { const wd = dowOf(d), hol = HOL[d]; return `<button class="mc${d.slice(0, 7) !== this.month ? ' o' : ''}${wd === 0 ? ' sun' : wd === 6 ? ' sat' : ''}${hol ? ' hol' : ''}${d === today ? ' today' : ''}${d === this.sel ? ' sel' : ''}" data-day="${d}" aria-label="${+d.slice(5, 7)}월 ${+d.slice(8)}일"></button>`; }).join('');
       const fg = days.map((d, i) => { const hol = HOL[d], list = eventsOn(d).filter(ev => (ev.end || ev.start) === ev.start);
         return `<div class="mdn${d.slice(0, 7) !== this.month ? ' o' : ''}${dowOf(d) === 0 || hol ? ' red' : dowOf(d) === 6 ? ' blue' : ''}${d === today ? ' today' : ''}" style="grid-column:${i + 1};grid-row:1"><b>${+d.slice(8)}</b>${hol ? `<small>${hol}</small>` : ''}</div>
-          <div class="mday${d.slice(0, 7) !== this.month ? ' o' : ''}" style="grid-column:${i + 1};grid-row:${L + 2}">${list.slice(0, maxShow).map(ev => `<span class="chip${isOff(ev) ? ' off' : ''}" style="--c:${colorOf(ev)}">${esc(labelOf(ev))}</span>`).join('')}${list.length > maxShow ? `<span class="more">+${list.length - maxShow}</span>` : ''}</div>`; }).join('');
-      rows += `<div class="mrow"><div class="mbg">${bg}</div><div class="mfg" style="grid-template-rows:24px repeat(${L},22px) 1fr">${fg}${bars.join('')}</div></div>`;
+          <div class="mday${d.slice(0, 7) !== this.month ? ' o' : ''}" style="grid-column:${i + 1};grid-row:${L + 2}">${list.slice(0, list.length > 3 ? 3 : list.length).map(ev => `<span class="chip${isOff(ev) ? ' off' : ''}" style="--c:${colorOf(ev)}">${esc(labelOf(ev))}</span>`).join('')}${list.length > 3 ? `<button type="button" class="more" data-pop="${d}">+${list.length - 3}</button>` : ''}</div>`; }).join('');
+      rows += `<div class="mrow"><div class="mbg">${bg}</div><div class="mfg" style="grid-template-rows:24px repeat(${L},var(--lane)) 1fr">${fg}${bars.join('')}</div></div>`;
     }
     $('#mo').innerHTML = `<div class="sec"><h2>${y}.${pad(m)}<small>월간 일정</small></h2><div class="nav"><button data-m="-1" aria-label="이전 달">‹</button><button data-m="0">이번 달</button><button data-m="1" aria-label="다음 달">›</button></div></div>
       <div class="mhead">${'월화수목금토일'.split('').map(d => `<div>${d}</div>`).join('')}</div><div class="mgrid2">${rows}</div>
@@ -1834,17 +1906,23 @@ const CAL = {
       <div class="detail" id="dt"></div>`;
     this.bind($('#mo')); this.paintDetail();
   },
-  paintDetail(){
-    const d = this.sel, list = eventsOn(d), hol = HOL[d];
-    $('#dt').innerHTML = `<h3>${+d.slice(5, 7)}월 ${+d.slice(8)}일 (${'일월화수목금토'[dowOf(d)]})${hol ? ` <small style="color:#d24a2a">${hol}</small>` : ''}<button class="btn adm" style="margin-left:auto;min-height:36px" data-new="${d}">+ 이 날 일정</button></h3>
+  dayHTML(d){
+    const list = eventsOn(d), hol = HOL[d];
+    return `<h3>${+d.slice(5, 7)}월 ${+d.slice(8)}일 (${'일월화수목금토'[dowOf(d)]})${hol ? ` <small style="color:#d24a2a">${hol}</small>` : ''}<button class="btn adm" style="margin-left:auto;min-height:36px" data-new="${d}">+ 이 날 일정</button></h3>
       ${list.length ? `<ul>${list.map(ev => { const w = (ev.with || []).map(id => member(id)?.name).filter(Boolean);
         return `<li style="--c:${colorOf(ev)}"><time>${ev.allDay || !ev.time ? '하루 종일' : esc(ev.time)}</time><strong>${esc(labelOf(ev))}</strong>${(ev.end || ev.start) !== ev.start ? `<span class="nt">${short(ev.start)} ~ ${short(ev.end)}</span>` : ''}${w.length ? `<span class="w">함께: ${esc(w.join(', '))}</span>` : ''}${ev.note ? `<span class="nt">${esc(ev.note)}</span>` : ''}${ev.series ? '<span class="nt">매주 반복</span>' : ''}${ev.items ? `<span class="nt adm" style="gap:6px;flex-wrap:wrap">${ev.items.map(x => `<button class="eb" style="grid-column:auto" data-edit="${esc(x.id)}">${esc(member(x.category)?.name || '')} 수정</button>`).join('')}</span>` : ''}${!ev.virtual ? `<button class="eb adm" data-edit="${esc(ev.id)}">수정</button>` : ''}</li>`; }).join('')}</ul>` : '<p class="note" style="opacity:.7">이 날은 일정이 없어요.</p>'}`;
-    this.bind($('#dt'));
+  },
+  paintDetail(){ $('#dt').innerHTML = this.dayHTML(this.sel); this.bind($('#dt')); },
+  // 하루 일정 전체를 팝업으로
+  pop(d){
+    openModal(`<div class="detail daypop">${this.dayHTML(d)}</div><div class="acts"><button type="button" class="btn pri" data-close>닫기</button></div>`, () => true);
+    $('#mform').classList.add('wide'); this.bind($('#mform'));
   },
   bind(root){
     root.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const n = +b.dataset.w, t = kstToday(); this.week = n ? addDays(this.week, n) : addDays(t, -mdow(t)); this.paintWeek(); });
     root.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const n = +b.dataset.m; if (!n) this.month = kstToday().slice(0, 7); else { let [y, m] = this.month.split('-').map(Number); m += n; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } this.month = `${y}-${pad(m)}`; } this.paintMonth(); });
-    root.querySelectorAll('.mc,.wh[data-day]').forEach(b => b.onclick = () => { this.sel = b.dataset.day; if (b.classList.contains('wh')) this.month = this.sel.slice(0, 7); this.paintMonth(); if (b.classList.contains('wh')) $('#dt').scrollIntoView({behavior: reduce.matches ? 'auto' : 'smooth', block: 'center'}); });
+    root.querySelectorAll('[data-pop]').forEach(b => b.onclick = e => { e.stopPropagation(); this.sel = b.dataset.pop; this.pop(b.dataset.pop); });
+    root.querySelectorAll('.mc,.wh[data-day]').forEach(b => b.onclick = () => { if (eventsOn(b.dataset.day).length >= 4) { this.sel = b.dataset.day; this.pop(b.dataset.day); if (b.classList.contains('mc')) this.paintMonth(); return; } this.sel = b.dataset.day; if (b.classList.contains('wh')) this.month = this.sel.slice(0, 7); this.paintMonth(); if (b.classList.contains('wh')) $('#dt').scrollIntoView({behavior: reduce.matches ? 'auto' : 'smooth', block: 'center'}); });
     root.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => { const ev = D.events.find(x => x.id === b.dataset.ev); this.sel = b.dataset.date || (ev ? (ev.start < this.week ? this.week : ev.start) : this.sel); this.month = this.sel.slice(0, 7); this.paintMonth(); $('#dt').scrollIntoView({behavior: reduce.matches ? 'auto' : 'smooth', block: 'center'}); });
     root.querySelectorAll('[data-new]').forEach(b => b.onclick = () => this.form(null, b.dataset.new));
     root.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => this.form(D.events.find(x => x.id === b.dataset.edit)));
@@ -2157,7 +2235,7 @@ function decoForm(){
 }
 function playlistForm(){
   if (!ADMIN.on) return;
-  const row = (t, i) => `<div class="plrow"><b>${i + 1}</b><input class="pT" maxlength="60" placeholder="곡 제목" value="${esc(t ? t.title || '' : '')}"><input class="pU" type="url" placeholder="https://www.youtube.com/watch?v=… 또는 https://….mp3" value="${esc(t ? t.url || '' : '')}"><button type="button" class="btn ex" aria-label="이 곡 빼기">×</button></div>`;
+  const row = (t, i) => `<div class="plrow"><b class="drag2" title="끌어서 순서 바꾸기">${i + 1}</b><input class="pT" maxlength="60" placeholder="곡 제목" value="${esc(t ? t.title || '' : '')}"><input class="pU" type="url" placeholder="https://www.youtube.com/watch?v=… 또는 https://….mp3" value="${esc(t ? t.url || '' : '')}"><button type="button" class="btn ex" aria-label="이 곡 빼기">×</button></div>`;
   openModal(`<h2>플레이리스트 수정</h2>
     <label class="chk"><input type="checkbox" id="lpOn"${D.lp.on ? ' checked' : ''}>선반 위 레코드 보이기 (누르면 플레이리스트 창이 열려요)</label>
     <div class="fld" style="margin-bottom:6px">플레이리스트 <span class="note" style="font-weight:500">(유튜브 링크나 음원 파일 주소 · 사이트 BGM으로 위에서부터 차례로 재생돼요)</span></div>
@@ -2170,7 +2248,7 @@ function playlistForm(){
     await ytTitles(list.map(t => ytId(t.url)));
     list.forEach(t => { if (!t.title) t.title = YTT[ytId(t.url)] || ''; });
     D.lp = {...D.lp, on: $('#lpOn').checked, list, url: '', title: '', id: ''}; D.bgm = ''; D.bgmTitle = '';
-    const ni = list.findIndex(t => t.url === curUrl); MUS.i = ni >= 0 ? ni : 0;
+    const ni = plist().findIndex(t => t.url === curUrl); MUS.i = ni >= 0 ? ni : 0;
     const ok = await write(d => d.doc('settings/site').set(SITE()), '저장했어요.');
     sndSync(); paintSound(); paintLP(); if (current === 'lp') PAGES.lp($('#pin'));
     return ok;
@@ -2188,6 +2266,11 @@ function playlistForm(){
     e.target.value = '';
   };
   renum();
+  // 관리자 목록도 번호를 끌어서 기본 순서를 바꾼다
+  $('#plRows').addEventListener('pointerdown', e => { const h = e.target.closest('.drag2'); if (!h) return; e.preventDefault(); const row = h.closest('.plrow'), box = $('#plRows'); row.classList.add('dragging');
+    const move = ev => { const items = [...box.children].filter(x => x !== row); const after = items.find(x => { const r = x.getBoundingClientRect(); return ev.clientY < r.top + r.height / 2; }); if (after) box.insertBefore(row, after); else box.appendChild(row); };
+    const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); row.classList.remove('dragging'); renum(); };
+    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up); });
 }
 
 /* ================= 창밖 날씨 ================= */
