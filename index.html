@@ -265,12 +265,12 @@ a.btn.pri{color:#171426}
 @media (max-width:520px){.mfrow{grid-template-columns:1fr;gap:4px}.mfrow .cnt{grid-column:1}.chrow{grid-template-columns:1fr 40px}.chrow input:nth-child(2){grid-column:1}}
 .ppic .tw{position:absolute;z-index:1;width:var(--z);height:var(--z);background:#fff;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 4px #fff);opacity:0;animation:tw var(--d) ease-in-out var(--dl) infinite;pointer-events:none}
 @keyframes tw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}45%{opacity:1;transform:scale(1) rotate(45deg)}60%{opacity:.9}}
-.ppic .fanc{position:absolute;z-index:2;width:auto;line-height:0;cursor:grab;touch-action:none;user-select:none;animation:fanbob 3.4s ease-in-out var(--dl) infinite}
-.ppic .fanc img{position:static;inset:auto;display:block;width:80px;height:80px;object-fit:contain;transform:scaleX(var(--fx)) rotate(var(--rt));filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
-.ppic .fanc.drag{cursor:grabbing;animation-play-state:paused;z-index:3}
-.ppic .fanc img{pointer-events:none;-webkit-user-drag:none}
+.pcard .fanc{position:absolute;z-index:2;width:auto;line-height:0;cursor:grab;touch-action:none;user-select:none;animation:fanbob 3.4s ease-in-out var(--dl) infinite}
+.pcard .fanc img{position:static;inset:auto;display:block;width:80px;height:80px;object-fit:contain;transform:scaleX(var(--fx)) rotate(var(--rt));filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
+.pcard .fanc.drag{cursor:grabbing;animation-play-state:paused;z-index:3}
+.pcard .fanc img{pointer-events:none;-webkit-user-drag:none}
 @keyframes fanbob{0%,100%{translate:0 0}50%{translate:0 -6px}}
-@media (prefers-reduced-motion:reduce){.ppic .tw,.ppic .fanc{animation:none}.ppic .tw{opacity:.7}}
+@media (prefers-reduced-motion:reduce){.ppic .tw,.pcard .fanc{animation:none}.ppic .tw{opacity:.7}}
 .ico{position:relative}
 .ico .face img{width:100%;height:100%;object-fit:cover;border-radius:14px}
 .ico .face{overflow:hidden}
@@ -319,6 +319,7 @@ a.btn.pri{color:#171426}
 .pg-members{background:#7a4a2a}
 .cork{border-radius:18px;padding:34px 22px 40px;margin-top:20px;background:#b97a45 radial-gradient(rgba(70,35,10,.35) 1px,transparent 1.5px) 0 0/7px 7px;box-shadow:inset 0 0 0 14px #8a5330,inset 0 0 0 16px #5e351c,0 26px 50px rgba(0,0,0,.4)}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:30px 20px;padding:10px}
+.pol.only{cursor:default}
 .pol{position:relative;font:inherit;cursor:pointer;background:color-mix(in srgb,var(--mc) 32%,#fff8ee);padding:10px 10px 12px;border-radius:3px;box-shadow:0 6px 14px rgba(40,20,5,.35);transform:rotate(var(--r));transition:transform .3s cubic-bezier(.3,1.4,.5,1),box-shadow .3s;color:var(--ink);border:0;text-align:center}
 .pol:hover{transform:rotate(calc(var(--r) * -.5)) translateY(-6px);box-shadow:0 14px 24px rgba(40,20,5,.4)}
 .pol .pic{position:relative;overflow:hidden;aspect-ratio:1;background:var(--mc);display:grid;place-items:center;color:rgba(255,255,255,.92);font:34px/1 var(--disp);text-shadow:0 2px 0 rgba(0,0,0,.2)}
@@ -556,6 +557,19 @@ a.btn.pri{color:#171426}
 .ph::before{content:"";position:absolute;left:50%;top:-12px;width:54px;height:18px;margin-left:-27px;background:rgba(255,190,120,.7);transform:rotate(-4deg)}
 .leaf h3{margin:0 0 14px;font:18px/1.2 var(--disp);font-weight:400}
 .turnbtn{display:flex;justify-content:center;gap:10px;margin-top:18px}
+.ph.has{background:#fff;border-width:6px 6px 0;padding:0 0 8px;margin:0;display:grid;aspect-ratio:auto}
+.ph.has button{display:block;padding:0;border:0;background:#2b2442;aspect-ratio:4/3;overflow:hidden;cursor:zoom-in;width:100%}
+.ph.has img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.ph.has button:hover img{transform:scale(1.05)}
+.ph.has figcaption{padding:6px 4px 0;font-size:13px;font-weight:600;line-height:1.3;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aempty{margin:40px 0 0;text-align:center;font-size:15px;opacity:.6}
+.aacts{display:flex;justify-content:flex-end;margin:10px auto 0;max-width:1000px}
+.apg{align-self:center;font-size:14px;opacity:.75;min-width:60px;text-align:center}
+.turnbtn button:disabled{opacity:.35;cursor:default}
+.aview{display:grid;gap:14px;justify-items:center;text-align:center}
+.aview img{max-width:100%;max-height:68vh;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.aview p{margin:0;font-size:16px;line-height:1.6;word-break:keep-all;overflow-wrap:break-word;white-space:pre-wrap}
+@media (max-width:760px){.book{grid-template-columns:1fr}.leaf.l,.leaf.r{border-radius:14px}.leaf{min-height:0}}
 .turnbtn button{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid rgba(255,245,232,.3);background:none;cursor:pointer;font-weight:600}
 @media (max-width:640px){.book{grid-template-columns:1fr}.leaf.l,.leaf.r{border-radius:14px}.leaf.r{margin-top:12px}}
 
@@ -674,7 +688,7 @@ const FALLBACK = {
   ],
   videos: []
 };
-const D = {bgm: '', bgmTitle: '', icons: {}, postcard: {}, yt: {}, recs: [], lp: {on: false, title: '', url: '', id: ''}, weather: 'auto', founded: FALLBACK.founded, events: FALLBACK.events, recurring: FALLBACK.recurring, videos: [], scores: [], live: false};
+const D = {bgm: '', bgmTitle: '', icons: {}, postcard: {}, album: [], yt: {}, recs: [], lp: {on: false, title: '', url: '', id: ''}, weather: 'auto', founded: FALLBACK.founded, events: FALLBACK.events, recurring: FALLBACK.recurring, videos: [], scores: [], live: false};
 window.WD = D;
 
 const $ = s => document.querySelector(s);
@@ -692,7 +706,7 @@ const LAYOUT_FALLBACK = {objects:[
 {file:'tv.png',route:'/videos',x:466,y:374,width:407,height:339},
 {file:'board.png',route:'/members',x:634,y:88,width:267,height:274},
 {file:'calendar.png',route:'/schedule',x:1714,y:134,width:181,height:241},
-{file:'computer.png',route:'/channels',x:1866,y:320,width:334,height:236},
+{file:'computer.png',route:'/channels',x:1850,y:319,width:350,height:237},
 {file:'album.png',route:'/archive',x:1027,y:796,width:480,height:169},
 {file:'basket.png',route:'/shop',x:1775,y:650,width:437,height:402}]};
 // 원본 사물 PNG를 그대로 쓴다(픽셀 수정 없음). LP·컨트롤러는 배경 그림 속에 있는 것을 hover용으로만 쓴다.
@@ -703,7 +717,7 @@ const META = {
   videos:   {cls:'tv',       en:'VIDEO',   ko:'영상',     screen:[146,46,390,256], native:[433,361], fill:'cover'},
   members:  {cls:'board',    en:'MEMBERS', ko:'멤버',     fill:.78},
   schedule: {cls:'calendar', en:'SCHEDULE',ko:'일정',     fill:.8},
-  channels: {cls:'pc',       en:'CHANNEL', ko:'방송국',   screen:[83,22,329,214], native:[443,313], fill:'cover'},
+  channels: {cls:'pc',       en:'CHANNEL', ko:'방송국',   screen:[279,198,1162,837], native:[1642,1112], fill:'cover'},
   archive:  {cls:'album',    en:'ARCHIVE', ko:'앨범',     fill:.9},
   shop:     {cls:'basket',   en:'SHOP',    ko:'굿즈',     fill:.78},
   minigames:{cls:'ctrl',     en:'GAMES',   ko:'미니게임', fill:.42},
@@ -1061,7 +1075,7 @@ function applyState(){
   const site = S.site || {}, ch = site.ch || {};
   if (site.founded) D.founded = site.founded;
   D.videos = (ch.videos || []).slice().sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
-  D.yt = ch.yt || {}; D.recs = ch.recs || []; D.lp = Object.assign({on: false, title: '', url: '', id: '', list: []}, ch.lp || {}); D.weather = ch.weather || 'auto'; D.bgm = /^https:\/\//.test(ch.bgm || '') ? ch.bgm : ''; D.bgmTitle = ch.bgmTitle || ''; D.icons = ch.icons || {}; D.postcard = ch.postcard || {};
+  D.yt = ch.yt || {}; D.recs = ch.recs || []; D.lp = Object.assign({on: false, title: '', url: '', id: '', list: []}, ch.lp || {}); D.weather = ch.weather || 'auto'; D.bgm = /^https:\/\//.test(ch.bgm || '') ? ch.bgm : ''; D.bgmTitle = ch.bgmTitle || ''; D.icons = ch.icons || {}; D.postcard = ch.postcard || {}; D.album = Array.isArray(ch.album) ? ch.album : [];
   D.live = true;
   paintLP(); WX.set(); updateCake(); refresh('all'); sndSync(); paintSound(); MV.sync();
 }
@@ -1080,6 +1094,7 @@ function applyOps(st, ops){
   for (const [op, path, data] of ops) {
     const [c, id] = path.split('/');
     if (c === 'members') { const L = st.members = st.members || []; const i = L.findIndex(x => x.id === id); if (i >= 0) L[i] = {...L[i], ...data}; continue; }
+    if (c === 'album') { const L = ch.album = Array.isArray(ch.album) ? ch.album : []; const i = L.findIndex(x => x.id === id); if (op === 'del') { if (i >= 0) L.splice(i, 1); } else if (i >= 0) L[i] = {...data}; else L.push({...data}); continue; }
     if (c === 'postcard') { ch.postcard = op === 'del' ? {} : {...data}; continue; }
     if (c === 'icons') { ch.icons = ch.icons || {}; if (op === 'del' || !(data && data.url)) delete ch.icons[id]; else ch.icons[id] = data.url; continue; }
     if (c === 'yt') { ch.yt = ch.yt || {}; if (op === 'del' || !(data && data.url)) delete ch.yt[id]; else ch.yt[id] = data.url; continue; }
@@ -1264,7 +1279,7 @@ const PAGES = {
   members(el){
     el.innerHTML = `<div class="wrap">${head('members', '사진을 누르면 멤버 소개가 열려요. 프로필 이미지는 정식 사이트에서 붙어요.')}
       <div class="cork"><div class="pgrid">${MEMBERS.map((m, i) => `<button class="pol" data-mem="${m.id}" style="--r:${((i * 37) % 9 - 4) * .9}deg;--mc:${m.color}">${i ? '<i class="pin"></i>' : '<svg class="crown" viewBox="0 0 40 26"><path d="M3 22L6 6l9 9 5-12 5 12 9-9 3 16z" fill="#FFC94D" stroke="#171426" stroke-width="2" stroke-linejoin="round"/></svg>'}<div class="pic">${photoBox(m)}</div><b>${esc(m.name)}</b><small>${esc(m.nick || m.role)}</small></button>`).join('')}</div></div></div>`;
-    el.querySelectorAll('[data-mem]').forEach(b => b.onclick = () => openProfile(b.dataset.mem));
+    el.querySelectorAll('[data-mem]').forEach(b => { if (CARD_ONLY(b.dataset.mem)) { b.classList.add('only'); b.setAttribute('aria-disabled', 'true'); b.tabIndex = -1; return; } b.onclick = () => openProfile(b.dataset.mem); });
   },
   schedule(el){ CAL.render(el); },
   channels(el){
@@ -1290,13 +1305,20 @@ const PAGES = {
     paintPlayer();
   },
   archive(el){
-    el.innerHTML = `<div class="wrap">${head('archive', '임시 화면 · 사진은 관리자 페이지에서 올리게 돼요')}
-      <div class="tabs" style="color:var(--lav)">${['전체', '2026', '단체 일러스트', '합방 기념', '연말 시상식', '팬아트'].map((c, i) => `<button class="tab" aria-selected="${!i}">${c}</button>`).join('')}</div>
-      <div class="book"><div class="leaf l"><h3>2026 · 첫 페이지</h3><div class="photos">${[-2, 3, 2, -3].map(r => `<div class="ph" style="--r:${r}deg"></div>`).join('')}</div></div>
-      <div class="leaf r" id="leafR"><h3>추억 기록</h3><div class="photos">${[3, -2].map(r => `<div class="ph" style="--r:${r}deg"></div>`).join('')}</div><p style="margin:18px 0 0;font-size:14px;opacity:.7">사진 설명이 들어갈 자리예요.</p></div></div>
-      <div class="turnbtn"><button id="prevP">이전 장</button><button id="nextP">다음 장</button></div></div>`;
-    const r = $('#leafR'), flip = () => { r.classList.add('turn'); setTimeout(() => r.classList.remove('turn'), 700); };
-    $('#nextP').onclick = flip; $('#prevP').onclick = flip;
+    const L = D.album || [], per = innerWidth < 760 ? 4 : 8, pages = Math.max(1, Math.ceil(L.length / per));
+    if (ALB.page >= pages) ALB.page = pages - 1;
+    const part = L.slice(ALB.page * per, ALB.page * per + per), half = Math.ceil(per / 2);
+    const ph = (a, k) => `<figure class="ph has" style="--r:${[-2, 3, 2, -3][k % 4]}deg"><button type="button" data-aview="${esc(a.id)}" aria-label="${esc(a.desc || '사진')} 크게 보기"><img src="${esc(a.img)}" alt="${esc(a.desc || '')}" loading="lazy" referrerpolicy="no-referrer"></button>${a.desc ? `<figcaption>${esc(a.desc)}</figcaption>` : ''}</figure>`;
+    const leaf = (items, off) => items.length ? `<div class="photos">${items.map((a, k) => ph(a, k + off)).join('')}</div>` : `<p class="aempty">${L.length ? '' : (ADMIN.on ? '“+ 사진 추가”로 첫 사진을 넣어 주세요.' : '아직 사진이 없어요.')}</p>`;
+    el.innerHTML = `<div class="wrap">${head('archive', '원더독의 추억을 모아 두는 앨범이에요 · 사진을 누르면 크게 보여요')}
+      <div class="aacts"><button class="btn pri adm" id="aAdd">+ 사진 추가</button></div>
+      <div class="book"><div class="leaf l"><h3>${ALB.page * 2 + 1}쪽</h3>${leaf(part.slice(0, half), 0)}</div>
+      <div class="leaf r" id="leafR"><h3>${ALB.page * 2 + 2}쪽</h3>${leaf(part.slice(half), half)}</div></div>
+      <div class="turnbtn"><button id="prevP"${ALB.page ? '' : ' disabled'}>이전 장</button><span class="apg">${ALB.page + 1} / ${pages}</span><button id="nextP"${ALB.page < pages - 1 ? '' : ' disabled'}>다음 장</button></div></div>`;
+    const turn = d => { const r = $('#leafR'); r.classList.add('turn'); setTimeout(() => { ALB.page += d; PAGES.archive(el); }, 320); };
+    $('#nextP').onclick = () => turn(1); $('#prevP').onclick = () => turn(-1);
+    const add = $('#aAdd'); if (add) add.onclick = () => albumForm(null);
+    el.querySelectorAll('[data-aview]').forEach(b => b.onclick = () => albumView(b.dataset.aview));
   },
   shop(el){
     el.innerHTML = `<div class="shop"><div><img src="assets/basket.webp" alt="주황색 장바구니"><h2>GOODS SOON</h2><p>원더독 굿즈를 준비하고 있어요</p><div class="tags">${['멤버별 굿즈', '판매 중', '판매 종료', '외부 구매처 연결'].map(t => `<span>${t}</span>`).join('')}</div></div></div>`;
@@ -1463,24 +1485,29 @@ function openProfile(id){
   const fl = (m.fans || []).filter(u => /^https:\/\//.test(u)); let fans = '';
   if (fl.length) { const n = 1 + Math.floor(Math.random() * 3), slots = [0, 1, 2].sort(() => Math.random() - .5).slice(0, n);
     fans = slots.map(sl => { const u = fl[Math.floor(Math.random() * fl.length)], w = 11;
-      return `<span class="fanc" style="--w:${w.toFixed(1)}%;left:${(sl * 33 + rnd(1, 33 - w)).toFixed(1)}%;top:${rnd(38, 100 - w * 1.9 - 4).toFixed(1)}%;--fx:${Math.random() < .5 ? -1 : 1};--rt:${rnd(-18, 18).toFixed(0)}deg;--dl:${rnd(0, 2).toFixed(2)}s"><img src="${esc(u)}" alt="" referrerpolicy="no-referrer"></span>`; }).join(''); }
+      return `<span class="fanc" style="--fx:${Math.random() < .5 ? -1 : 1};--rt:${rnd(-18, 18).toFixed(0)}deg;--dl:${rnd(0, 2).toFixed(2)}s"><img src="${esc(u)}" alt="" referrerpolicy="no-referrer"></span>`; }).join(''); }
   const prev = MEMBERS[(i - 1 + MEMBERS.length) % MEMBERS.length], next = MEMBERS[(i + 1) % MEMBERS.length];
   $('#prof').innerHTML = `<div class="pcard" role="dialog" aria-modal="true" aria-label="${esc(m.name)} 소개" style="--c:${m.color}">
     <button class="pclose" data-pclose aria-label="닫기">×</button>
-    <div class="phero"><div class="ppic">${(m.wide || m.photo) && /^https:\/\//.test(m.wide || m.photo) ? `<img src="${esc(m.wide || m.photo)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc(m.name.slice(0, 1))}</span>`}${tw}${fans}</div>${m.say ? `<p class="psay">${esc(m.say)}</p>` : ''}</div>
+    <div class="phero"><div class="ppic">${(m.wide || m.photo) && /^https:\/\//.test(m.wide || m.photo) ? `<img src="${esc(m.wide || m.photo)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc(m.name.slice(0, 1))}</span>`}${tw}</div>${m.say ? `<p class="psay">${esc(m.say)}</p>` : ''}</div>
     <div class="pinfo2"><h2 class="pname">${esc(m.name)}</h2>${m.nick ? `<p class="pnick">${esc(m.nick)}</p>` : ''}
       ${rows.length ? `<dl class="pfacts">${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>` : ''}
       <div class="plinks">${m.soop ? `<a class="btn pri" href="https://www.sooplive.co.kr/station/${encodeURIComponent(m.soop)}" target="_blank" rel="noopener">SOOP 방송국</a>` : ''}${chOf(m).map(c => `<a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.label || '채널')}</a>`).join('')}<button class="btn adm" data-medit="${esc(m.id)}">정보 수정</button></div></div>
-    <div class="pnav"><button class="btn" data-pgo="${prev.id}">‹ ${esc(prev.name)}</button><button class="btn" data-pgo="${next.id}">${esc(next.name)} ›</button></div></div>`;
+    <div class="pnav"><button class="btn" data-pgo="${prev.id}">‹ ${esc(prev.name)}</button><button class="btn" data-pgo="${next.id}">${esc(next.name)} ›</button></div>${fans}</div>`;
   $('#prof').classList.add('on');
   $('#prof').querySelectorAll('[data-pgo]').forEach(b => b.onclick = () => openProfile(b.dataset.pgo));
-  // 팬캐릭터는 마우스·손가락으로 끌어서 옮길 수 있다(사진 안에서만)
-  $('#prof').querySelectorAll('.fanc').forEach(f => {
-    let st = null; const pic = f.parentNode;
-    f.addEventListener('pointerdown', e => { e.preventDefault(); const r = pic.getBoundingClientRect(), b = f.getBoundingClientRect(); st = {dx: e.clientX - b.left, dy: e.clientY - b.top, r}; f.classList.add('drag'); f.setPointerCapture(e.pointerId); });
-    f.addEventListener('pointermove', e => { if (!st) return; const {r} = st, w = f.offsetWidth, h = f.offsetHeight;
-      const x = Math.min(r.width - w, Math.max(0, e.clientX - r.left - st.dx)), y = Math.min(r.height - h, Math.max(0, e.clientY - r.top - st.dy));
-      f.style.left = x / r.width * 100 + '%'; f.style.top = y / r.height * 100 + '%'; });
+  // 팬캐릭터: 소개 창 전체(스크롤 영역 포함)에 무작위로 놓고, 끌어서 옮길 수 있다
+  const card = $('#prof').querySelector('.pcard');
+  requestAnimationFrame(() => {
+    const W2 = card.clientWidth, H2 = card.scrollHeight, fs = [...card.querySelectorAll('.fanc')], n = fs.length || 1;
+    fs.forEach((f, k) => { const band = H2 / n; f.style.left = Math.round(rnd(8, Math.max(9, W2 - 96))) + 'px'; f.style.top = Math.round(rnd(k * band + 8, Math.max(k * band + 9, (k + 1) * band - 96))) + 'px'; });
+  });
+  card.querySelectorAll('.fanc').forEach(f => {
+    let st = null;
+    f.addEventListener('pointerdown', e => { e.preventDefault(); st = {x: e.clientX, y: e.clientY, l: f.offsetLeft, t: f.offsetTop}; f.classList.add('drag'); f.setPointerCapture(e.pointerId); });
+    f.addEventListener('pointermove', e => { if (!st) return;
+      const x = Math.min(card.clientWidth - f.offsetWidth, Math.max(0, st.l + e.clientX - st.x)), y = Math.min(card.scrollHeight - f.offsetHeight, Math.max(0, st.t + e.clientY - st.y));
+      f.style.left = x + 'px'; f.style.top = y + 'px'; });
     const end = () => { st = null; f.classList.remove('drag'); };
     f.addEventListener('pointerup', end); f.addEventListener('pointercancel', end);
   });
@@ -1575,6 +1602,8 @@ function ymd(v){
   return String(v).replace(/(^|[^\d])(\d{4})\s*[-./]\s*(\d{1,2})\s*[-./]\s*(\d{1,2})\.?(?!\d)/g, (_, p, y, mo, d) => `${p}${y}년 ${+mo}월 ${+d}일`)
     .replace(/^(\d{1,2})\s*[-./]\s*(\d{1,2})\.?$/, (_, mo, d) => `${+mo}월 ${+d}일`);
 }
+// 카드만 있고 소개 창은 열지 않는 멤버(마스코트 또아)
+const CARD_ONLY = id => { const m = member(id); return !!m && (m.id === 'ttoa' || m.name === '또아'); };
 const MAXLEN = k => (k === 'game' || k === 'say') ? 100 : 50;
 const MFIELDS = [['age', '나이'], ['birthday', '생일'], ['rp', 'RP'], ['debut', '데뷔일'], ['mbti', 'MBTI'], ['hours', '방송시간'], ['game', '게임'], ['fandom', '팬덤명']];
 // 멤버 채널: 관리자가 넣은 목록(links), 없으면 예전 유튜브 설정에서 만든다
@@ -1681,6 +1710,42 @@ function postcardForm(){
     if (f) { $('#pcSave').disabled = true; $('#pcErr').textContent = '이미지를 올리는 중…'; try { data.img = await uploadImg(f, 1600); } catch (e) { $('#pcSave').disabled = false; $('#pcErr').textContent = (e && e.message) || '올리지 못했어요.'; return false; } }
     const ok = await write(d => d.doc('postcard/main').set(data), '엽서를 저장했어요.');
     if (ok) setTimeout(openPostcard, 30);
+    return ok;
+  });
+  $('#mform').classList.add('wide');
+  bindImgFields($('#mform'));
+}
+/* ---------- 앨범 ---------- */
+const ALB = {page: 0};
+function albumView(id){
+  const L = D.album || [], i = L.findIndex(a => a.id === id); if (i < 0) return; const a = L[i];
+  openModal(`<div class="aview"><img src="${esc(a.img)}" alt="${esc(a.desc || '')}" referrerpolicy="no-referrer">${a.desc ? `<p>${esc(a.desc)}</p>` : ''}</div>
+    <div class="acts"><button type="button" class="btn" id="avPrev"${i ? '' : ' disabled'}>이전</button><button type="button" class="btn" id="avNext"${i < L.length - 1 ? '' : ' disabled'}>다음</button><span style="flex:1"></span>
+    <button type="button" class="btn adm" id="avEdit">수정</button><button type="button" class="btn adm" id="avDel">삭제</button><button type="button" class="btn pri" data-close>닫기</button></div>`, () => true);
+  $('#mform').classList.add('wide');
+  $('#avPrev').onclick = () => albumView(L[i - 1].id); $('#avNext').onclick = () => albumView(L[i + 1].id);
+  const ed = $('#avEdit'); if (ed) ed.onclick = () => albumForm(a);
+  const dl = $('#avDel'); if (dl) dl.onclick = async () => { if (!confirm('이 사진을 앨범에서 지울까요?')) return; closeModal(); await write(d => d.doc('album/' + a.id).delete(), '사진을 지웠어요.'); if (current === 'archive') PAGES.archive($('#pin')); };
+}
+// 사진은 4MB 이하면 올린 파일 그대로, 더 크면 긴 변 2400px로 줄여서 올린다(서버 업로드 한도 때문)
+async function uploadPhoto(f){
+  if (REST && f.size <= 4 * 1024 * 1024) return (await api('POST', '/api/upload', f, f.type || 'image/jpeg')).url;
+  return uploadImg(f, 2400);
+}
+function albumForm(a){
+  if (!ADMIN.on) return;
+  openModal(`<h2>${a ? '사진 수정' : '사진 추가'}</h2>${imgField('imAlb', a ? '사진 (바꿀 때만 새로 넣어요)' : '사진', a ? a.img : '', '4/3')}
+    <label class="fld">설명<textarea id="aDesc" rows="3" maxlength="200" placeholder="언제, 어떤 순간인지 적어 주세요">${esc(a ? a.desc || '' : '')}</textarea></label>
+    <p class="err" id="aErr"></p><div class="acts"><button type="button" class="btn" data-close>취소</button><button class="btn pri" id="aSave">저장</button></div>`, async () => {
+    const f = $('#imAlb').file;
+    if (!a && !f) { $('#aErr').textContent = '사진을 넣어 주세요.'; return false; }
+    let img = a ? a.img : '';
+    if (f) { $('#aSave').disabled = true; $('#aErr').textContent = '사진을 올리는 중…'; try { img = await uploadPhoto(f); } catch (e) { $('#aSave').disabled = false; $('#aErr').textContent = (e && e.message) || '사진을 올리지 못했어요.'; return false; } }
+    const id = a ? a.id : 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const data = {id, img, desc: $('#aDesc').value.trim().slice(0, 200), at: a ? a.at || Date.now() : Date.now()};
+    if (!a) ALB.page = Math.max(0, Math.ceil(((D.album || []).length + 1) / (innerWidth < 760 ? 4 : 8)) - 1);
+    const ok = await write(d => d.doc('album/' + id).set(data), a ? '사진을 고쳤어요.' : '사진을 넣었어요.');
+    if (ok && current === 'archive') PAGES.archive($('#pin'));
     return ok;
   });
   $('#mform').classList.add('wide');
