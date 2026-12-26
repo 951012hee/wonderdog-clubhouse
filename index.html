@@ -209,7 +209,7 @@ body.admin #adminDoor{display:none}
 <div class="hud tools">
   <div class="sndwrap"><button class="ib" id="snd" aria-pressed="false" aria-label="음소거">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="sndwave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" opacity=".25"/><path id="sndx" d="M17 9.5l4 5M21 9.5l-4 5"/></svg>
-  </button><div class="vol"><div class="vbox"><div class="mq" aria-live="polite"><span id="bgmT"></span></div><div class="vrow"><span>음량</span><input type="range" id="volR" min="0" max="100" step="1" aria-label="음량"><output id="volO"></output></div></div></div></div>
+  </button><div class="vol"><div class="vbox"><div class="mq" aria-live="polite"><span id="bgmT"></span></div><div class="vctl"><button type="button" id="mPrev" aria-label="이전 곡"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button><button type="button" id="mPlay" aria-label="일시정지"><svg viewBox="0 0 24 24"><path id="mPlayI" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button><button type="button" id="mNext" aria-label="다음 곡"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button></div><div class="vrow"><span>음량</span><input type="range" id="volR" min="0" max="100" step="1" aria-label="음량"><output id="volO"></output></div></div></div></div>
   <button class="ib" id="mbtn" aria-expanded="false" aria-controls="menu" aria-label="전체 메뉴">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 8h14M5 16h14"/></svg>
   </button>
@@ -303,6 +303,13 @@ a.btn.pri{color:#171426}
 .vol .vrow{display:flex;align-items:center;gap:10px;white-space:nowrap}
 .vol input{flex:1;min-width:0;accent-color:var(--orange)}
 .vol output{min-width:30px;text-align:right}
+.vol .vctl{display:flex;justify-content:center;gap:14px}
+.vol .vctl button{width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer;transition:background .15s,transform .15s}
+.vol .vctl button:hover{background:rgba(255,255,255,.12)}
+.vol .vctl button:active{transform:scale(.9)}
+.vol .vctl button:disabled{opacity:.35;cursor:default;background:transparent}
+.vol .vctl svg{width:18px;height:18px;fill:#fff}
+.vol .vctl #mPlay svg{width:22px;height:22px}
 
 /* VIDEO */
 .pg-videos{background:#1b1722}
@@ -1079,6 +1086,7 @@ function paintSound(){
   $('#snd').setAttribute('aria-pressed', on); $('#snd').setAttribute('aria-label', on ? '음소거' : '음소거 해제');
   $('#sndwave').setAttribute('opacity', on ? 1 : .25); $('#sndx').style.display = on ? 'none' : '';
   $('#volR').value = Math.round(SND.vol * 100); $('#volO').textContent = Math.round(SND.vol * 100);
+  if ($('#mPlay')) paintCtl();
   const el = $('#bgmT'), txt = musSrc() ? '♪ ' + musTitle() : '등록된 BGM이 없어요'; if (el.textContent !== txt) el.textContent = txt;
 }
 ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { SND.wasPlaying = MUS.playing; if (!SND.wasPlaying) sndSync(); }, {capture: true, passive: true}));
@@ -1091,6 +1099,16 @@ $('#snd').addEventListener('click', () => {
   try { localStorage.setItem('wd-mute', SND.muted ? '1' : '0'); localStorage.setItem('wd-vol', SND.vol); } catch (e) {}
   paintSound(); sndSync();
 });
+// 볼륨 창의 이전 곡 · 일시정지/재생 · 다음 곡
+function paintCtl(){ const has = !!musSrc(), many = plist().length > 1, on = has && !MUS.paused && !SND.muted && SND.vol > 0;
+  $('#mPrev').disabled = $('#mNext').disabled = !many; $('#mPlay').disabled = !has;
+  $('#mPlayI').setAttribute('d', on ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5v14l11-7z'); $('#mPlay').setAttribute('aria-label', on ? '일시정지' : '재생'); }
+$('#mPrev').addEventListener('click', () => { SND.kicked = true; musNext(-1); paintCtl(); });
+$('#mNext').addEventListener('click', () => { SND.kicked = true; musNext(1); paintCtl(); });
+$('#mPlay').addEventListener('click', () => { SND.kicked = true;
+  const on = !MUS.paused && !SND.muted && SND.vol > 0;
+  if (on) MUS.paused = true; else { MUS.paused = false; if (SND.muted || !SND.vol) { SND.muted = false; if (!SND.vol) SND.vol = .5; try { localStorage.setItem('wd-mute', '0'); localStorage.setItem('wd-vol', SND.vol); } catch (e) {} } }
+  sndSync(); paintSound(); paintPlayer(); });
 $('#volR').addEventListener('input', e => { SND.vol = +e.target.value / 100; if (SND.vol > 0) SND.muted = false; try { localStorage.setItem('wd-vol', SND.vol); localStorage.setItem('wd-mute', SND.muted ? '1' : '0'); } catch (e2) {} paintSound(); sndSync(); });
 paintSound();
 
@@ -1337,13 +1355,17 @@ const head = (n, sub) => `<h1 class="ttl"><b>${META[n].en}</b><span>${META[n].ko
 const VTYPES = [{k:'youtube', l:'유튜브', en:'YOUTUBE'}, {k:'shorts', l:'쇼츠', en:'SHORTS'}, {k:'clip', l:'클립', en:'CLIP'}, {k:'catch', l:'캐치', en:'CATCH'}];
 let vtab = 'youtube';
 // 자동 피드: /api/feed 가 멤버 유튜브 채널 RSS와 SOOP 캐치 목록을 모아 준다(서버 캐시 15분).
-const FEED = {data: null, err: false, busy: false,
+// 빠르게: 지난번 목록을 이 기기에 기억해 두고 바로 보여 준 뒤, 새 목록은 뒤에서 받아 바꾼다. 첫 화면이 뜬 뒤 미리 받아 둔다.
+const FEED = {data: (() => { try { return JSON.parse(localStorage.getItem('wd-feed') || 'null'); } catch (e) { return null; } })(), err: false, busy: false, fresh: false,
   async load(){
-    if (!REST || this.busy || this.data) return; this.busy = true;
-    try { const r = await fetch('/api/feed'); if (!r.ok) throw new Error(r.status); this.data = await r.json(); this.err = false; }
+    if (!REST || this.busy || this.fresh) return; this.busy = true;
+    try { const r = await fetch('/api/feed'); if (!r.ok) throw new Error(r.status); const d = await r.json(); const ch = JSON.stringify(d.youtube) + JSON.stringify(d.shorts) + JSON.stringify(d.catch) !== (this.data ? JSON.stringify(this.data.youtube) + JSON.stringify(this.data.shorts) + JSON.stringify(this.data.catch) : '');
+      this.data = d; this.fresh = true; this.err = false; try { localStorage.setItem('wd-feed', JSON.stringify(d)); } catch (e) {}
+      this.busy = false; if (ch && current === 'videos') { const el = $('#pin'); if (el) PAGES.videos(el); } return; }
     catch (e) { this.err = true; }
     this.busy = false; if (current === 'videos') { const el = $('#pin'); if (el) PAGES.videos(el); };
   }};
+if (REST) addEventListener('load', () => (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => FEED.load()));
 function ytOf(m){
   if (!m) return '';
   if (D.yt[m.id]) return D.yt[m.id];
@@ -1364,12 +1386,12 @@ const PAGES = {
       : vtab === 'catch' ? '멤버별 가장 최신 캐치를 SOOP에서 자동으로 가져와요.'
       : vtab === 'clip' ? '클립은 아직 자동으로 가져오지 못해요. 관리자가 등록한 클립만 보여요.'
       : '멤버 소개에 넣은 유튜브 채널에서 자동으로 가져와요.';
-    if (REST && !FEED.data && !FEED.err) FEED.load();
+    if (REST && !FEED.fresh && !FEED.err) FEED.load();
     el.innerHTML = `<div class="wrap">${head('videos', sub)}
       <div class="crt"><div class="glass">
         <div class="vhead"><div class="tabs" role="tablist">${VTYPES.map(x => `<button class="tab" role="tab" data-v="${x.k}" aria-selected="${x.k === vtab}">${x.l}</button>`).join('')}</div>
         <button class="vbtn adm" id="vadd">+ ${t.l} 등록</button></div>
-        ${list.length ? `<div class="vgrid${vtab === 'shorts' ? ' short' : ''}">${list.map(v => { const go = /^https:\/\//.test(v.url || '') ? v.url : '', img = /^https:\/\//.test(v.thumb || '') ? v.thumb : ''; return `<div class="vt"><${go ? `a href="${esc(go)}" target="_blank" rel="noopener"` : 'div'} class="th">${img ? `<img class="vimg" src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<canvas width="96" height="${vtab === 'shorts' ? 170 : 54}"></canvas>`}<b>${t.en}</b>${v.auto ? '<i class="auto">자동</i>' : ''}${img ? '' : '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="none" stroke="#60E4DF" stroke-width="3"/><path d="M26 20v24l19-12z" fill="#60E4DF"/></svg>'}</${go ? 'a' : 'div'}>
+        ${list.length ? `<div class="vgrid${vtab === 'shorts' ? ' short' : ''}">${list.map(v => { const go = /^https:\/\//.test(v.url || '') ? v.url : '', img = /^https:\/\//.test(v.thumb || '') ? v.thumb : ''; return `<div class="vt"><${go ? `a href="${esc(go)}" target="_blank" rel="noopener"` : 'div'} class="th">${img ? `<img class="vimg" src="${esc(img.replace('/hqdefault.jpg', vtab === 'shorts' ? '/hqdefault.jpg' : '/mqdefault.jpg'))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : `<canvas width="96" height="${vtab === 'shorts' ? 170 : 54}"></canvas>`}<b>${t.en}</b>${v.auto ? '<i class="auto">자동</i>' : ''}${img ? '' : '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="none" stroke="#60E4DF" stroke-width="3"/><path d="M26 20v24l19-12z" fill="#60E4DF"/></svg>'}</${go ? 'a' : 'div'}>
           <div class="meta"><strong>${esc(v.title)}</strong><small>${esc(member(v.member)?.name || '원더독')}${v.date ? ' · ' + esc(dateOf(v.date)) : ''}</small>${go ? `<a href="${esc(go)}" target="_blank" rel="noopener">원본 보기 ↗</a>` : ''}${v.auto ? '' : `<button class="x adm" data-vdel="${esc(v.id)}">삭제</button>`}</div></div>`; }).join('')}</div>`
           : `<div class="empty"><div>아직 등록된 ${t.l}${vtab === 'youtube' ? ' 영상이' : '가'} 없어요${ADMIN.on ? '<br><small>위의 등록 버튼으로 추가할 수 있어요</small>' : ''}</div></div>`}
       </div></div></div>`;
@@ -2319,7 +2341,7 @@ function lpStop(){
 }
 const lpOn = () => musSrc() ? MUS.playing : LP.playing;
 function lpToggle(){ lpOn() ? lpStop() : lpStart(); }
-function paintPlayer(){ const on = lpOn(); const b = document.getElementById('lpPlay'); if (b) { b.textContent = on ? '멈추기' : '재생'; b.setAttribute('aria-pressed', on); } const d = document.getElementById('lpDisc'); if (d) d.classList.toggle('spin', on);
+function paintPlayer(){ if ($('#mPlay')) paintCtl(); const on = lpOn(); const b = document.getElementById('lpPlay'); if (b) { b.textContent = on ? '멈추기' : '재생'; b.setAttribute('aria-pressed', on); } const d = document.getElementById('lpDisc'); if (d) d.classList.toggle('spin', on);
   const now = document.getElementById('lpNow'); if (now && curTrack()) { now.textContent = musTitle(); const sp = now.nextElementSibling; if (sp) sp.textContent = `${MUS.i + 1} / ${plist().length}곡`; }
   document.querySelectorAll('[data-tr]').forEach(x => { const i = +x.dataset.tr, on2 = i === MUS.i; x.classList.toggle('on', on2); x.querySelector('i').textContent = on2 ? '♪' : i + 1; }); }
 function decoForm(){
