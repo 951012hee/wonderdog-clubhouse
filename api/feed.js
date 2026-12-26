@@ -53,7 +53,8 @@ async function catches(member, soop) {
 
 module.exports = async (req, res) => {
   let S = {};
-  try { const d = await (await get(STATE_URL)).json(); S = d.state || d; } catch {}
+  const own = req.headers && req.headers.host ? 'https://' + req.headers.host + '/api/state' : STATE_URL;
+  try { const d = await (await get(own)).json(); S = d.state || d; } catch {}
   const members = Array.isArray(S.members) ? S.members : [];
   const site = S.site || {}, ch = site.ch || {}, yt = { ...(ch.yt || {}) };
   // 사이트 링크 중 "이름 유튜브" 형식은 그 멤버의 채널로 본다(관리자가 따로 넣은 값이 우선).
