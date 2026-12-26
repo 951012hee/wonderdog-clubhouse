@@ -162,6 +162,7 @@ body.admin #adminDoor{display:none}
 .wsel .wx{width:32px;min-height:40px;border:0;border-left:1px solid rgba(42,34,56,.12);background:none;font-size:18px;cursor:pointer;color:var(--ink)}
 .wadd{width:40px;height:40px;border-radius:50%;border:1px dashed rgba(42,34,56,.4);background:#fff;font-size:22px;line-height:1;font-weight:700;color:var(--ink);cursor:pointer;display:grid;place-items:center}
 [hidden]{display:none!important}
+#downNote{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:60;max-width:min(560px,calc(100vw - 32px));padding:10px 16px;border-radius:12px;background:#2a2238;color:#ffe2b8;border:1px solid rgba(255,180,90,.5);font-size:14px;font-weight:600;line-height:1.5;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.35)}
 .pcwrap{display:grid;gap:16px;justify-items:center;text-align:center}
 .pcwrap img{width:100%;max-width:560px;height:auto;filter:drop-shadow(0 14px 24px rgba(0,0,0,.3));animation:pcIn .5s cubic-bezier(.2,.7,.3,1)}
 @keyframes pcIn{from{opacity:0;transform:translateY(16px) rotate(-3deg) scale(.94)}}
@@ -1174,8 +1175,17 @@ async function loadState(){
     const exact = ADMIN.on && PASS;
     const r = await fetch('/api/state' + (exact ? '?exact=1' : ''), {headers: exact ? {'x-admin-pass': encodeURIComponent(PASS)} : {}, cache: 'no-store'});
     if (!r.ok) throw new Error(r.status);
-    S = await r.json(); if (!PENDING.length && !pushing) SRV = S; applyState();
-  } catch (e) { toast('서버 데이터를 불러오지 못했어요. 잠시 후 새로고침해 주세요.'); }
+    S = await r.json(); if (!PENDING.length && !pushing) SRV = S;
+    // rev가 0이면 서버가 실제 데이터를 못 읽고 기본값을 준 것 → 저장을 막아 진짜 데이터를 덮어쓰지 않게 한다
+    SERVER_DOWN = !S || !S.rev; paintDown(); applyState();
+  } catch (e) { SERVER_DOWN = true; paintDown(); toast('서버 데이터를 불러오지 못했어요. 잠시 후 새로고침해 주세요.'); }
+}
+let SERVER_DOWN = false;
+function paintDown(){
+  let b = document.getElementById('downNote');
+  if (!SERVER_DOWN) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'downNote'; b.setAttribute('role', 'status'); document.body.appendChild(b); }
+  b.textContent = ADMIN.on ? '서버 저장소가 막혀 있어 저장된 데이터를 읽지 못하고 있어요. 데이터를 지키려고 저장을 잠시 막아 뒀어요.' : '지금 서버 점검 중이라 일정·멤버 정보가 잠시 보이지 않아요.';
 }
 // 미리보기용 데이터베이스 호출(doc/collection)을 서버 저장 형식으로 옮겨 적는 얇은 층
 function restShim(ops){ return {doc: path => ({set: async data => { ops.push(['set', path, data]); }, delete: async () => { ops.push(['del', path]); }}), collection: c => ({add: async data => { ops.push(['add', c, data]); }})}; }
@@ -1206,6 +1216,7 @@ async function fetchSrv(){
 }
 async function restWrite(fn, okMsg){
   if (!ADMIN.on || !PASS) { toast('관리자 로그인이 필요해요.'); return false; }
+  if (SERVER_DOWN) { toast('서버 저장소가 막혀 있어서 지금은 저장할 수 없어요. (진짜 데이터를 덮어쓰지 않도록 막아 뒀어요)'); return false; }
   if (!S) await loadState();
   if (!S) return false;
   const ops = []; await fn(restShim(ops));
@@ -1219,7 +1230,8 @@ async function pump(){
   while (PENDING.length) {
     const ops = PENDING[0]; let done = false;
     for (let tries = 0; tries < 2 && !done; tries++) {
-      const base = SRV, next = clone(base); applyOps(next, ops);
+      const base = SRV; if (!base || !base.rev) { failed = true; PENDING.length = 0; toast('서버 데이터를 읽지 못해 저장을 멈췄어요.'); break; }
+      const next = clone(base); applyOps(next, ops);
       try {
         const d = await api('PUT', '/api/state', {rev: base.rev || 0, state: next});
         SRV = d && d.state && typeof d.state === 'object' ? d.state : Object.assign(next, {rev: d && d.rev != null ? d.rev : (base.rev || 0) + 1});
