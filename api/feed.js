@@ -48,7 +48,7 @@ async function youtube(member, spec) {
   })).filter(x => x.id);
   await Promise.all(items.map(async x => {
     if (x.id in SHORT) { x.short = SHORT[x.id]; return; }
-    try { const r = await get('https://www.youtube.com/shorts/' + x.id, { method: 'HEAD', redirect: 'manual' }, 4000); x.short = r.status === 200; SHORT[x.id] = NEW_SHORT[x.id] = x.short; } catch { x.short = false; }
+    try { const r = await get('https://www.youtube.com/shorts/' + x.id, { method: 'HEAD', redirect: 'manual' }, 4000); x.short = r.status === 200; if (r.status === 200 || (r.status >= 300 && r.status < 400)) SHORT[x.id] = NEW_SHORT[x.id] = x.short; } catch { x.short = false; }
   }));
   return items.map(x => ({ type: x.short ? 'shorts' : 'youtube', title: x.title, url: (x.short ? 'https://www.youtube.com/shorts/' : 'https://www.youtube.com/watch?v=') + x.id, thumb: 'https://i.ytimg.com/vi/' + x.id + (x.short ? '/hqdefault.jpg' : '/mqdefault.jpg'), date: x.date, member, auto: 1 }));
 }
@@ -65,7 +65,7 @@ async function catches(member, soop) {
 
 module.exports = async (req, res) => {
   let S = {};
-  const pre = await redis([['GET', 'wd:state'], ['HGETALL', 'wd:feed:ch'], ['HGETALL', 'wd:feed:short']]);
+  const pre = await redis([['GET', 'wd:state'], ['HGETALL', 'wd:feed:ch'], ['HGETALL', 'wd:feed:short2']]);
   const kv = a => { const o = {}; if (Array.isArray(a)) for (let i = 0; i + 1 < a.length; i += 2) o[a[i]] = a[i + 1]; return o; };
   if (pre) { try { if (pre[0]) S = JSON.parse(pre[0]); } catch {} Object.assign(CH, kv(pre[1])); for (const [k, v] of Object.entries(kv(pre[2]))) SHORT[k] = v === '1'; }
   if (!S.members) {
@@ -88,7 +88,7 @@ module.exports = async (req, res) => {
   const pick = t => all.filter(x => x.type === t).slice(0, 40);
   const save = [];
   const nc = Object.entries(NEW_CH).flat(); if (nc.length) save.push(['HSET', 'wd:feed:ch', ...nc]);
-  const sh = Object.entries(NEW_SHORT).flatMap(([k, v]) => [k, v ? '1' : '0']); if (sh.length) save.push(['HSET', 'wd:feed:short', ...sh]);
+  const sh = Object.entries(NEW_SHORT).flatMap(([k, v]) => [k, v ? '1' : '0']); if (sh.length) save.push(['HSET', 'wd:feed:short2', ...sh]);
   if (save.length) await redis(save);
   // 30분마다 새로 모으되, 그사이와 그 뒤 하루 동안은 저장해 둔 결과를 바로 내준다(새로 모으기는 뒤에서)
   res.setHeader('cache-control', 'public, s-maxage=1800, stale-while-revalidate=86400');
