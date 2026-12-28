@@ -207,6 +207,7 @@ body.admin #adminDoor{display:none}
 </style>
 <a class="hud logo" href="#" id="home">WONDERDOG<small>CLUBHOUSE</small></a>
 <div class="hud tools">
+  <button class="ib" id="nbell" type="button" aria-label="새 공지 보기" title="새 공지"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button>
   <div class="sndwrap"><button class="ib" id="snd" aria-pressed="false" aria-label="음소거">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="sndwave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" opacity=".25"/><path id="sndx" d="M17 9.5l4 5M21 9.5l-4 5"/></svg>
   </button><div class="vol"><div class="vbox"><div class="mq" aria-live="polite"><span id="bgmT"></span></div><div class="vctl"><button type="button" id="mPrev" aria-label="이전 곡"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button><button type="button" id="mPlay" aria-label="일시정지"><svg viewBox="0 0 24 24"><path id="mPlayI" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button><button type="button" id="mNext" aria-label="다음 곡"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button></div><div class="vrow"><span>음량</span><input type="range" id="volR" min="0" max="100" step="1" aria-label="음량"><output id="volO"></output></div></div></div></div>
@@ -495,7 +496,44 @@ a.btn.pri{color:#171426}
 /* CHANNEL 추가 */
 .dtop{display:flex;align-items:center;gap:16px;flex-wrap:wrap;max-width:1180px;margin:0 auto 6px;color:#fff;--tabbg:rgba(255,255,255,.22)}
 .dtop .tabs{margin:0}
-.dtop .tab{color:#fff}
+.dtop .tab{color:#fff;transition:background .3s,opacity .3s,transform .2s}
+.dtop .tab:active{transform:scale(.96)}
+/* 공지 */
+.nwin header{gap:8px}
+.nwin header .btn{margin-left:auto;min-height:30px;padding:0 12px;font-size:13px}
+.nlist{display:grid;gap:12px}
+.npost{border-radius:12px;background:#fff;padding:14px 16px;border-left:5px solid #b49aff;box-shadow:0 2px 8px rgba(42,34,56,.08);scroll-margin:90px}
+.npost.flash{animation:nFlash 1.6s ease}
+@keyframes nFlash{0%,40%{box-shadow:0 0 0 4px #ffb04a}100%{box-shadow:0 2px 8px rgba(42,34,56,.08)}}
+.npost .nh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.npost .nh b{font-size:17px;font-weight:800}
+.npost .nh time{margin-left:auto;font-size:12px;opacity:.6;font-variant-numeric:tabular-nums}
+.nbadge{font-style:normal;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#ff6a3d;color:#fff}
+.npost .nbody{margin-top:8px;font-size:15px;line-height:1.65;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.npost .nbody a{color:#5a3fd6}
+.npost .adm{gap:6px;margin-top:10px}
+.nmore{display:block;margin:4px auto 0}
+.mngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.mncard{display:grid;grid-template-rows:auto 1fr auto;gap:8px;padding:14px 16px;border-radius:12px;background:#fff6e9;color:var(--ink);text-decoration:none;border-top:4px solid var(--mc);box-shadow:0 6px 14px rgba(0,0,0,.15);transition:transform .2s,box-shadow .2s}
+.mncard:hover{transform:translateY(-3px);box-shadow:0 12px 22px rgba(0,0,0,.22)}
+.mncard .mh{display:flex;align-items:center;gap:10px}
+.mncard .face{width:34px;height:34px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--mc);color:#fff;font-weight:800;flex:none}
+.mncard .face img{width:100%;height:100%;object-fit:cover}
+.mncard .mh strong{font-size:15px}
+.mncard .mh small{display:block;font-size:12px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.mncard .mt{font-weight:800;font-size:15px}
+.mncard .mx{font-size:13px;line-height:1.55;opacity:.8;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+.mncard .mf{display:flex;justify-content:space-between;font-size:12px;opacity:.65}
+.mncard.none{opacity:.55}
+/* 알림 종 */
+#nbell{position:relative;color:#fff;display:none}
+#nbell.on{display:grid;animation:bellIn .5s cubic-bezier(.2,.8,.2,1.3)}
+#nbell svg{width:22px;height:22px;transform-origin:50% 10%;animation:bellRing 2.6s ease-in-out infinite}
+#nbell::after{content:'';position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:#ff5a3c;box-shadow:0 0 0 2px rgba(23,20,38,.9)}
+@keyframes bellIn{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes bellRing{0%,70%,100%{transform:none}74%{transform:rotate(14deg)}80%{transform:rotate(-12deg)}86%{transform:rotate(8deg)}92%{transform:rotate(-5deg)}}
+@media (prefers-reduced-motion:reduce){#nbell svg,#nbell.on{animation:none}}
+.pabout{margin:12px 0 0;padding:14px 20px;border-radius:14px;background:#fff;font-size:15px;line-height:1.6;word-break:keep-all;overflow-wrap:break-word;animation:pFade .6s .65s both}
 #chBody{max-width:1180px;margin:0 auto}
 .win.wide{max-width:none;margin:14px 0 0}
 .dsub{margin:26px 0 12px;font:16px/1.2 var(--disp);font-weight:400;color:#fff}
@@ -1184,8 +1222,8 @@ function applyState(){
   const site = S.site || {}, ch = site.ch || {};
   if (site.founded) D.founded = site.founded;
   D.videos = (ch.videos || []).slice().sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
-  D.yt = ch.yt || {}; D.recs = ch.recs || []; D.lp = Object.assign({on: false, title: '', url: '', id: '', list: []}, ch.lp || {}); D.weather = ch.weather || 'auto'; D.bgm = /^https:\/\//.test(ch.bgm || '') ? ch.bgm : ''; D.bgmTitle = ch.bgmTitle || ''; D.icons = ch.icons || {}; D.postcard = ch.postcard || {}; D.album = Array.isArray(ch.album) ? ch.album : [];
-  D.live = true;
+  D.yt = ch.yt || {}; D.recs = ch.recs || []; D.lp = Object.assign({on: false, title: '', url: '', id: '', list: []}, ch.lp || {}); D.weather = ch.weather || 'auto'; D.bgm = /^https:\/\//.test(ch.bgm || '') ? ch.bgm : ''; D.bgmTitle = ch.bgmTitle || ''; D.icons = ch.icons || {}; D.postcard = ch.postcard || {}; D.album = Array.isArray(ch.album) ? ch.album : []; D.notices = Array.isArray(ch.notices) ? ch.notices : [];
+  D.live = true; paintBell();
   paintLP(); WX.set(); updateCake(); refresh('all'); sndSync(); paintSound(); MV.sync();
 }
 async function loadState(){
@@ -1217,7 +1255,7 @@ function applyOps(st, ops){
     if (c === 'icons') { ch.icons = ch.icons || {}; if (op === 'del' || !(data && data.url)) delete ch.icons[id]; else ch.icons[id] = data.url; continue; }
     if (c === 'yt') { ch.yt = ch.yt || {}; if (op === 'del' || !(data && data.url)) delete ch.yt[id]; else ch.yt[id] = data.url; continue; }
     if (c === 'settings') { st.site.founded = data.founded; ch.lp = {on: !!data.lpOn, title: data.lpTitle || '', url: data.lpUrl || '', id: data.lpId || '', list: Array.isArray(data.lpList) ? data.lpList : []}; ch.weather = data.weather || 'auto'; ch.bgm = data.bgm || ''; ch.bgmTitle = data.bgmTitle || ''; continue; }
-    const get = {events: () => st.events = st.events || [], recurring: () => st.recurring = st.recurring || [], videos: () => ch.videos = ch.videos || [], recs: () => ch.recs = ch.recs || []}[c];
+    const get = {events: () => st.events = st.events || [], recurring: () => st.recurring = st.recurring || [], videos: () => ch.videos = ch.videos || [], recs: () => ch.recs = ch.recs || [], notices: () => ch.notices = Array.isArray(ch.notices) ? ch.notices : []}[c];
     if (!get) continue; const L = get();
     if (op === 'add') L.push({...data, id: 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)});
     else if (op === 'set') { const v = {...data, id}; if (c === 'events') v.color = data.category === 'main' ? MAIN_COLOR : (member(data.category)?.color || v.color || ''); const i = L.findIndex(x => x.id === id); if (i >= 0) L[i] = v; else L.push(v); }
@@ -1403,15 +1441,15 @@ const PAGES = {
   members(el){
     el.innerHTML = `<div class="wrap">${head('members', '사진을 누르면 멤버 소개가 열려요. 프로필 이미지는 정식 사이트에서 붙어요.')}
       <div class="cork"><div class="pgrid">${MEMBERS.map((m, i) => `<button class="pol" data-mem="${m.id}" style="--r:${((i * 37) % 9 - 4) * .9}deg;--mc:${m.color}">${i ? '<i class="pin"></i>' : '<svg class="crown" viewBox="0 0 40 26"><path d="M3 22L6 6l9 9 5-12 5 12 9-9 3 16z" fill="#FFC94D" stroke="#171426" stroke-width="2" stroke-linejoin="round"/></svg>'}<div class="pic">${photoBox(m)}</div><b>${esc(m.name)}</b><small>${esc(m.nick || m.role)}</small></button>`).join('')}</div></div></div>`;
-    el.querySelectorAll('[data-mem]').forEach(b => { if (CARD_ONLY(b.dataset.mem)) { b.classList.add('only'); b.setAttribute('aria-disabled', 'true'); b.tabIndex = -1; return; } b.onclick = () => openProfile(b.dataset.mem); });
+    el.querySelectorAll('[data-mem]').forEach(b => { b.onclick = () => openProfile(b.dataset.mem); });
   },
   schedule(el){ CAL.render(el); },
   channels(el){
     el.innerHTML = `<div class="desk"><div class="dtop"><h1 class="ttl"><b>CHANNEL</b><span>방송국</span></h1>
-      <div class="tabs" role="tablist">${[['multi', '멀티뷰'], ['recs', '컨텐츠 추천']].map(([k, l]) => `<button class="tab" role="tab" data-ch="${k}" aria-selected="${CH.tab === k}">${l}</button>`).join('')}</div></div>
+      <div class="tabs" role="tablist">${CH.TABS.map(([k, l]) => `<button class="tab" role="tab" data-ch="${k}" aria-selected="${CH.tab === k}">${l}</button>`).join('')}</div></div>
       <div id="chBody"></div>
       <div class="taskbar"><b>WONDERDOG OS</b><span>CHANNEL 방송국</span><time id="clk"></time></div></div>`;
-    el.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { CH.tab = b.dataset.ch; el.querySelectorAll('[data-ch]').forEach(x => x.setAttribute('aria-selected', x.dataset.ch === CH.tab)); CH.paint(); MV.place(); });
+    el.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => CH.go(b.dataset.ch));
     const tick = () => { const c = $('#clk'); if (!c) return; c.textContent = new Intl.DateTimeFormat('ko-KR', {timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit'}).format(new Date()); setTimeout(tick, 15000); };
     tick(); CH.paint();
   },
@@ -1520,7 +1558,20 @@ if (MV.sel.length) setTimeout(() => CH.loadLive(), 800);
 
 /* ================= 방송국: 멀티뷰 · 컨텐츠 추천 ================= */
 const CH = {
-  tab: 'multi', live: null, liveErr: false,
+  tab: 'multi', live: null, liveErr: false, focus: '', nShow: 5,
+  TABS: [['multi', '멀티뷰'], ['notice', '공지'], ['recs', '컨텐츠 추천']],
+  // 탭을 바꿀 때: 지금 내용이 옆으로 살짝 밀리며 사라지고, 새 내용이 반대쪽에서 들어온다
+  go(k){
+    const box = $('#chBody'); if (!box || k === this.tab) { if (k === this.tab && box) this.paint(); return; }
+    const ord = this.TABS.map(t => t[0]), dir = ord.indexOf(k) > ord.indexOf(this.tab) ? 1 : -1;
+    this.tab = k; document.querySelectorAll('[data-ch]').forEach(x => x.setAttribute('aria-selected', x.dataset.ch === k));
+    if (box._a) { box._a.cancel(); box._a = null; }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !box.animate) { this.paint(); MV.place(); return; }
+    const out = box._a = box.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: `translateX(${-28 * dir}px)`}], {duration: 170, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards'});
+    out.onfinish = () => { this.paint(); out.cancel();
+      const inn = box._a = box.animate([{opacity: 0, transform: `translateX(${28 * dir}px)`}, {opacity: 1, transform: 'none'}], {duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)'});
+      MV.place(); inn.onfinish = () => { box._a = null; MV.place(); }; };
+  },
   checks: (() => { try { return JSON.parse(localStorage.getItem('wd-rec-checks') || '{}'); } catch (e) { return {}; } })(),
   saveChecks(){ try { localStorage.setItem('wd-rec-checks', JSON.stringify(this.checks)); } catch (e) {} },
   folds: (() => { try { return JSON.parse(localStorage.getItem('wd-rec-fold') || '{}'); } catch (e) { return {}; } })(),
@@ -1557,6 +1608,8 @@ const CH = {
       box.querySelectorAll('[data-iedit]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); iconForm(b.dataset.iedit, b.dataset.ilabel); });
       if (this.live === null && !this.liveErr) this.loadLive();
       clearTimeout(this.liveT); if (REST) this.liveT = setTimeout(() => { if (current === 'channels' && this.tab === 'multi') this.loadLive(); }, 60000);
+    } else if (this.tab === 'notice') {
+      this.paintNotice(box);
     } else {
       const recs = D.recs.slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || String(a.at || '').localeCompare(String(b.at || '')));
       box.innerHTML = `<div class="rhead"><p class="note" style="color:#fff">멤버 이름을 누르면 신청 링크로 이동해요. 체크 표시는 이 기기에만 저장되는 나만의 기록이에요.</p><button class="btn pri adm" id="recAdd">+ 컨텐츠 추가</button></div>
@@ -1589,6 +1642,42 @@ const CH = {
       box.querySelectorAll('[data-redit]').forEach(b => b.onclick = () => this.form(D.recs.find(x => x.id === b.dataset.redit)));
     }
   },
+  // 채널 공지(관리자 작성) + 멤버별 SOOP 방송국 최근 공지
+  mn: (() => { try { return JSON.parse(localStorage.getItem('wd-mnotice') || 'null'); } catch (e) { return null; } })(), mnBusy: false, mnFresh: false,
+  async loadMN(){
+    if (!REST || this.mnBusy || this.mnFresh) return; this.mnBusy = true;
+    try { const r = await fetch('/api/notices'); if (!r.ok) throw new Error(r.status); this.mn = await r.json(); this.mnFresh = true; try { localStorage.setItem('wd-mnotice', JSON.stringify(this.mn)); } catch (e) {} }
+    catch (e) { this.mnErr = true; }
+    this.mnBusy = false; if (current === 'channels' && this.tab === 'notice') { const g = $('#mnGrid'); if (g) g.outerHTML = this.mnHTML(); }
+  },
+  mnHTML(){
+    if (!REST) return '<div id="mnGrid" class="offair"><b>멤버 방송 공지는 정식 사이트에서 보여요</b></div>';
+    const L = (this.mn && this.mn.list) || [];
+    if (!L.length) return `<div id="mnGrid" class="win wide"><div class="offair"><b>${this.mnBusy || !this.mn ? '멤버 방송 공지를 불러오는 중…' : '가져올 수 있는 방송 공지가 없어요'}</b></div></div>`;
+    const by = Object.fromEntries(L.map(x => [x.member, x]));
+    return `<div id="mnGrid" class="mngrid">${PEOPLE.filter(m => m.soop).map(m => { const x = by[m.id], u = D.icons['m-' + m.id], face = `<span class="face">${/^https:\/\//.test(u || '') ? `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer">` : esc(m.name.slice(0, 1))}</span>`;
+      if (!x) return `<a class="mncard none" style="--mc:${m.color}" href="https://www.sooplive.co.kr/station/${encodeURIComponent(m.soop)}" target="_blank" rel="noopener"><div class="mh">${face}<div><strong>${esc(m.name)}</strong><small>공개된 공지가 없어요</small></div></div><div></div><div class="mf"><span></span><span>방송국 가기 ↗</span></div></a>`;
+      return `<a class="mncard" style="--mc:${m.color}" href="${esc(x.url)}" target="_blank" rel="noopener"><div class="mh">${face}<div><strong>${esc(m.name)}</strong><small>${esc(x.board || '공지')}</small></div></div><div><div class="mt">${esc(x.title)}</div>${x.text ? `<div class="mx">${esc(x.text)}</div>` : ''}</div><div class="mf"><span>${esc(dateOf(x.date))}</span><span>방송국에서 보기 ↗</span></div></a>`; }).join('')}</div>`;
+  },
+  paintNotice(box){
+    const L = (D.notices || []).slice().sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+    if (this.focus) { const k = L.findIndex(n => n.id === this.focus); if (k >= this.nShow) this.nShow = k + 1; }
+    const link = t => esc(t).replace(/https:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+    const when = a => { const t = new Date(a); return isNaN(t) ? '' : new Intl.DateTimeFormat('ko-KR', {timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'}).format(t); };
+    box.innerHTML = `<section class="win wide nwin"><header><i></i><i></i><i></i>&nbsp;채널 공지<button type="button" class="btn pri adm" id="nAdd">+ 공지 쓰기</button></header><div>
+      ${L.length ? `<div class="nlist">${L.slice(0, this.nShow).map(n => `<article class="npost" id="n-${esc(n.id)}"><div class="nh"><b>${esc(n.title)}</b>${n.alert ? '<i class="nbadge">알림</i>' : ''}<time>${esc(when(n.at))}</time></div>${n.body ? `<div class="nbody">${link(n.body)}</div>` : ''}<div class="adm"><button class="btn" data-nedit="${esc(n.id)}">수정</button></div></article>`).join('')}</div>${L.length > this.nShow ? `<button type="button" class="btn nmore" id="nMore">이전 공지 더 보기 (${L.length - this.nShow})</button>` : ''}`
+        : `<div class="offair"><b>아직 올라온 공지가 없어요</b><span>${ADMIN.on ? '위의 버튼으로 사이트 소식이나 이벤트 공지를 올려 주세요.' : '사이트 소식과 이벤트 공지가 여기에 올라와요.'}</span></div>`}
+    </div></section>
+    <h2 class="dsub">멤버 방송 공지</h2><p class="note" style="color:#fff;margin:-4px 0 12px">멤버 SOOP 방송국의 공지 게시판에서 가장 최근 글을 가져와요. 누르면 원래 글로 이동해요.</p>
+    ${this.mnHTML()}`;
+    const add = box.querySelector('#nAdd'); if (add) add.onclick = () => noticeForm();
+    box.querySelectorAll('[data-nedit]').forEach(b => b.onclick = () => noticeForm(D.notices.find(n => n.id === b.dataset.nedit)));
+    const more = box.querySelector('#nMore'); if (more) more.onclick = () => { this.nShow += 10; this.paint(); };
+    // 보고 있으면 새 공지 알림은 읽은 것으로
+    nSeen(L.filter(n => n.alert).map(n => n.id));
+    if (this.focus) { const f = this.focus; this.focus = ''; setTimeout(() => { const a = document.getElementById('n-' + f); if (a) { a.scrollIntoView({behavior: 'smooth', block: 'center'}); a.classList.add('flash'); } }, 380); }
+    this.loadMN();
+  },
   form(r){
     const e = r || {title: '', note: '', entries: []};
     const row = x => `<div class="erow"><select class="eM"><option value="">멤버 선택</option>${PEOPLE.map(m => `<option value="${m.id}"${x && x.member === m.id ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select><input class="eU" type="url" placeholder="https://… (신청 링크)" value="${esc(x ? x.url || '' : '')}"><button type="button" class="btn ex" aria-label="이 줄 지우기">×</button></div>`;
@@ -1611,6 +1700,34 @@ const CH = {
   }
 };
 
+/* ================= 채널 공지 · 알림 종 ================= */
+const nSeenList = () => { try { const v = JSON.parse(localStorage.getItem('wd-nseen') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+function nSeen(ids){ const L = nSeenList(), add = ids.filter(i => !L.includes(i)); if (!add.length) return; try { localStorage.setItem('wd-nseen', JSON.stringify([...L, ...add].slice(-200))); } catch (e) {} paintBell(); }
+function bellTarget(){ const seen = nSeenList(); return (D.notices || []).filter(n => n.alert && !seen.includes(n.id)).sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')))[0]; }
+function paintBell(){ const b = $('#nbell'); if (!b) return; const t = bellTarget(); b.classList.toggle('on', !!t); b.title = t ? '새 공지: ' + t.title : ''; b.setAttribute('aria-label', t ? '새 공지 보기: ' + t.title : '새 공지 없음'); }
+$('#nbell').addEventListener('click', () => { const t = bellTarget(); if (!t) return; CH.focus = t.id;
+  if (current === 'channels' && $('#chBody')) { if (CH.tab === 'notice') CH.paint(); else CH.go('notice'); } else { CH.tab = 'notice'; go('channels'); } });
+function noticeForm(n){
+  if (!ADMIN.on) return;
+  openModal(`<h2>${n ? '공지 수정' : '공지 쓰기'}</h2>
+    <label class="fld">제목<input id="nTitle" maxlength="60" value="${esc(n ? n.title : '')}"></label>
+    <label class="fld">내용<textarea id="nBody" rows="8" maxlength="2000" placeholder="사이트 업데이트, 이벤트 안내 등을 적어 주세요. 링크(https://…)는 눌러서 열 수 있게 바뀌어요.">${esc(n ? n.body || '' : '')}</textarea></label>
+    <label class="chk" style="flex-wrap:wrap;margin-bottom:8px"><input type="checkbox" id="nAlert"${n && n.alert ? ' checked' : ''}> 알림 보내기 <span class="note" style="font-weight:500">(메인 화면 위쪽, 음량 버튼 왼쪽에 종 아이콘이 떠요. 누르면 이 공지로 바로 와요)</span></label>
+    <p class="err" id="nErr"></p>
+    <div class="acts">${n ? '<button type="button" class="btn del" id="nDel">삭제</button>' : ''}<button type="button" class="btn" data-close>취소</button><button class="btn pri">${n ? '저장' : '올리기'}</button></div>`, async () => {
+    const title = $('#nTitle').value.trim(), body = $('#nBody').value.replace(/\s+$/, '').slice(0, 2000), alert = $('#nAlert').checked;
+    if (!title) { $('#nErr').textContent = '제목을 적어 주세요.'; return false; }
+    const id = n ? n.id : 'n' + Date.now().toString(36), at = n ? n.at : new Date().toISOString();
+    // 새로 알림을 켠 공지는 다른 방문자에게 다시 뜨도록 새 번호를 준다 (쓴 사람 화면에서는 읽은 것으로)
+    const nid = n && alert && !n.alert ? 'n' + Date.now().toString(36) : id;
+    const ok = await write(d => { if (nid !== id) d.doc('notices/' + id).delete(); d.doc('notices/' + nid).set({title, body, alert, at: nid !== id ? new Date().toISOString() : at, edited: n ? new Date().toISOString() : ''}); }, n ? '공지를 고쳤어요.' : '공지를 올렸어요.');
+    if (ok && alert) nSeen([nid]);
+    return ok;
+  });
+  const del = $('#nDel'); if (del) del.onclick = async () => { if (del.dataset.sure) { if (await write(d => d.doc('notices/' + n.id).delete(), '공지를 삭제했어요.')) closeModal(); } else { del.dataset.sure = 1; del.textContent = '한 번 더 누르면 삭제'; } };
+  setTimeout(() => { const t = $('#nTitle'); if (t) t.focus(); }, 30);
+}
+
 /* ================= 멤버 소개 (이전 사이트 구성) ================= */
 // 카드 사진: 이전 사이트에서 정한 얼굴 영역(crop)을 그대로 쓴다
 function photoBox(m){
@@ -1621,7 +1738,9 @@ function photoBox(m){
 function openProfile(id){
   setTimeout(() => MV.place(), 0);
   const i = MEMBERS.findIndex(m => m.id === id), m = MEMBERS[i]; if (!m) return;
-  const rows = MFIELDS.map(([k, l]) => [l, ymd(m[k])]).filter(r => r[1]);
+  const mascot = CARD_ONLY(m.id);
+  // 또아(마스코트)는 생일 · 생일 밑 짧은 소개 · 한 마디만 보여 준다
+  const rows = (mascot ? [['birthday', '생일']] : MFIELDS).map(([k, l]) => [l, ymd(m[k])]).filter(r => r[1]);
   // 소개 사진 위 반짝이와 팬캐릭터(1~3개, 위치·좌우·각도 무작위)
   const rnd = (a, b) => a + Math.random() * (b - a);
   const tw = Array.from({length: 16}, () => `<i class="tw" style="left:${rnd(3, 95).toFixed(1)}%;top:${rnd(4, 90).toFixed(1)}%;--z:${rnd(6, 16).toFixed(0)}px;--d:${rnd(2.2, 4.6).toFixed(2)}s;--dl:${rnd(0, 4).toFixed(2)}s"></i>`).join('');
@@ -1634,8 +1753,8 @@ function openProfile(id){
     <button class="pclose" data-pclose aria-label="닫기">×</button>
     <div class="phero"><div class="ppic">${(m.wide || m.photo) && /^https:\/\//.test(m.wide || m.photo) ? `<img src="${esc(m.wide || m.photo)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc(m.name.slice(0, 1))}</span>`}${tw}</div>${m.say ? `<p class="psay">${esc(m.say)}</p>` : ''}</div>
     <div class="pinfo2"><h2 class="pname">${esc(m.name)}</h2>${m.nick ? `<p class="pnick">${esc(m.nick)}</p>` : ''}
-      ${rows.length ? `<dl class="pfacts">${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>` : ''}
-      <div class="plinks">${m.soop ? `<a class="btn pri" href="https://www.sooplive.co.kr/station/${encodeURIComponent(m.soop)}" target="_blank" rel="noopener">SOOP 방송국</a>` : ''}${linkSort(chOf(m)).map(c => `<a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.label || '채널')}</a>`).join('')}<button class="btn adm" data-medit="${esc(m.id)}">정보 수정</button></div></div>
+      ${rows.length ? `<dl class="pfacts">${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>` : ''}${mascot && m.about ? `<p class="pabout">${esc(m.about)}</p>` : ''}
+      <div class="plinks">${!mascot && m.soop ? `<a class="btn pri" href="https://www.sooplive.co.kr/station/${encodeURIComponent(m.soop)}" target="_blank" rel="noopener">SOOP 방송국</a>` : ''}${(mascot ? [] : linkSort(chOf(m))).map(c => `<a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.label || '채널')}</a>`).join('')}<button class="btn adm" data-medit="${esc(m.id)}">정보 수정</button></div></div>
     <div class="pnav"><button class="btn" data-pgo="${prev.id}">‹ ${esc(prev.name)}</button><button class="btn" data-pgo="${next.id}">${esc(next.name)} ›</button></div>${fans}</div>`;
   $('#prof').classList.add('on');
   $('#prof').querySelectorAll('[data-pgo]').forEach(b => b.onclick = () => openProfile(b.dataset.pgo));
@@ -1756,7 +1875,7 @@ function linkRank(c){ const u = (c.url || '').toLowerCase(), l = (c.label || '')
 const linkSort = L => L.map((c, i) => [c, i]).sort((a, b) => linkRank(a[0]) - linkRank(b[0]) || a[1] - b[1]).map(x => x[0]);
 // 카드만 있고 소개 창은 열지 않는 멤버(마스코트 또아)
 const CARD_ONLY = id => { const m = member(id); return !!m && (m.id === 'ttoa' || m.name === '또아'); };
-const MAXLEN = k => (k === 'game' || k === 'say') ? 100 : 50;
+const MAXLEN = k => (k === 'game' || k === 'say' || k === 'about') ? 100 : 50;
 const MFIELDS = [['age', '나이'], ['birthday', '생일'], ['rp', 'RP'], ['debut', '데뷔일'], ['mbti', 'MBTI'], ['hours', '방송시간'], ['game', '게임'], ['fandom', '팬덤명']];
 // 멤버 채널: 관리자가 넣은 목록(links), 없으면 예전 유튜브 설정에서 만든다
 function chOf(m){
@@ -1768,11 +1887,11 @@ function memberForm(m){
   closeProfile();
   const row = (k, l, v, area) => `<label class="mfrow"><span>${l}</span>${area ? `<textarea data-mf="${k}" rows="2" maxlength="${MAXLEN(k)}">${esc(v || '')}</textarea>` : `<input data-mf="${k}" maxlength="${MAXLEN(k)}" value="${esc(v || '')}">`}</label>`;
   const chRow = c => `<div class="chrow"><input class="cL" maxlength="20" placeholder="채널명 (예: 유튜브)" value="${esc(c ? c.label || '' : '')}"><input class="cU" type="url" placeholder="https://…" value="${esc(c ? c.url || '' : '')}"><button type="button" class="btn ex" aria-label="이 채널 지우기">×</button></div>`;
-  const fans = (m.fans || []).filter(u => /^https:\/\//.test(u)).map(u => ({url: u}));
+  const fans = (m.fans || []).filter(u => /^https:\/\//.test(u)).map(u => ({url: u})), mascot = CARD_ONLY(m.id);
   openModal(`<h2>${esc(m.name)} 정보 수정</h2>
-    <div class="mrows">${row('nick', '카드 별명', m.nick)}${MFIELDS.map(([k, l]) => row(k, l, m[k])).join('')}${row('say', '한 마디', m.say, true)}</div>
-    <div class="msec">채널</div><div id="chRows">${chOf(m).map(chRow).join('')}</div>
-    <button type="button" class="btn" id="chAdd" style="margin-bottom:14px">+ 채널 추가</button>
+    <div class="mrows">${mascot ? `${row('nick', '카드 별명', m.nick)}${row('birthday', '생일', m.birthday)}${row('about', '생일 밑 소개', m.about, true)}${row('say', '한 마디', m.say, true)}` : `${row('nick', '카드 별명', m.nick)}${MFIELDS.map(([k, l]) => row(k, l, m[k])).join('')}${row('say', '한 마디', m.say, true)}`}</div>
+    <div${mascot ? ' hidden' : ''}><div class="msec">채널</div><div id="chRows">${chOf(m).map(chRow).join('')}</div>
+    <button type="button" class="btn" id="chAdd" style="margin-bottom:14px">+ 채널 추가</button></div>
     ${imgField('imCard', '멤버 카드 이미지 (1:1로 잘라서 써요)', m.photo, '16/9')}
     <div class="cropbox"><div class="crop" id="cropBox" style="--mc:${m.color}"><img alt=""><i></i></div><div class="cropctl">카드에 보일 부분<span class="note" style="font-weight:500">사진을 끌어서 위치를 옮기고, 막대나 마우스 휠로 확대해요.</span><label>확대 <input type="range" id="cropZ" min="100" max="600" value="100"></label><button type="button" class="btn" id="cutWhite">흰 배경 지우기</button><span class="note" id="cutMsg" style="font-weight:500">투명 배경이었는데 흰색으로 저장된 사진에 써요. 카드 뒤에는 멤버 색이 보여요.</span></div></div>
     ${imgField('imWide', '멤버 소개 이미지 (바탕화면 크기 16:9)', m.wide, '16/9')}
@@ -1785,7 +1904,7 @@ function memberForm(m){
     const links = [...document.querySelectorAll('#chRows .chrow')].map(r => ({label: r.querySelector('.cL').value.trim(), url: r.querySelector('.cU').value.trim()})).filter(c => c.label || c.url);
     if (links.some(c => !/^https:\/\//.test(c.url))) { $('#mErr').textContent = '채널 주소는 https://로 시작해야 해요.'; return false; }
     links.forEach(c => { if (!c.label) c.label = /youtu/.test(c.url) ? '유튜브' : '채널'; });
-    patch.links = links;
+    if (!mascot) patch.links = links;
     const yt = links.filter(c => /youtube\.com\/(channel\/UC|@|c\/|user\/)/.test(c.url)).map(c => c.url).join(' ');
     const card = $('#imCard'), wide = $('#imWide');
     $('#mSave').disabled = true;
@@ -1797,7 +1916,7 @@ function memberForm(m){
       patch.fans = out;
     } catch (e) { $('#mSave').disabled = false; $('#mErr').textContent = (e && e.message) || '이미지를 올리지 못했어요.'; return false; }
     if (card.file || m.photo) patch.crop = CROP.get();
-    const ok = await write(d => { d.doc('members/' + m.id).set(patch); d.doc('yt/' + m.id).set({url: yt}); }, '멤버 정보를 저장했어요.');
+    const ok = await write(d => { d.doc('members/' + m.id).set(patch); if (!mascot) d.doc('yt/' + m.id).set({url: yt}); }, '멤버 정보를 저장했어요.');
     if (!ok) { $('#mSave').disabled = false; $('#mErr').textContent = ''; return false; }
     FEED.data = null; setTimeout(() => openProfile(m.id), 60);
     return true;
