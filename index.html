@@ -502,7 +502,7 @@ a.btn.pri{color:#171426}
 .nwin header{gap:8px}
 .nwin header .btn{margin-left:auto;min-height:30px;padding:0 12px;font-size:13px}
 .nlist{display:grid;gap:12px}
-.npost{border-radius:12px;background:#fff;padding:14px 16px;border-left:5px solid #b49aff;box-shadow:0 2px 8px rgba(42,34,56,.08);scroll-margin:90px}
+.npost{border-radius:12px;background:#fff;padding:14px 16px;box-shadow:0 2px 8px rgba(42,34,56,.08);scroll-margin:90px}
 .npost.flash{animation:nFlash 1.6s ease}
 @keyframes nFlash{0%,40%{box-shadow:0 0 0 4px #ffb04a}100%{box-shadow:0 2px 8px rgba(42,34,56,.08)}}
 .npost .nh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -1657,7 +1657,7 @@ const CH = {
     const by = Object.fromEntries(L.map(x => [x.member, x]));
     return `<div id="mnGrid" class="mngrid">${PEOPLE.filter(m => m.soop).sort((a, b) => !by[a.id] - !by[b.id] || String((by[b.id] || {}).date || '').localeCompare(String((by[a.id] || {}).date || ''))).map(m => { const x = by[m.id], u = D.icons['m-' + m.id], face = `<span class="face">${/^https:\/\//.test(u || '') ? `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer">` : esc(m.name.slice(0, 1))}</span>`;
       if (!x) return `<a class="mncard none" style="--mc:${m.color}" href="https://www.sooplive.co.kr/station/${encodeURIComponent(m.soop)}" target="_blank" rel="noopener"><div class="mh">${face}<div><strong>${esc(m.name)}</strong><small>공개된 공지가 없어요</small></div></div><div></div><div class="mf"><span></span><span>방송국 가기 ↗</span></div></a>`;
-      return `<a class="mncard" style="--mc:${m.color}" href="${esc(x.url)}" target="_blank" rel="noopener"><div class="mh">${face}<div><strong>${esc(m.name)}</strong><small>${esc(x.board || '공지')}</small></div></div><div><div class="mt">${esc(x.title)}</div>${x.text ? `<div class="mx">${esc(x.text)}</div>` : ''}</div><div class="mf"><span>${esc(dateOf(x.date))}</span><span>방송국에서 보기 ↗</span></div></a>`; }).join('')}</div>`;
+      return `<a class="mncard" style="--mc:${m.color}" href="${esc(x.url)}" target="_blank" rel="noopener"><div class="mh">${face}<div><strong>${esc(m.name)}</strong><small>${esc(x.board || '공지')}</small></div></div><div><div class="mt">${esc(x.title)}</div>${x.text ? `<div class="mx">${esc(x.text)}</div>` : ''}</div><div class="mf"><span class="mago" data-at="${esc(x.date)}">${esc(agoOf(x.date))}</span><span>방송국에서 보기 ↗</span></div></a>`; }).join('')}</div>`;
   },
   paintNotice(box){
     const L = (D.notices || []).slice().sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
@@ -1701,6 +1701,29 @@ const CH = {
 };
 
 /* ================= 채널 공지 · 알림 종 ================= */
+// 멤버 공지 시간: 12시간 안 → 'N분 전/N시간 전', 오늘이지만 12시간 넘음 → '오후 3:20', 그 전 → 날짜
+function agoOf(d){
+  const t = new Date(d); if (isNaN(t)) return ''; const ms = Date.now() - t;
+  const day = x => new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Seoul'}).format(x);
+  if (ms >= 0 && ms < 12 * 3600e3) { const m = Math.floor(ms / 60000); return m < 1 ? '방금 전' : m < 60 ? m + '분 전' : Math.floor(m / 60) + '시간 전'; }
+  if (day(t) === day(new Date())) return new Intl.DateTimeFormat('ko-KR', {timeZone: 'Asia/Seoul', hour: 'numeric', minute: '2-digit'}).format(t);
+  return dateOf(d);
+}
+// 공지 탭을 보는 동안: 시간 표시는 1분마다, 멤버 공지 목록은 3분마다 새로 받아 최근 순으로 다시 줄 세운다
+setInterval(() => {
+  if (current !== 'channels' || CH.tab !== 'notice' || document.hidden) return;
+  document.querySelectorAll('.mago').forEach(e => { e.textContent = agoOf(e.dataset.at); });
+}, 60000);
+setInterval(() => { if (current === 'channels' && CH.tab === 'notice' && !document.hidden) { CH.mnFresh = false; CH.loadMN(); } }, 180000);
+// 새 공지 알림: 사이트를 열어 둔 사람도 5분마다(그리고 탭으로 돌아올 때) 공지만 확인해서 종을 띄운다
+async function checkNotices(){
+  if (!REST || document.hidden || PENDING.length || pushing) return;
+  try { const r = await fetch('/api/state', {cache: 'no-store'}); if (!r.ok) return; const j = await r.json(); const L = j && j.site && j.site.ch && j.site.ch.notices;
+    if (!Array.isArray(L) || PENDING.length || pushing) return;
+    if (JSON.stringify(L) !== JSON.stringify(D.notices || [])) { D.notices = L; if (S && S.site) { S.site.ch = S.site.ch || {}; S.site.ch.notices = L; } paintBell(); if (current === 'channels' && CH.tab === 'notice' && !$('#modal').classList.contains('on')) CH.paint(); } } catch (e) {}
+}
+setInterval(checkNotices, 300000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNotices(); });
 const nSeenList = () => { try { const v = JSON.parse(localStorage.getItem('wd-nseen') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
 function nSeen(ids){ const L = nSeenList(), add = ids.filter(i => !L.includes(i)); if (!add.length) return; try { localStorage.setItem('wd-nseen', JSON.stringify([...L, ...add].slice(-200))); } catch (e) {} paintBell(); }
 function bellTarget(){ const seen = nSeenList(); return (D.notices || []).filter(n => n.alert && !seen.includes(n.id)).sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')))[0]; }
@@ -1721,7 +1744,6 @@ function noticeForm(n){
     // 새로 알림을 켠 공지는 다른 방문자에게 다시 뜨도록 새 번호를 준다 (쓴 사람 화면에서는 읽은 것으로)
     const nid = n && alert && !n.alert ? 'n' + Date.now().toString(36) : id;
     const ok = await write(d => { if (nid !== id) d.doc('notices/' + id).delete(); d.doc('notices/' + nid).set({title, body, alert, at: nid !== id ? new Date().toISOString() : at, edited: n ? new Date().toISOString() : ''}); }, n ? '공지를 고쳤어요.' : '공지를 올렸어요.');
-    if (ok && alert) nSeen([nid]);
     return ok;
   });
   const del = $('#nDel'); if (del) del.onclick = async () => { if (del.dataset.sure) { if (await write(d => d.doc('notices/' + n.id).delete(), '공지를 삭제했어요.')) closeModal(); } else { del.dataset.sure = 1; del.textContent = '한 번 더 누르면 삭제'; } };

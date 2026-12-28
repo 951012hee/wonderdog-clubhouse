@@ -1,5 +1,5 @@
 // 멤버별 SOOP 방송국 공지: 방송국 메뉴에서 이름에 '공지'가 들어간 게시판을 찾아(방송공지·뱅온공지 우선)
-// 가장 최근 글 1개를 가져온다. 애청자 공개 등 볼 수 없는 게시판은 건너뛴다. 결과는 Vercel 캐시에 10분.
+// 가장 최근 글 1개를 가져온다. 애청자 공개 등 볼 수 없는 게시판은 건너뛴다. 결과는 Vercel 캐시에 3분(그사이엔 저장해 둔 결과를 바로 준다).
 const STATE_URL = 'https://wonderdog-crew.vercel.app/api/state';
 const UA = 'Mozilla/5.0 (compatible; WonderdogClubhouse/1.0)';
 const R_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
@@ -47,7 +47,7 @@ module.exports = async (req, res) => {
   const S = await state(req.headers && req.headers.host);
   const members = (Array.isArray(S.members) ? S.members : []).filter(m => m && m.soop);
   const list = (await Promise.all(members.map(m => latest(m.id, m.soop)))).filter(Boolean).map(({ r, ...x }) => x);
-  res.setHeader('cache-control', 'public, s-maxage=600, stale-while-revalidate=86400');
+  res.setHeader('cache-control', 'public, s-maxage=180, stale-while-revalidate=86400');
   res.setHeader('content-type', 'application/json; charset=utf-8');
   res.end(JSON.stringify({ at: Date.now(), list }));
 };
