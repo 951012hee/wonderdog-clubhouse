@@ -21,7 +21,11 @@ function send(res, code, obj){ res.statusCode = code; res.setHeader('content-typ
 // 한 번만: 예전 기본 플레이리스트 곡들을 황원태 LP로 옮겨 담는다(이미 했으면 건너뜀)
 async function migrate(st){
   try {
-    const ch = st && st.site && st.site.ch; if (!ch || ch.mlpMoved) return st;
+    const ch = st && st.site && st.site.ch; if (!ch) return st;
+    // 한 번만: 원더독 LP(기본 플레이리스트) 비우기 — 곡들은 황원태 LP에 옮겨 둠
+    if (ch.mlpMoved && !ch.lpCleared) { ch.lp = {...(ch.lp || {}), list: [], url: '', title: '', id: ''}; ch.bgm = ''; ch.bgmTitle = ''; ch.lpCleared = 1; st.rev = (st.rev || 0) + 1;
+      await redis([['SET', KEY, JSON.stringify(st)], ['LPUSH', HIST, JSON.stringify(st)], ['LTRIM', HIST, 0, KEEP - 1]]); return st; }
+    if (ch.mlpMoved) return st;
     const list = Array.isArray(ch.lp && ch.lp.list) ? ch.lp.list.filter(t => t && /^https:\/\//.test(t.url || '')) : [];
     ch.mlp = ch.mlp && typeof ch.mlp === 'object' ? ch.mlp : {};
     if (list.length && !(Array.isArray(ch.mlp.hwangwontae) && ch.mlp.hwangwontae.length)) ch.mlp.hwangwontae = list.map(t => ({title: t.title || '', url: t.url}));

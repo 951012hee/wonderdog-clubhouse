@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WONDERDOG CLUBHOUSE</title>
+<title>WONDERDOG</title>
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
 <meta name="claude:search" content="원더독 크루의 아지트를 일러스트로 그린 인터랙티브 팬사이트입니다. 방 안의 TV, 코르크 게시판, 달력, 컴퓨터, 사진 앨범, 장바구니, 소파 위 게임 컨트롤러를 누르면 카메라가 다가가 영상, 멤버, 일정, 방송국, 앨범, 굿즈, 미니게임 화면이 열립니다. 늦은 밤 서울 야경이 보이는 남보라색 방과 깜빡이는 주황 네온사인의 분위기입니다.">
 <link rel="artifact-thumbnail" href="thumb.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -114,7 +116,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 <style>
 .hud{position:fixed;z-index:20;display:flex;gap:8px;align-items:center}
 .logo{left:max(18px,env(safe-area-inset-left));top:16px;font:15px/1 var(--disp);letter-spacing:.02em;color:var(--ivory);text-decoration:none;opacity:.9;text-shadow:0 1px 0 rgba(23,20,38,.6)}
-.logo small{display:block;margin-top:4px;font:600 10px/1 var(--sans);letter-spacing:.24em;color:var(--lav)}
+.logo{display:flex;align-items:center;gap:9px}
+.logo img{width:30px;height:auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
 .tools{right:max(14px,env(safe-area-inset-right));top:12px}
 .ib{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,245,232,.18);background:rgba(23,20,38,.55);display:grid;place-items:center;cursor:pointer;transition:background .2s,border-color .2s}
 .ib:hover{background:rgba(37,27,56,.9);border-color:rgba(255,245,232,.4)}
@@ -205,7 +208,7 @@ body.admin #adminDoor{display:none}
 .btn.del{color:#c43b2a;border-color:rgba(196,59,42,.4);margin-right:auto}
 .err{color:#c43b2a;font-size:13px;font-weight:700;min-height:18px;margin:0 0 6px}
 </style>
-<a class="hud logo" href="#" id="home">WONDERDOG<small>CLUBHOUSE</small></a>
+<a class="hud logo" href="#" id="home"><img src="assets/logo.png" alt="">WONDERDOG</a>
 <div class="hud tools">
   <button class="ib" id="nbell" type="button" aria-label="새 공지 보기" title="새 공지"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button>
   <div class="sndwrap"><button class="ib" id="snd" aria-pressed="false" aria-label="음소거">
@@ -1170,6 +1173,8 @@ function plOrder(){ try { const v = JSON.parse(localStorage.getItem('wd-pl-order
 function myList(){ try { const v = JSON.parse(localStorage.getItem('wd-my-pl') || '[]'); return Array.isArray(v) ? v.filter(t => t && /^https:\/\//.test(t.url || '')) : []; } catch (e) { return []; } }
 function plist(){
   const mine = myList(); if (mine.length) return mine;
+  // 원더독 LP가 비어 있으면 기본 BGM은 황원태 LP
+  if (!(D.lp.list || []).some(t => /^https:\/\//.test(t.url || ''))) { const hw = recList('hwangwontae'); if (hw.length) return hw; }
   const base = Array.isArray(D.lp && D.lp.list) ? D.lp.list.filter(x => /^https:\/\//.test(x.url || '')) : [];
   const ord = plOrder();
   const L = ord.length ? [...ord.map(u => base.find(t => t.url === u)).filter(Boolean), ...base.filter(t => !ord.includes(t.url))] : base;
@@ -1585,7 +1590,7 @@ const PAGES = {
       <div class="lptop">${crateHTML(recs)}
         <div class="lpside"><button type="button" class="btn pri mypl" id="myPl">♪ 나의 플레이리스트 <span>${mine.length}곡</span></button>
           <div class="lpctl"><button type="button" id="lpPrev" aria-label="이전 곡"${L.length > 1 ? '' : ' disabled'}><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button><button type="button" id="lpPlay2" class="big" aria-label="재생"><svg viewBox="0 0 24 24"><path id="lpPlayI" d="M8 5v14l11-7z"/></svg></button><button type="button" id="lpNext" aria-label="다음 곡"${L.length > 1 ? '' : ' disabled'}><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button></div>
-          <div class="lpnow"><div class="disc" id="lpDisc"><i></i></div><div><small id="lpSrc">${mine.length ? '나의 플레이리스트' : '원더독 플레이리스트'}</small><strong id="lpNow">${esc(curTrack() ? musTitle() : '등록된 곡이 없어요')}</strong><span>${L.length ? `${MUS.i + 1} / ${L.length}곡` : ''}</span></div></div></div></div>
+          <div class="lpnow"><div class="disc" id="lpDisc"><i></i></div><div><small id="lpSrc">${srcLabel()}</small><strong id="lpNow">${esc(curTrack() ? musTitle() : '등록된 곡이 없어요')}</strong><span>${L.length ? `${MUS.i + 1} / ${L.length}곡` : ''}</span></div></div></div></div>
       <div class="lppanel${LPV.open ? ' open' : ''}" id="lpPanel"><div class="lpclip"><div class="lpin" id="lpIn"></div></div></div></div>`;
     el.querySelectorAll('[data-rec]').forEach(b => b.onclick = () => lpShow(b.dataset.rec));
     if (LPV.open) { lpFill(); const d = el.querySelector(`.lpd[data-rec="${LPV.open}"]`); if (d) d.classList.add('out'); }
@@ -2768,6 +2773,7 @@ function crateHTML(recs){
     return `<button type="button" class="lpd${r.n ? '' : ' nolp'}" data-rec="${esc(r.id)}" style="left:${left.toFixed(3)}%;width:${(w / W * 100).toFixed(3)}%;z-index:${i + 2};--mc:${r.color}" aria-label="${esc(r.name)} 플레이리스트 열기 (${r.n}곡)">${LP_IMG.includes(r.id) ? `<img src="assets/lp/${r.id}.png" alt="" draggable="false" style="width:${(DW / w * 100).toFixed(2)}%">` : `<span class="vin" style="width:${(DW / w * 100).toFixed(2)}%"></span>`}<span class="tag">${esc(r.name)}<small>${r.n}곡</small></span></button>`; }).join('');
   return `<div class="crate2" id="crate"><img class="cb" src="assets/lp/crate-back.png" alt="" draggable="false">${discs}<img class="cf" src="assets/lp/crate-front.png" alt="LP 수납함" draggable="false"><button type="button" class="plq" data-rec="wd" aria-label="원더독 플레이리스트 열기 (${wd ? wd.n : 0}곡)"><img src="assets/lp/plaque.png" alt="" draggable="false"><span class="tag">원더독<small>${wd ? wd.n : 0}곡</small></span></button></div>`;
 }
+function srcLabel(){ return myList().length ? '나의 플레이리스트' : recList('wd').length ? '원더독 플레이리스트' : recList('hwangwontae').length ? '기본 BGM · 황원태 LP' : ''; }
 function recList(id){ return id === 'wd' ? (D.lp.list || []).filter(t => /^https:\/\//.test(t.url || '')) : (D.mlp[id] || []).filter(t => /^https:\/\//.test(t.url || '')); }
 function recInfo(id){ if (id === 'wd') return {name: '원더독', color: '#7a5cd6'}; const m = member(id) || {}; return {name: m.name || '', color: m.color || '#b49aff'}; }
 // 나의 플레이리스트를 바꾼 뒤: 듣던 곡이 남아 있으면 끊지 않고 그 자리부터, 없으면 새 목록으로
@@ -2775,7 +2781,7 @@ function setMine(list){
   const cur = musSrc(); try { localStorage.setItem('wd-my-pl', JSON.stringify(list.map(t => ({title: t.title || '', url: t.url})))); } catch (e) {}
   const L = plist(), i = L.findIndex(t => t.url === cur); MUS.i = i >= 0 ? i : 0; sndSync(); paintSound(); paintPlayer();
   const c = document.querySelector('#myPl span'); if (c) c.textContent = myList().length + '곡';
-  const src = $('#lpSrc'); if (src) src.textContent = myList().length ? '나의 플레이리스트' : '원더독 플레이리스트';
+  const src = $('#lpSrc'); if (src) src.textContent = srcLabel();
   const n = plist().length; ['lpPrev', 'lpNext'].forEach(k => { const b = document.getElementById(k); if (b) b.disabled = n < 2; });
   lpFill();
 }
