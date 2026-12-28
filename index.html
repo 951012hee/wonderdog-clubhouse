@@ -206,6 +206,14 @@ body.admin #adminDoor{display:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:6px;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid rgba(42,34,56,.25);background:none;font-weight:700;font-size:14px;cursor:pointer}
 .btn.pri{background:var(--orange);border-color:var(--orange);color:var(--navy)}
 .btn.del{color:#c43b2a;border-color:rgba(196,59,42,.4);margin-right:auto}
+.stgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stgrid>div{display:grid;gap:4px;padding:14px;border-radius:12px;background:#fff;box-shadow:0 1px 4px rgba(42,34,56,.08)}
+.stgrid small{font-size:12px;font-weight:700;opacity:.6}.stgrid b{font-size:22px}
+.sth{margin:18px 0 8px;font-size:15px}.sth small{font-size:12px;opacity:.6;margin-left:6px}
+.stbars{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end;height:120px;padding:10px;border-radius:12px;background:#fff}
+.stbars>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.stbars i{display:block;width:100%;min-height:2px;border-radius:4px;background:#ff7a2e}
+.stbars span{font-size:10px;font-weight:700;opacity:.6}
 .err{color:#c43b2a;font-size:13px;font-weight:700;min-height:18px;margin:0 0 6px}
 </style>
 <a class="hud logo" href="#" id="home"><img src="assets/logo.png" alt="">WONDERDOG</a>
@@ -222,7 +230,7 @@ body.admin #adminDoor{display:none}
 <div id="tip" aria-hidden="true"><b></b><span></span></div>
 <div id="load"><div><p>WONDERDOG</p><i id="bar"></i></div></div>
 <button id="adminDoor" aria-label="관리자 로그인"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
-<div id="adminPill"><span>관리자 모드</span><button id="decoBtn" type="button">날씨</button><button id="cakeBtn" type="button">케이크 보기</button><button id="adminOut" type="button">나가기</button></div>
+<div id="adminPill"><span>관리자 모드</span><button id="decoBtn" type="button">날씨</button><button id="statBtn" type="button">통계</button><button id="cakeBtn" type="button">케이크 보기</button><button id="adminOut" type="button">나가기</button></div>
 <div id="toast" role="status"></div>
 <div class="modal" id="modal"><form id="mform" novalidate></form></div>
 <div id="prof"></div>
@@ -1499,6 +1507,27 @@ $('#adminDoor').addEventListener('click', () => {
 });
 $('#adminOut').addEventListener('click', () => { ADMIN.on = false; PASS = ''; try { sessionStorage.removeItem('wd-admin'); sessionStorage.removeItem('wd-pass'); } catch (e) {} paintAdmin(); refresh('all'); cakeForce = false; updateCake(); toast('관리자 모드를 나왔어요.'); });
 $('#decoBtn').addEventListener('click', () => decoForm());
+/* ===== 통계 (2027-01-01부터 기록: 방문자 · 게임 플레이 · 생일 편지 작성자) ===== */
+const STAT_START = '2027-01-01';
+const devId = () => { try { let d = localStorage.getItem('wd-did'); if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/[^\w-]/g, ''); localStorage.setItem('wd-did', d); } return d; } catch (e) { return ''; } };
+function stat(t, extra){
+  if (!REST || kstToday() < STAT_START) return; const d = devId(); if (!d) return;
+  try { fetch('/api/stat', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({t, d, ...(extra || {})}), keepalive: true}).catch(() => {}); } catch (e) {}
+}
+// 방문: 이 탭에서 하루 한 번
+(() => { try { const k = 'wd-sv', t = kstToday(); if (sessionStorage.getItem(k) !== t) { sessionStorage.setItem(k, t); stat('visit'); } } catch (e) { stat('visit'); } })();
+$('#statBtn').addEventListener('click', async () => {
+  openModal(`<h2>사이트 통계</h2><div id="stBox"><p class="note">불러오는 중…</p></div><div class="acts"><button type="button" class="btn pri" data-close>닫기</button></div>`, async () => false);
+  const y = kstToday() < STAT_START ? STAT_START.slice(0, 4) : kstToday().slice(0, 4);
+  try { const d = await api('GET', '/api/stat?y=' + y), n = v => Number(v || 0).toLocaleString('ko-KR');
+    const mon = Object.entries(d.monthly || {}), mx = Math.max(1, ...mon.map(([, v]) => v));
+    $('#stBox').innerHTML = `${kstToday() < STAT_START ? `<p class="note" style="margin-bottom:12px">기록은 <b>2027년 1월 1일 0시</b>부터 시작돼요. 지금은 0으로 보여요.</p>` : ''}
+      <div class="stgrid"><div><small>${d.year}년 방문자</small><b>${n(d.visitors)}명</b></div><div><small>오늘 방문자</small><b>${n(d.today)}명</b></div><div><small>총 방문 횟수</small><b>${n(d.visits)}회</b></div><div><small>생일 편지 작성자</small><b>${n(d.letterWriters)}명</b></div></div>
+      <h3 class="sth">게임 플레이 <small>${n(d.gamePlayers)}명이 플레이</small></h3><div class="stgrid">${Object.entries(d.games || {}).map(([g, v]) => `<div><small>${GNAME[g] || g}</small><b>${n(v)}회</b></div>`).join('')}</div>
+      <h3 class="sth">월별 방문자</h3><div class="stbars">${mon.map(([m, v]) => `<div title="${m}: ${n(v)}명"><i style="height:${Math.round(v / mx * 100)}%"></i><span>${+m.slice(5)}월</span></div>`).join('')}</div>
+      <p class="note" style="margin-top:10px">방문자는 기기 기준(같은 기기는 하루·한 달·한 해에 1명), 숫자만 세고 개인정보는 저장하지 않아요.</p>`; }
+  catch (e) { $('#stBox').innerHTML = '<p class="err">통계를 불러오지 못했어요.</p>'; }
+});
 let cakeForce = false;
 $('#cakeBtn').addEventListener('click', () => { cakeForce = !cakeForce; updateCake(); $('#cakeBtn').textContent = cakeForce ? '케이크 숨기기' : '케이크 보기'; });
 function updateCake(){
@@ -2291,10 +2320,12 @@ const CAL = {
       sp.forEach(ev => { const a = Math.max(0, diffDays(ws, ev.start)), b = Math.min(6, diffDays(ws, ev.end)); let l = 0; while ((lanes[l] || []).some(([x, z]) => !(b < x || a > z))) l++; (lanes[l] = lanes[l] || []).push([a, b]);
         bars.push(`<button class="mbar${ev.start < ws ? ' cl' : ''}${ev.end > we ? ' cr' : ''}" style="grid-column:${a + 1}/${b + 2};grid-row:${l + 2};--c:${colorOf(ev)}" data-ev="${esc(ev.id)}" data-date="${ev.start < ws ? ws : ev.start}">${ev.start >= ws || a === 0 ? esc(labelOf(ev)) : ''}</button>`); });
       const L = lanes.length;
+      // 그날 위에 걸친 기간 막대 바로 아래부터 하루 일정을 쌓는다(다른 요일 막대 때문에 빈칸이 생기지 않게)
+      const topOf = i => { let t = 0; lanes.forEach((ln, l) => { if (ln.some(([x, z]) => i >= x && i <= z)) t = l + 1; }); return t; };
       const bg = days.map(d => { const wd = dowOf(d), hol = HOL[d]; return `<button class="mc${d.slice(0, 7) !== this.month ? ' o' : ''}${wd === 0 ? ' sun' : wd === 6 ? ' sat' : ''}${hol ? ' hol' : ''}${d === today ? ' today' : ''}${d === this.sel ? ' sel' : ''}" data-day="${d}" aria-label="${+d.slice(5, 7)}월 ${+d.slice(8)}일"></button>`; }).join('');
       const fg = days.map((d, i) => { const hol = HOL[d], list = eventsOn(d).filter(ev => (ev.end || ev.start) === ev.start);
         return `<div class="mdn${d.slice(0, 7) !== this.month ? ' o' : ''}${dowOf(d) === 0 || hol ? ' red' : dowOf(d) === 6 ? ' blue' : ''}${d === today ? ' today' : ''}" style="grid-column:${i + 1};grid-row:1"><b>${+d.slice(8)}</b>${hol ? `<small>${hol}</small>` : ''}</div>
-          <div class="mday${d.slice(0, 7) !== this.month ? ' o' : ''}" style="grid-column:${i + 1};grid-row:${L + 2}">${list.slice(0, list.length > 3 ? 3 : list.length).map(ev => `<span class="chip${isOff(ev) ? ' off' : ''}" style="--c:${colorOf(ev)}">${esc(labelOf(ev))}</span>`).join('')}${list.length > 3 ? `<button type="button" class="more" data-pop="${d}">+${list.length - 3}</button>` : ''}</div>`; }).join('');
+          <div class="mday${d.slice(0, 7) !== this.month ? ' o' : ''}" style="grid-column:${i + 1};grid-row:${topOf(i) + 2} / -1">${list.slice(0, list.length > 3 ? 3 : list.length).map(ev => `<span class="chip${isOff(ev) ? ' off' : ''}" style="--c:${colorOf(ev)}">${esc(labelOf(ev))}</span>`).join('')}${list.length > 3 ? `<button type="button" class="more" data-pop="${d}">+${list.length - 3}</button>` : ''}</div>`; }).join('');
       rows += `<div class="mrow"><div class="mbg">${bg}</div><div class="mfg" style="grid-template-rows:24px repeat(${L},var(--lane)) 1fr">${fg}${bars.join('')}</div></div>`;
     }
     $('#mo').innerHTML = `<div class="sec"><h2>${y}.${pad(m)}<small>월간 일정</small></h2><div class="nav"><button data-m="-1" aria-label="이전 달"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button data-m="0">이번 달</button><button data-m="1" aria-label="다음 달"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
@@ -2481,7 +2512,7 @@ function Apple(){
     draw(now); raf = requestAnimationFrame(tick);
   }
   function overlay(html){ ov.innerHTML = html; ov.hidden = !html; }
-  function start(){ layout(); deal(); st.score = 0; st.sel = null; st.over = false; st.running = true; st.t0 = performance.now(); st.lastSec = 0; st.lastN = 0; sfx('start'); bgmStart('apple'); if (REST) RANK.start('apple'); document.getElementById('a-score').textContent = '0'; overlay(''); }
+  function start(){ layout(); deal(); st.score = 0; st.sel = null; st.over = false; st.running = true; st.t0 = performance.now(); st.lastSec = 0; st.lastN = 0; sfx('start'); bgmStart('apple'); stat('game', {g: 'apple'}); if (REST) RANK.start('apple'); document.getElementById('a-score').textContent = '0'; overlay(''); }
   function end(){ st.running = false; st.over = true; st.sel = null; sfx('end'); overlay('<div class="g-card"><p class="g-big">끝! <b>' + st.score + '</b>개</p><button type="button" class="btn pri" data-gact="aStart">다시 하기</button></div>'); finish('apple', st.score, ov); }
   function pos(e){ const b = cv.getBoundingClientRect(); return {x: Math.max(0, Math.min(W0, e.clientX - b.left)), y: Math.max(0, Math.min(H0, e.clientY - b.top))}; }
   cv.addEventListener('pointerdown', e => { if (!st.running) return; e.preventDefault(); cv.setPointerCapture(e.pointerId); const p = pos(e); st.sel = {x0: p.x, y0: p.y, x1: p.x, y1: p.y}; });
@@ -2566,7 +2597,7 @@ function Suika(){
     draw(now); raf = requestAnimationFrame(tick);
   }
   function overlay(html){ ov.innerHTML = html; ov.hidden = !html; }
-  function start(){ st.balls = []; st.score = 0; st.danger = 0; st.cur = rnd(); st.next = rnd(); st.ready = true; st.running = true; st.last = 0; sfx('start'); bgmStart('suika'); if (REST) RANK.start('suika'); document.getElementById('s-score').textContent = '0'; overlay(''); paintNext(); }
+  function start(){ st.balls = []; st.score = 0; st.danger = 0; st.cur = rnd(); st.next = rnd(); st.ready = true; st.running = true; st.last = 0; sfx('start'); bgmStart('suika'); stat('game', {g: 'suika'}); if (REST) RANK.start('suika'); document.getElementById('s-score').textContent = '0'; overlay(''); paintNext(); }
   function end(){ st.running = false; sfx('end'); overlay('<div class="g-card"><p class="g-big">끝! <b>' + st.score.toLocaleString('ko-KR') + '</b>점</p><button type="button" class="btn pri" data-gact="sStart">다시 하기</button></div>'); finish('suika', st.score, ov); }
   function lx(e){ const b = cv.getBoundingClientRect(); return (e.clientX - b.left) / k; }
   function drop(){ if (!st.running || !st.ready) return; const r = RAD[st.cur], x = Math.max(L + r, Math.min(R - r, st.x)); st.balls.push({x, y: 48, px: x, py: 48, r, r0: r, tr: r, lv: st.cur, born: performance.now()}); st.cur = st.next; st.next = rnd(); st.ready = false; paintNext(); sfx('drop'); setTimeout(() => { st.ready = true; }, 450); }
@@ -2605,7 +2636,7 @@ function Stack(){
     st.cur = {x: dir > 0 ? -top.w * .35 : LW - top.w * .65, w: top.w, n, dir, ...info(n)}; st.t = 0; }
   function start(){
     st.floors = [{x: (LW - BASEW) / 2, w: BASEW, n: 0, ...info(0)}]; st.cuts = []; st.fx = []; st.combo = 0; st.score = 0; st.cam = st.camT = 0; st.over = false; st.running = true; st.last = 0;
-    spawn(); sfx('start'); bgmStart('stack'); hud(); overlay(''); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    spawn(); sfx('start'); bgmStart('stack'); stat('game', {g: 'stack'}); hud(); overlay(''); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   }
   function hud(){ document.getElementById('k-score').textContent = st.score; document.getElementById('k-combo').textContent = st.combo >= 2 ? '딱 맞음 ×' + st.combo : ''; }
   function drop(){
