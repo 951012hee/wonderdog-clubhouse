@@ -512,7 +512,28 @@ a.btn.pri{color:#171426}
 .npost .nbody{margin-top:8px;font-size:15px;line-height:1.65;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
 .npost .nbody a{color:#5a3fd6}
 .npost .adm{gap:6px;margin-top:10px}
-.nmore{display:block;margin:4px auto 0}
+.nmore{display:block;margin:12px auto 0}
+.ntable{list-style:none;margin:0;padding:0;border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 2px 8px rgba(42,34,56,.08)}
+.nitem+.nitem{border-top:1px solid rgba(42,34,56,.1)}
+.nitem.flash{animation:nFlash 1.6s ease}
+.nrow{width:100%;display:flex;align-items:center;gap:14px;min-height:52px;padding:10px 16px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background .15s}
+.nrow:hover{background:rgba(180,154,255,.12)}
+.nitem.open .nrow{background:rgba(180,154,255,.16)}
+.nno{min-width:22px;font-size:13px;font-weight:700;opacity:.45;font-variant-numeric:tabular-nums}
+.nt{flex:1;min-width:0;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nrow time{font-size:13px;opacity:.6;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nchev{flex:none;opacity:.5;transition:transform .25s}
+.nitem.open .nchev{transform:rotate(180deg)}
+.ndet{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.2,.8,.2,1)}
+.nitem.open .ndet{grid-template-rows:1fr}
+.ntable div{padding:0}
+.ntable .ndin{overflow:hidden;padding:0 16px 0 52px;transition:padding .3s}
+.ntable .nitem.open .ndin{padding-bottom:16px}
+.nwhen{font-size:12px;opacity:.55;margin-top:4px}
+.ndin .nbody{margin-top:8px;font-size:15px;line-height:1.65;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.ndin .nbody a{color:#5a3fd6}
+.ndin .adm{gap:6px;margin-top:10px}
+@media (max-width:520px){.nno{display:none}.ntable .ndin{padding-left:16px}.nrow{gap:10px}}
 .mngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
 .mncard{display:grid;grid-template-rows:auto 1fr auto;gap:8px;padding:14px 16px;border-radius:12px;background:#fff6e9;color:var(--ink);text-decoration:none;border-top:4px solid var(--mc);box-shadow:0 6px 14px rgba(0,0,0,.15);transition:transform .2s,box-shadow .2s}
 .mncard:hover{transform:translateY(-3px);box-shadow:0 12px 22px rgba(0,0,0,.22)}
@@ -1559,7 +1580,7 @@ if (MV.sel.length) setTimeout(() => CH.loadLive(), 800);
 
 /* ================= 방송국: 멀티뷰 · 컨텐츠 추천 ================= */
 const CH = {
-  tab: 'multi', live: null, liveErr: false, focus: '', nShow: 5,
+  tab: 'multi', live: null, liveErr: false, focus: '', nShow: 10, nOpen: '',
   TABS: [['multi', '멀티뷰'], ['notice', '공지'], ['recs', '컨텐츠 추천']],
   // 탭을 바꿀 때: 지금 내용이 옆으로 살짝 밀리며 사라지고, 새 내용이 반대쪽에서 들어온다
   go(k){
@@ -1662,11 +1683,12 @@ const CH = {
   },
   paintNotice(box){
     const L = (D.notices || []).slice().sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
-    if (this.focus) { const k = L.findIndex(n => n.id === this.focus); if (k >= this.nShow) this.nShow = k + 1; }
+    if (this.focus) { const k = L.findIndex(n => n.id === this.focus); if (k >= this.nShow) this.nShow = k + 1; this.nOpen = ''; }
     const link = t => esc(t).replace(/https:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+    const dayOf = a => { const t = new Date(a); return isNaN(t) ? '' : new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Seoul'}).format(t).replace(/-/g, '.'); };
     const when = a => { const t = new Date(a); return isNaN(t) ? '' : new Intl.DateTimeFormat('ko-KR', {timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'}).format(t); };
     box.innerHTML = `<section class="win wide nwin"><header><i></i><i></i><i></i>&nbsp;채널 공지<button type="button" class="btn pri adm" id="nAdd">+ 공지 쓰기</button></header><div>
-      ${L.length ? `<div class="nlist">${L.slice(0, this.nShow).map(n => `<article class="npost" id="n-${esc(n.id)}"><div class="nh"><b>${esc(n.title)}</b>${n.alert ? '<i class="nbadge">알림</i>' : ''}<time>${esc(when(n.at))}</time></div>${n.body ? `<div class="nbody">${link(n.body)}</div>` : ''}<div class="adm"><button class="btn" data-nedit="${esc(n.id)}">수정</button></div></article>`).join('')}</div>${L.length > this.nShow ? `<button type="button" class="btn nmore" id="nMore">이전 공지 더 보기 (${L.length - this.nShow})</button>` : ''}`
+      ${L.length ? `<ul class="ntable">${L.slice(0, this.nShow).map((n, k) => { const op = this.nOpen === n.id; return `<li class="nitem${op ? ' open' : ''}" id="n-${esc(n.id)}"><button type="button" class="nrow" data-nopen="${esc(n.id)}" aria-expanded="${op}"><span class="nno">${L.length - k}</span><span class="nt">${esc(n.title)}</span><time>${esc(dayOf(n.at))}</time><svg class="nchev" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="ndet"><div class="ndin"><div class="nwhen">${esc(when(n.at))}</div>${n.body ? `<div class="nbody">${link(n.body)}</div>` : ''}<div class="adm"><button class="btn" data-nedit="${esc(n.id)}">수정</button></div></div></div></li>`; }).join('')}</ul>${L.length > this.nShow ? `<button type="button" class="btn nmore" id="nMore">이전 공지 더 보기 (${L.length - this.nShow})</button>` : ''}`
         : `<div class="offair"><b>아직 올라온 공지가 없어요</b><span>${ADMIN.on ? '위의 버튼으로 사이트 소식이나 이벤트 공지를 올려 주세요.' : '사이트 소식과 이벤트 공지가 여기에 올라와요.'}</span></div>`}
     </div></section>
     <h2 class="dsub">멤버 방송 공지</h2><p class="note" style="color:#fff;margin:-4px 0 12px">멤버 SOOP 방송국의 공지 게시판에서 가장 최근 글을 가져와요. 누르면 원래 글로 이동해요.</p>
@@ -1674,9 +1696,13 @@ const CH = {
     const add = box.querySelector('#nAdd'); if (add) add.onclick = () => noticeForm();
     box.querySelectorAll('[data-nedit]').forEach(b => b.onclick = () => noticeForm(D.notices.find(n => n.id === b.dataset.nedit)));
     const more = box.querySelector('#nMore'); if (more) more.onclick = () => { this.nShow += 10; this.paint(); };
+    // 제목을 누르면 내용이 부드럽게 펼쳐진다(한 번에 하나)
+    box.querySelectorAll('[data-nopen]').forEach(b => b.onclick = () => { const id = b.dataset.nopen, li = b.closest('.nitem'), was = li.classList.contains('open');
+      box.querySelectorAll('.nitem.open').forEach(x => { x.classList.remove('open'); x.querySelector('.nrow').setAttribute('aria-expanded', 'false'); });
+      if (!was) { li.classList.add('open'); b.setAttribute('aria-expanded', 'true'); this.nOpen = id; } else this.nOpen = ''; });
     // 보고 있으면 새 공지 알림은 읽은 것으로
     nSeen(L.filter(n => n.alert).map(n => n.id));
-    if (this.focus) { const f = this.focus; this.focus = ''; setTimeout(() => { const a = document.getElementById('n-' + f); if (a) { a.scrollIntoView({behavior: 'smooth', block: 'center'}); a.classList.add('flash'); } }, 380); }
+    if (this.focus) { const f = this.focus; this.focus = ''; setTimeout(() => { const a = document.getElementById('n-' + f); if (a) { const b = a.querySelector('.nrow'); if (!a.classList.contains('open') && b) b.click(); a.scrollIntoView({behavior: 'smooth', block: 'center'}); a.classList.add('flash'); } }, 380); }
     this.loadMN();
   },
   form(r){
