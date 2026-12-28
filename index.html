@@ -1158,6 +1158,8 @@ function plOrder(){ try { const v = JSON.parse(localStorage.getItem('wd-pl-order
 function myList(){ try { const v = JSON.parse(localStorage.getItem('wd-my-pl') || '[]'); return Array.isArray(v) ? v.filter(t => t && /^https:\/\//.test(t.url || '')) : []; } catch (e) { return []; } }
 function plist(){
   const mine = myList(); if (mine.length) return mine;
+  // 기본 BGM = 황원태 LP (비어 있으면 예전 기본 플레이리스트)
+  const hw = recList('hwangwontae'); if (hw.length) return hw;
   const base = Array.isArray(D.lp && D.lp.list) ? D.lp.list.filter(x => /^https:\/\//.test(x.url || '')) : [];
   const ord = plOrder();
   const L = ord.length ? [...ord.map(u => base.find(t => t.url === u)).filter(Boolean), ...base.filter(t => !ord.includes(t.url))] : base;
@@ -1497,7 +1499,7 @@ function openModal(html, onSubmit){ $('#mform').classList.remove('wide'); $('#mf
 function closeModal(){ $('#modal').classList.remove('on'); $('#mform').innerHTML = ''; modalSubmit = null; if (REFRESH_LATER) { REFRESH_LATER = false; refresh('all'); } }
 $('#mform').addEventListener('submit', async e => { e.preventDefault(); if (!modalSubmit) return; const r = await modalSubmit(); if (r !== false) closeModal(); });
 $('#mform').addEventListener('click', e => { if (e.target.closest('[data-close]')) closeModal(); });
-$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+// 창 바깥을 눌러도 닫히지 않는다(ESC · 닫기 · 저장 · 취소 버튼으로만 닫힘)
 
 /* ================= 서브페이지 ================= */
 const head = (n, sub) => `<h1 class="ttl"><b>${META[n].en}</b><span>${META[n].ko}</span></h1>${sub ? `<p class="note">${sub}</p>` : ''}`;
@@ -1573,7 +1575,7 @@ const PAGES = {
       <div class="lptop">${crateHTML(recs)}
         <div class="lpside"><button type="button" class="btn pri mypl" id="myPl">♪ 나의 플레이리스트 <span>${mine.length}곡</span></button>
           <div class="lpctl"><button type="button" id="lpPrev" aria-label="이전 곡"${L.length > 1 ? '' : ' disabled'}><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button><button type="button" id="lpPlay2" class="big" aria-label="재생"><svg viewBox="0 0 24 24"><path id="lpPlayI" d="M8 5v14l11-7z"/></svg></button><button type="button" id="lpNext" aria-label="다음 곡"${L.length > 1 ? '' : ' disabled'}><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button></div>
-          <div class="lpnow"><div class="disc" id="lpDisc"><i></i></div><div><small>${mine.length ? '나의 플레이리스트' : '원더독 기본 플레이리스트'}</small><strong id="lpNow">${esc(curTrack() ? musTitle() : '등록된 곡이 없어요')}</strong><span>${L.length ? `${MUS.i + 1} / ${L.length}곡` : ''}</span></div></div></div></div></div>`;
+          <div class="lpnow"><div class="disc" id="lpDisc"><i></i></div><div><small>${mine.length ? '나의 플레이리스트' : recList('hwangwontae').length ? '기본 BGM · 황원태 LP' : '원더독 기본 플레이리스트'}</small><strong id="lpNow">${esc(curTrack() ? musTitle() : '등록된 곡이 없어요')}</strong><span>${L.length ? `${MUS.i + 1} / ${L.length}곡` : ''}</span></div></div></div></div></div>`;
     el.querySelectorAll('[data-rec]').forEach(b => b.onclick = () => recOpen(b));
     el.querySelectorAll('.lpd img').forEach(im => im.onerror = () => { im.replaceWith(Object.assign(document.createElement('span'), {className: 'vin'})); });
     $('#myPl').onclick = () => myPlWin();
@@ -2222,7 +2224,7 @@ function dragSort(list, done){
   }));
 }
 function closeProfile(){ $('#prof').classList.remove('on'); setTimeout(() => MV.place(), 0); }
-$('#prof').addEventListener('click', e => { if (e.target.id === 'prof' || e.target.closest('[data-pclose]')) closeProfile(); });
+$('#prof').addEventListener('click', e => { if (e.target.closest('[data-pclose]')) closeProfile(); });
 
 /* ================= 일정 ================= */
 const CAL = {
@@ -2752,7 +2754,7 @@ function crateHTML(recs){
   const c0 = 275, c1 = 1448, step = n > 1 ? (c1 - c0) / (n - 1) : 0;
   const discs = ms.map((r, i) => { const c = n > 1 ? c0 + step * i : (c0 + c1) / 2, left = (c - DW / 2) / W * 100, last = i === n - 1 || !step, w = last ? DW : Math.min(DW, step);
     return `<button type="button" class="lpd${r.n ? '' : ' nolp'}" data-rec="${esc(r.id)}" style="left:${left.toFixed(3)}%;width:${(w / W * 100).toFixed(3)}%;z-index:${i + 2};--mc:${r.color}" aria-label="${esc(r.name)} 플레이리스트 열기 (${r.n}곡)">${LP_IMG.includes(r.id) ? `<img src="assets/lp/${r.id}.png" alt="" draggable="false" style="width:${(DW / w * 100).toFixed(2)}%">` : `<span class="vin" style="width:${(DW / w * 100).toFixed(2)}%"></span>`}<span class="tag">${esc(r.name)}<small>${r.n}곡</small></span></button>`; }).join('');
-  return `<div class="crate2" id="crate"><img class="cb" src="assets/lp/crate-back.png" alt="" draggable="false">${discs}<img class="cf" src="assets/lp/crate-front.png" alt="LP 수납함" draggable="false"><button type="button" class="plq" data-rec="wd" aria-label="원더독 기본 플레이리스트 열기 (${wd ? wd.n : 0}곡)"><img src="assets/lp/plaque.png" alt="" draggable="false"><span class="tag">원더독<small>${wd ? wd.n : 0}곡</small></span></button></div>`;
+  return `<div class="crate2" id="crate"><img class="cb" src="assets/lp/crate-back.png" alt="" draggable="false">${discs}<img class="cf" src="assets/lp/crate-front.png" alt="LP 수납함" draggable="false"></div>`;
 }
 function recList(id){ return id === 'wd' ? (D.lp.list || []).filter(t => /^https:\/\//.test(t.url || '')) : (D.mlp[id] || []).filter(t => /^https:\/\//.test(t.url || '')); }
 function recInfo(id){ if (id === 'wd') return {name: '원더독', color: '#7a5cd6'}; const m = member(id) || {}; return {name: m.name || '', color: m.color || '#b49aff'}; }

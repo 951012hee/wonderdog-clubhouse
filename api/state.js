@@ -18,9 +18,21 @@ const isAdmin = req => { const h = req.headers['x-admin-pass']; if (!h || !PASS)
 async function readBody(req){ if (req.body && typeof req.body === 'object') return req.body; if (typeof req.body === 'string') return JSON.parse(req.body); let s = ''; for await (const c of req) s += c; return JSON.parse(s || '{}'); }
 function send(res, code, obj){ res.statusCode = code; res.setHeader('content-type', 'application/json; charset=utf-8'); res.setHeader('cache-control', 'no-store'); res.end(JSON.stringify(obj)); }
 
+// 한 번만: 예전 기본 플레이리스트 곡들을 황원태 LP로 옮겨 담는다(이미 했으면 건너뜀)
+async function migrate(st){
+  try {
+    const ch = st && st.site && st.site.ch; if (!ch || ch.mlpMoved) return st;
+    const list = Array.isArray(ch.lp && ch.lp.list) ? ch.lp.list.filter(t => t && /^https:\/\//.test(t.url || '')) : [];
+    ch.mlp = ch.mlp && typeof ch.mlp === 'object' ? ch.mlp : {};
+    if (list.length && !(Array.isArray(ch.mlp.hwangwontae) && ch.mlp.hwangwontae.length)) ch.mlp.hwangwontae = list.map(t => ({title: t.title || '', url: t.url}));
+    ch.mlpMoved = 1; st.rev = (st.rev || 0) + 1;
+    await redis([['SET', KEY, JSON.stringify(st)], ['LPUSH', HIST, JSON.stringify(st)], ['LTRIM', HIST, 0, KEEP - 1]]);
+  } catch (e) {}
+  return st;
+}
 async function current(){
   const [raw] = await redis([['GET', KEY]]);
-  if (raw) return JSON.parse(raw);
+  if (raw) return migrate(JSON.parse(raw));
   // 처음 한 번: 옛 서버에서 정확한 데이터를 가져와 옮긴다
   try {
     const r = await fetch(OLD + '?exact=1&t=' + Date.now(), {headers: {'x-admin-pass': encodeURIComponent(PASS)}, cache: 'no-store'});
