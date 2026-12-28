@@ -1736,13 +1736,15 @@ function noticeForm(n){
     <label class="fld">제목<input id="nTitle" maxlength="60" value="${esc(n ? n.title : '')}"></label>
     <label class="fld">내용<textarea id="nBody" rows="8" maxlength="2000" placeholder="사이트 업데이트, 이벤트 안내 등을 적어 주세요. 링크(https://…)는 눌러서 열 수 있게 바뀌어요.">${esc(n ? n.body || '' : '')}</textarea></label>
     <label class="chk" style="flex-wrap:wrap;margin-bottom:8px"><input type="checkbox" id="nAlert"${n && n.alert ? ' checked' : ''}> 알림 보내기 <span class="note" style="font-weight:500">(메인 화면 위쪽, 음량 버튼 왼쪽에 종 아이콘이 떠요. 누르면 이 공지로 바로 와요)</span></label>
+    ${n && n.alert ? '<label class="chk" style="flex-wrap:wrap;margin-bottom:8px"><input type="checkbox" id="nAgain"> 알림 다시 띄우기 <span class="note" style="font-weight:500">(이미 본 사람에게도 종이 다시 떠요)</span></label>' : ''}
     <p class="err" id="nErr"></p>
     <div class="acts">${n ? '<button type="button" class="btn del" id="nDel">삭제</button>' : ''}<button type="button" class="btn" data-close>취소</button><button class="btn pri">${n ? '저장' : '올리기'}</button></div>`, async () => {
     const title = $('#nTitle').value.trim(), body = $('#nBody').value.replace(/\s+$/, '').slice(0, 2000), alert = $('#nAlert').checked;
     if (!title) { $('#nErr').textContent = '제목을 적어 주세요.'; return false; }
     const id = n ? n.id : 'n' + Date.now().toString(36), at = n ? n.at : new Date().toISOString();
     // 새로 알림을 켠 공지는 다른 방문자에게 다시 뜨도록 새 번호를 준다 (쓴 사람 화면에서는 읽은 것으로)
-    const nid = n && alert && !n.alert ? 'n' + Date.now().toString(36) : id;
+    const again = !!($('#nAgain') && $('#nAgain').checked);
+    const nid = n && alert && (!n.alert || again) ? 'n' + Date.now().toString(36) : id;
     const ok = await write(d => { if (nid !== id) d.doc('notices/' + id).delete(); d.doc('notices/' + nid).set({title, body, alert, at: nid !== id ? new Date().toISOString() : at, edited: n ? new Date().toISOString() : ''}); }, n ? '공지를 고쳤어요.' : '공지를 올렸어요.');
     return ok;
   });
