@@ -472,6 +472,17 @@ a.btn.pri{color:#171426}
   .bar{grid-column:auto!important;margin:0;font-size:13px;padding:6px 10px;border-radius:9px!important}
   .it{font-size:14px;padding:7px 9px}
 }
+/* 일정 글자 통일: 모든 일정(시간·기간·제목·휴방·생일 포함)을 같은 굵기·같은 색으로, 한 화면 안에서는 같은 크기로 */
+.it,.it time,.it .rng,.it.off,.it.bd,.bar,.bar small,.mbar,.chip,.chip.off,.detail li time,.detail li strong,.detail li .w,.detail li .nt{font-weight:700;color:#2a2238;opacity:1}
+.it time,.it .rng,.bar small{font-size:1em}
+.detail li time,.detail li strong,.detail li .w,.detail li .nt{font-size:15px}
+.week .it{font-size:12.5px}
+@media (min-width:721px){
+  .week .it{font-size:15px;padding:7px 9px}
+  .mbar,.chip{font-size:16px}
+  .detail li time,.detail li strong,.detail li .w,.detail li .nt{font-size:16px}
+}
+@media (max-width:720px){.week .it{font-size:12px}.mbar,.chip{font-size:11px}}
 
 /* CHANNEL */
 .pg-channels{background:radial-gradient(120% 90% at 30% 20%,#5468d8,#2e3ea0 60%,#202a73)}
@@ -1135,7 +1146,7 @@ function ytLoad(id){
 }
 function sndWant(){ const h = location.hash.slice(1); return !!musSrc() && !SND.muted && SND.vol > 0 && !MUS.paused && h !== 'minigames' && !(MV && MV.ids.length); }
 function sndSync(){
-  if (typeof AU !== 'undefined' && AU.master) AU.master.gain.value = SND.muted ? 0 : .7 * Math.min(1, SND.vol * 2);
+  // 미니게임 소리(BGM·효과음)는 게임 화면의 버튼으로만 켜고 끈다. 사이트 음악의 음소거·음량과는 따로 간다.
   musEnsure();
   const want = sndWant();
   if (MUS.kind === 'audio') { MUS.el.volume = SND.vol; if (want) { if (MUS.el.paused) MUS.el.play().catch(() => {}); } else if (!MUS.el.paused) MUS.el.pause(); }
@@ -2501,7 +2512,7 @@ function Stack(){
     st.cur = {x: dir > 0 ? -top.w * .35 : LW - top.w * .65, w: top.w, n, dir, ...info(n)}; st.t = 0; }
   function start(){
     st.floors = [{x: (LW - BASEW) / 2, w: BASEW, n: 0, ...info(0)}]; st.cuts = []; st.fx = []; st.combo = 0; st.score = 0; st.cam = st.camT = 0; st.over = false; st.running = true; st.last = 0;
-    spawn(); sfx('start'); bgmStart('stack'); hud(); overlay('');
+    spawn(); sfx('start'); bgmStart('stack'); hud(); overlay(''); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   }
   function hud(){ document.getElementById('k-score').textContent = st.score; document.getElementById('k-combo').textContent = st.combo >= 2 ? '딱 맞음 ×' + st.combo : ''; }
   function drop(){
@@ -2592,15 +2603,17 @@ function Stack(){
     draw(now); raf = requestAnimationFrame(tick);
   }
   cv.addEventListener('pointerdown', e => { if (!st.running) return; e.preventDefault(); drop(); });
-  const onKey = e => { if (!cv.isConnected) { removeEventListener('keydown', onKey); return; } if (e.code === 'Space' && st.running) { e.preventDefault(); drop(); } };
-  addEventListener('keydown', onKey);
+  // 게임 중 스페이스는 쌓기만 한다(포커스가 남아 있는 BGM·탭 버튼이 눌리지 않게)
+  const onKey = e => { if (!cv.isConnected) { removeEventListener('keydown', onKey, true); removeEventListener('keyup', onKeyUp, true); return; } if (e.code === 'Space' && st.running) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) drop(); } };
+  const onKeyUp = e => { if (e.code === 'Space' && st.running) { e.preventDefault(); e.stopPropagation(); } };
+  addEventListener('keydown', onKey, true); addEventListener('keyup', onKeyUp, true);
   if (/stackdebug/.test(location.search)) window.__stack = {st, drop};
   layout(); st.floors = [{x: (LW - BASEW) / 2, w: BASEW, n: 0, ...info(0)}];
   overlay('<div class="g-card"><p class="g-big">원더클럽짓기</p><p>움직이는 층을 눌러서 원더독 클럽하우스를 높이 쌓아요.<br>어긋나면 그만큼 잘려요!</p><button type="button" class="btn pri" data-gact="kStart">시작하기</button></div>');
   raf = requestAnimationFrame(tick);
   const onResize = () => { if (!cv.isConnected) { removeEventListener('resize', onResize); return; } layout(); };
   addEventListener('resize', onResize);
-  return {stop(){ st.running = false; cancelAnimationFrame(raf); removeEventListener('keydown', onKey); }, act(a){ if (a === 'kStart') start(); }};
+  return {stop(){ st.running = false; cancelAnimationFrame(raf); removeEventListener('keydown', onKey, true); removeEventListener('keyup', onKeyUp, true); }, act(a){ if (a === 'kStart') start(); }};
 }
 const GNAME = {apple: '사과게임', suika: '수박게임', stack: '원더클럽짓기'};
 const GAME = {
