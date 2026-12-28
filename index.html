@@ -376,6 +376,10 @@ a.btn.pri{color:#171426}
 .nav{display:flex;gap:6px;align-items:center}
 .nav button{min-width:44px;height:44px;padding:0 12px;border-radius:22px;border:1px solid rgba(44,37,64,.25);background:none;cursor:pointer;font-weight:700;font-size:14px;color:var(--ink)}
 .nav .add{background:var(--orange);border-color:var(--orange);color:var(--navy)}
+/* 캘린더 이동 버튼: 테두리 없이, 화살표는 크게(누르기 쉽게) */
+.nav button:not(.add){border:0}
+.nav button:not(.add):hover{background:rgba(44,37,64,.08)}
+.nav [data-w="-7"],.nav [data-w="7"],.nav [data-m="-1"],.nav [data-m="1"]{min-width:52px;height:52px;padding:0;border-radius:50%;font-size:38px;font-weight:400;line-height:1;padding-bottom:5px}
 /* 주간 */
 .week{display:grid;grid-template-columns:120px minmax(0,1fr);border:1px solid rgba(44,37,64,.18);border-radius:12px;overflow:hidden;background:#fff8ee}
 /* 주간: 세로 목록 (왼쪽 날짜 · 오른쪽 그날 일정) */
@@ -629,25 +633,6 @@ a.btn.pri{color:#171426}
 .plq img{display:block;width:100%;height:auto}
 .plq:hover,.plq:focus-visible{transform:translateY(-4%) scale(1.04)}
 .plq .tag{left:50%;margin-left:-40px}
-.crate{position:relative;padding:0 18px;min-height:250px;display:flex;align-items:flex-end}
-.cback{position:absolute;left:0;right:0;bottom:0;height:200px;border-radius:14px 14px 8px 8px;background:linear-gradient(#6b4a35,#5a3d2b);box-shadow:inset 0 6px 0 rgba(255,255,255,.08),0 24px 40px rgba(0,0,0,.4)}
-.crow{position:relative;z-index:1;display:flex;align-items:flex-end;gap:4px;width:100%;overflow-x:auto;overflow-y:visible;padding:70px 6px 18px;scrollbar-width:thin}
-.rec{position:relative;flex:1 1 0;min-width:40px;max-width:60px;height:200px;padding:0;border:0;background:none;cursor:pointer;transform:rotate(var(--tilt));transform-origin:50% 100%;transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
-.rec .slv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 0;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--mc) 80%,#000) 0 6%,var(--mc) 12% 88%,color-mix(in srgb,var(--mc) 70%,#000) 94%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15),2px 0 6px rgba(0,0,0,.35);color:#fff;overflow:hidden}
-.rec .art{width:min(42px,80%);aspect-ratio:1;height:auto;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:rgba(255,255,255,.25);box-shadow:0 0 0 2px rgba(255,255,255,.7)}
-.rec .art img{width:100%;height:100%;object-fit:cover}
-.rec .art b{font-size:18px;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.3)}
-.rec .art .wdl{font-family:var(--disp);font-weight:400;color:#ffd36e}
-.rec .nm{writing-mode:vertical-rl;font-size:15px;font-weight:800;letter-spacing:.06em;text-shadow:0 1px 2px rgba(0,0,0,.35);white-space:nowrap}
-.rec .cnt{margin-top:auto;font-size:11px;font-weight:700;opacity:.85}
-.rec.empty .slv{filter:saturate(.55) brightness(.92)}
-.rec .vinyl{position:absolute;left:50%;top:14px;width:88%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,var(--mc) 0 18%,#1d1726 19% 22%,#2b2336 23% 100%);box-shadow:0 0 0 1px rgba(255,255,255,.08);transition:transform .45s cubic-bezier(.2,1.2,.3,1)}
-.rec:hover,.rec:focus-visible{transform:rotate(0) translateY(-14px)}
-.rec:hover .vinyl{transform:translate(-50%,-22px)}
-.rec.out{z-index:3;transform:rotate(0) translateY(-70px) scale(1.06)}
-.rec.out .vinyl{transform:translate(-50%,-44px) rotate(200deg)}
-.cfront{position:absolute;z-index:2;left:0;right:0;bottom:0;height:92px;border-radius:8px;background:linear-gradient(#8a6145,#71503a);box-shadow:inset 0 3px 0 rgba(255,255,255,.12),inset 0 -6px 0 rgba(0,0,0,.18);display:grid;place-items:center;pointer-events:none}
-.cfront span{font:15px/1 var(--disp);font-weight:400;letter-spacing:.14em;color:rgba(255,226,190,.75)}
 .lpside{display:grid;gap:14px;padding:20px;border-radius:22px;background:#2a1f3d;box-shadow:inset 0 0 0 1px rgba(255,245,232,.08),0 20px 40px rgba(0,0,0,.35)}
 .mypl{min-height:48px;font-size:16px;justify-content:center}
 .mypl span{margin-left:6px;font-weight:600;opacity:.75}
@@ -663,7 +648,7 @@ a.btn.pri{color:#171426}
 .lpnow small{font-size:11px;font-weight:700;color:var(--mint)}
 .lpnow strong{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lpnow span{font-size:12px;opacity:.6}
-@media (max-width:860px){.lptop{grid-template-columns:1fr}.rec{height:180px}.crate{min-height:230px}.cback{height:180px}}
+@media (max-width:860px){.lptop{grid-template-columns:1fr}}
 .lppanel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.8,.2,1),margin .45s;margin-top:0}
 .lppanel.open{grid-template-rows:1fr;margin-top:22px}
 .lpclip{overflow:hidden;min-height:0}
