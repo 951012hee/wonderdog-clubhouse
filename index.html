@@ -1209,7 +1209,7 @@ function musNext(step = 1){ const L = plist(); if (!L.length) return; MUS.i = (M
 function musPlay(i){ MUS.i = i; MUS.paused = false; if (SND.muted || !SND.vol) { SND.muted = false; if (!SND.vol) SND.vol = .5; paintSound(); } sndSync(); paintSound(); paintPlayer(); }
 function musTitle(){
   const c = curTrack() || {}; const t = c.title || metaTitle(c.url) || MUS.ytTitle; if (t) return t;
-  const u = musSrc(); if (!u) return ''; if (ytId(u)) return '유튜브 음악';
+  const u = musSrc(); if (!u) return ''; if (ytId(u)) return '유튜브 음악'; if (soopId(u)) return 'SOOP 영상';
   try { return decodeURIComponent(u.split(/[?#]/)[0].split('/').pop()).replace(/\.[a-z0-9]{2,4}$/i, ''); } catch (e) { return 'BGM'; }
 }
 function musEnsure(){
@@ -2823,7 +2823,7 @@ function lpFill(){
       let done = false; const go = () => { if (done) return; done = true; setMine(m); }; if (li.animate) li.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateX(30px)'}], {duration: 180, easing: 'ease-in', fill: 'forwards'}); setTimeout(go, 190); });
     inn.querySelectorAll('[data-myplay]').forEach(b => b.onclick = () => { const t = myList()[+b.dataset.myplay]; if (t && soopId(t.url)) { open(t.url, '_blank', 'noopener'); return; } musPlay(+b.dataset.myplay); lpFill(); });
     dragSort($('#myUl'), urls => { const m = myList(); setMine(urls.map(u => m.find(t => t.url === u)).filter(Boolean)); });
-    ytTitles(L.map(t => t.url)).then(ch => { if (ch && LPV.open === 'my') lpFill(); });
+    ytTitles(L.map(t => t.url)).then(ch => { if (ch) { paintPlayer(); paintSound(); } if (ch && LPV.open === 'my') lpFill(); });
   } else {
     const id = LPV.open, info = recInfo(id), list = recList(id), mine = myList().map(t => t.url);
     inn.innerHTML = `<div class="lph" style="--mc:${info.color}"><span class="rdisc"></span><div><h3>${esc(info.name)}의 LP</h3><p>${list.length}곡 · <b>+</b>를 누르면 나의 플레이리스트에 담겨요</p></div>
@@ -2832,7 +2832,7 @@ function lpFill(){
     inn.querySelectorAll('[data-padd]').forEach(b => b.onclick = () => { const t = recList(id)[+b.dataset.padd]; if (!t) return; const m = myList(); if (!m.some(x => x.url === t.url)) { m.push({title: t.title || YTT[ytId(t.url)] || '', url: t.url}); setMine(m); toast('나의 플레이리스트에 담았어요.'); } });
     const all = $('#recAll'); if (all) all.onclick = () => { const m = myList(); recList(id).forEach(t => { if (!m.some(x => x.url === t.url)) m.push({title: t.title || YTT[ytId(t.url)] || '', url: t.url}); }); setMine(m); toast('전부 담았어요.'); };
     const ed = $('#recEdit'); if (ed) ed.onclick = () => { if (id === 'wd') playlistForm(); else memberPlForm(id); };
-    ytTitles(list.map(t => t.url)).then(ch => { if (ch && LPV.open === id) lpFill(); });
+    ytTitles(list.map(t => t.url)).then(ch => { if (ch) { paintPlayer(); paintSound(); } if (ch && LPV.open === id) lpFill(); });
   }
   inn.querySelectorAll('[data-lpclose]').forEach(b => b.onclick = () => lpShow(LPV.open));
 }
