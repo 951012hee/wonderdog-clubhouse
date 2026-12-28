@@ -610,6 +610,61 @@ a.btn.pri{color:#171426}
 .erow .ex{padding:0}
 /* LP 임시 창 */
 .pg-lp{background:radial-gradient(100% 80% at 50% 10%,#3b2752,#18122a 70%)}
+.lptop{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:26px;align-items:end;margin-top:22px}
+.crate{position:relative;padding:0 18px;min-height:250px;display:flex;align-items:flex-end}
+.cback{position:absolute;left:0;right:0;bottom:0;height:200px;border-radius:14px 14px 8px 8px;background:linear-gradient(#6b4a35,#5a3d2b);box-shadow:inset 0 6px 0 rgba(255,255,255,.08),0 24px 40px rgba(0,0,0,.4)}
+.crow{position:relative;z-index:1;display:flex;align-items:flex-end;gap:4px;width:100%;overflow-x:auto;overflow-y:visible;padding:70px 6px 18px;scrollbar-width:thin}
+.rec{position:relative;flex:none;width:58px;height:200px;padding:0;border:0;background:none;cursor:pointer;transform:rotate(var(--tilt));transform-origin:50% 100%;transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+.rec .slv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 0;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--mc) 80%,#000) 0 6%,var(--mc) 12% 88%,color-mix(in srgb,var(--mc) 70%,#000) 94%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15),2px 0 6px rgba(0,0,0,.35);color:#fff;overflow:hidden}
+.rec .art{width:42px;height:42px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:rgba(255,255,255,.25);box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+.rec .art img{width:100%;height:100%;object-fit:cover}
+.rec .art b{font-size:18px;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.rec .art .wdl{font-family:var(--disp);font-weight:400;color:#ffd36e}
+.rec .nm{writing-mode:vertical-rl;font-size:15px;font-weight:800;letter-spacing:.06em;text-shadow:0 1px 2px rgba(0,0,0,.35);white-space:nowrap}
+.rec .cnt{margin-top:auto;font-size:11px;font-weight:700;opacity:.85}
+.rec.empty .slv{filter:saturate(.55) brightness(.92)}
+.rec .vinyl{position:absolute;left:50%;top:14px;width:52px;height:52px;margin-left:-26px;border-radius:50%;background:radial-gradient(circle,var(--mc) 0 18%,#1d1726 19% 22%,#2b2336 23% 100%);box-shadow:0 0 0 1px rgba(255,255,255,.08);transition:transform .45s cubic-bezier(.2,1.2,.3,1)}
+.rec:hover,.rec:focus-visible{transform:rotate(0) translateY(-14px)}
+.rec:hover .vinyl{transform:translateY(-22px)}
+.rec.out{z-index:3;transform:rotate(0) translateY(-70px) scale(1.06)}
+.rec.out .vinyl{transform:translateY(-44px) rotate(200deg)}
+.cfront{position:absolute;z-index:2;left:0;right:0;bottom:0;height:92px;border-radius:8px;background:linear-gradient(#8a6145,#71503a);box-shadow:inset 0 3px 0 rgba(255,255,255,.12),inset 0 -6px 0 rgba(0,0,0,.18);display:grid;place-items:center;pointer-events:none}
+.cfront span{font:15px/1 var(--disp);font-weight:400;letter-spacing:.14em;color:rgba(255,226,190,.75)}
+.lpside{display:grid;gap:14px;padding:20px;border-radius:22px;background:#2a1f3d;box-shadow:inset 0 0 0 1px rgba(255,245,232,.08),0 20px 40px rgba(0,0,0,.35)}
+.mypl{min-height:48px;font-size:16px;justify-content:center}
+.mypl span{margin-left:6px;font-weight:600;opacity:.75}
+.lpctl{display:flex;justify-content:center;gap:16px}
+.lpctl button{width:46px;height:46px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(255,255,255,.08);cursor:pointer;transition:background .15s,transform .15s}
+.lpctl button.big{width:58px;height:58px;background:rgba(255,255,255,.16)}
+.lpctl button:hover{background:rgba(255,255,255,.2)}.lpctl button:active{transform:scale(.92)}
+.lpctl button:disabled{opacity:.35;cursor:default}
+.lpctl svg{width:20px;height:20px;fill:#fff}.lpctl .big svg{width:26px;height:26px}
+.lpnow{display:flex;align-items:center;gap:12px;min-width:0}
+.lpnow .disc{flex:none;width:54px;margin:0}
+.lpnow>div:last-child{display:grid;gap:2px;min-width:0}
+.lpnow small{font-size:11px;font-weight:700;color:var(--mint)}
+.lpnow strong{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lpnow span{font-size:12px;opacity:.6}
+@media (max-width:860px){.lptop{grid-template-columns:1fr}.rec{width:50px;height:180px}.crate{min-height:230px}.cback{height:180px}}
+.recwin .rhd{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.recwin .rhd h2{margin:0;color:color-mix(in srgb,var(--mc,#7a5cd6) 75%,#171426)}
+.recwin .rhd .note{margin:2px 0 0}
+.rdisc{flex:none;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle,var(--mc,#ff7a2e) 0 20%,#1d1726 21% 24%,#2b2336 25% 100%);animation:spin 3s linear infinite}
+.tlist{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:6px;max-height:min(56vh,480px);overflow:auto}
+.tlist li{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px;background:#fff;box-shadow:0 1px 4px rgba(42,34,56,.08)}
+.tlist li.none{display:block;padding:20px;text-align:center;opacity:.7;background:none;box-shadow:none}
+.tlist .pth{flex:none;width:80px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#eee3f5;display:grid;place-items:center;color:#7a5cd6}
+.tlist .pth img{width:100%;height:100%;object-fit:cover;display:block}
+.tlist .ptt{flex:1;min-width:0;font-size:14px;font-weight:700;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.padd,.pdel{flex:none;width:38px;height:38px;border-radius:50%;border:0;display:grid;place-items:center;font-size:20px;font-weight:800;cursor:pointer;transition:transform .15s,background .15s}
+.padd{background:var(--orange);color:#fff}.padd:hover{transform:scale(1.08)}
+.padd.done{background:#d9f2e3;color:#2f8f5a;cursor:default;transform:none}
+.pdel{background:rgba(42,34,56,.08);color:#2a2238}.pdel:hover{background:#ffd9d2;color:#c43b2a}
+.pplay{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.pplay.on .ptt{color:#c4501f}
+.tlist .drag{flex:none;display:grid;place-items:center;width:28px;height:44px;border-radius:8px;opacity:.45;font-size:18px;cursor:grab;touch-action:none;user-select:none}
+.tlist .drag:hover{opacity:1;background:rgba(42,34,56,.06)}
+.tlist li.dragging{position:relative;z-index:5;box-shadow:0 10px 22px rgba(42,34,56,.25)}
 .player{display:flex;align-items:center;gap:0;flex-wrap:wrap;margin-top:30px;padding:30px;border-radius:26px;background:#2a1f3d;box-shadow:inset 0 0 0 1px rgba(255,245,232,.08),0 24px 50px rgba(0,0,0,.4)}
 .sleeve{position:relative;z-index:2;width:min(260px,60vw)}
 .sleeve img{width:100%;height:auto;display:block;filter:drop-shadow(0 12px 20px rgba(0,0,0,.45))}
@@ -836,7 +891,7 @@ const FALLBACK = {
   ],
   videos: []
 };
-const D = {bgm: '', bgmTitle: '', icons: {}, postcard: {}, album: [], yt: {}, recs: [], lp: {on: false, title: '', url: '', id: ''}, weather: 'auto', founded: FALLBACK.founded, events: FALLBACK.events, recurring: FALLBACK.recurring, videos: [], scores: [], live: false};
+const D = {mlp: {}, notices: [], bgm: '', bgmTitle: '', icons: {}, postcard: {}, album: [], yt: {}, recs: [], lp: {on: false, title: '', url: '', id: ''}, weather: 'auto', founded: FALLBACK.founded, events: FALLBACK.events, recurring: FALLBACK.recurring, videos: [], scores: [], live: false};
 window.WD = D;
 
 const $ = s => document.querySelector(s);
@@ -1084,7 +1139,10 @@ const ytId = u => { const m = String(u || '').match(/(?:youtu\.be\/|youtube\.com
 // 플레이리스트: [{title, url}] 순서대로 재생하고 끝나면 처음으로. 예전 한 곡짜리 설정도 읽는다.
 // 관리자가 정한 기본 순서 위에, 이 기기에서 방문자가 바꾼 순서(wd-pl-order: 링크 목록)를 덮어쓴다
 function plOrder(){ try { const v = JSON.parse(localStorage.getItem('wd-pl-order') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+// 나의 플레이리스트(이 기기에 저장). 곡이 있으면 사이트 BGM은 이 목록으로 재생된다.
+function myList(){ try { const v = JSON.parse(localStorage.getItem('wd-my-pl') || '[]'); return Array.isArray(v) ? v.filter(t => t && /^https:\/\//.test(t.url || '')) : []; } catch (e) { return []; } }
 function plist(){
+  const mine = myList(); if (mine.length) return mine;
   const base = Array.isArray(D.lp && D.lp.list) ? D.lp.list.filter(x => /^https:\/\//.test(x.url || '')) : [];
   const ord = plOrder();
   const L = ord.length ? [...ord.map(u => base.find(t => t.url === u)).filter(Boolean), ...base.filter(t => !ord.includes(t.url))] : base;
@@ -1255,7 +1313,7 @@ function applyState(){
   const site = S.site || {}, ch = site.ch || {};
   if (site.founded) D.founded = site.founded;
   D.videos = (ch.videos || []).slice().sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
-  D.yt = ch.yt || {}; D.recs = ch.recs || []; D.lp = Object.assign({on: false, title: '', url: '', id: '', list: []}, ch.lp || {}); D.weather = ch.weather || 'auto'; D.bgm = /^https:\/\//.test(ch.bgm || '') ? ch.bgm : ''; D.bgmTitle = ch.bgmTitle || ''; D.icons = ch.icons || {}; D.postcard = ch.postcard || {}; D.album = Array.isArray(ch.album) ? ch.album : []; D.notices = Array.isArray(ch.notices) ? ch.notices : [];
+  D.yt = ch.yt || {}; D.recs = ch.recs || []; D.lp = Object.assign({on: false, title: '', url: '', id: '', list: []}, ch.lp || {}); D.weather = ch.weather || 'auto'; D.bgm = /^https:\/\//.test(ch.bgm || '') ? ch.bgm : ''; D.bgmTitle = ch.bgmTitle || ''; D.icons = ch.icons || {}; D.postcard = ch.postcard || {}; D.album = Array.isArray(ch.album) ? ch.album : []; D.notices = Array.isArray(ch.notices) ? ch.notices : []; D.mlp = ch.mlp && typeof ch.mlp === 'object' ? ch.mlp : {};
   D.live = true; paintBell();
   paintLP(); WX.set(); updateCake(); refresh('all'); sndSync(); paintSound(); MV.sync();
 }
@@ -1285,6 +1343,7 @@ function applyOps(st, ops){
     if (c === 'members') { const L = st.members = st.members || []; const i = L.findIndex(x => x.id === id); if (i >= 0) L[i] = {...L[i], ...data}; continue; }
     if (c === 'album') { const L = ch.album = Array.isArray(ch.album) ? ch.album : []; const i = L.findIndex(x => x.id === id); if (op === 'del') { if (i >= 0) L.splice(i, 1); } else if (i >= 0) L[i] = {...data}; else L.push({...data}); continue; }
     if (c === 'postcard') { ch.postcard = op === 'del' ? {} : {...data}; continue; }
+    if (c === 'mlp') { ch.mlp = ch.mlp && typeof ch.mlp === 'object' ? ch.mlp : {}; if (op === 'del' || !(data && Array.isArray(data.list) && data.list.length)) delete ch.mlp[id]; else ch.mlp[id] = data.list; continue; }
     if (c === 'icons') { ch.icons = ch.icons || {}; if (op === 'del' || !(data && data.url)) delete ch.icons[id]; else ch.icons[id] = data.url; continue; }
     if (c === 'yt') { ch.yt = ch.yt || {}; if (op === 'del' || !(data && data.url)) delete ch.yt[id]; else ch.yt[id] = data.url; continue; }
     if (c === 'settings') { st.site.founded = data.founded; ch.lp = {on: !!data.lpOn, title: data.lpTitle || '', url: data.lpUrl || '', id: data.lpId || '', list: Array.isArray(data.lpList) ? data.lpList : []}; ch.weather = data.weather || 'auto'; ch.bgm = data.bgm || ''; ch.bgmTitle = data.bgmTitle || ''; continue; }
@@ -1491,19 +1550,19 @@ const PAGES = {
     tick(); CH.paint();
   },
   lp(el){
-    const L = plist(), cur = curTrack();
-    el.innerHTML = `<div class="wrap lpwrap"><h1 class="ttl"><b>PLAYLIST</b><span>플레이리스트</span></h1><p class="note">사이트 BGM으로 순서대로 재생돼요 · 곡을 누르면 그 곡부터 들려요</p>
-      <div class="player"><div class="sleeve"><img src="assets/lp.png" alt="플레이리스트 자켓"></div><div class="disc" id="lpDisc"><i></i></div>
-      <div class="pinfo"><strong id="lpNow">${esc(cur ? musTitle() : '대장님 오리지널곡')}</strong><span>${L.length ? `${MUS.i + 1} / ${L.length}곡` : '아직 등록된 곡이 없어요 · 지금은 테스트 음악이 나와요'}</span>
-      <div class="pctl">${L.length > 1 ? '<button class="btn" id="lpPrev" aria-label="이전 곡">이전</button>' : ''}<button class="btn pri" id="lpPlay" aria-pressed="false">재생</button>${L.length > 1 ? '<button class="btn" id="lpNext" aria-label="다음 곡">다음</button>' : ''}<button class="btn adm" id="plEdit">플레이리스트 수정</button></div></div></div>${L.length > 1 ? `<p class="plhint">⠿ 를 끌어서 이 기기에서 듣는 순서를 바꿀 수 있어요.${plOrder().length ? ' <button type="button" class="linkbtn" id="plReset">기본 순서로</button>' : ''}</p>` : ''}
-      ${L.length ? `<ul class="plist">${L.map((t, i) => { const th = trackThumb(t); return `<li data-url="${esc(t.url)}"><span class="drag" aria-label="끌어서 순서 바꾸기" title="끌어서 순서 바꾸기">⠿</span><button type="button" data-tr="${i}" class="${i === MUS.i ? 'on' : ''}"><i>${i === MUS.i ? '♪' : i + 1}</i><span class="pth">${th ? `<img src="${th}" alt="" loading="lazy">` : '♫'}</span><span class="ptt">${esc(trackTitle(t, i))}</span></button></li>`; }).join('')}</ul>` : ''}</div>`;
-    ytTitles(L.map(t => ytId(t.url))).then(ch => { if (ch && current === 'lp') { PAGES.lp(el); paintSound(); } });
-    $('#lpPlay').onclick = () => lpToggle();
-    const pv = $('#lpPrev'), nx = $('#lpNext'); if (pv) pv.onclick = () => musNext(-1); if (nx) nx.onclick = () => musNext(1);
-    el.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => musPlay(+b.dataset.tr));
-    const pe = $('#plEdit'); if (pe) pe.onclick = () => playlistForm();
-    const rs = $('#plReset'); if (rs) rs.onclick = () => { const cur = musSrc(); try { localStorage.removeItem('wd-pl-order'); } catch (e) {} MUS.i = Math.max(0, plist().findIndex(t => t.url === cur)); PAGES.lp(el); };
-    dragSort(el.querySelector('.plist'), urls => { const cur = musSrc(); try { localStorage.setItem('wd-pl-order', JSON.stringify(urls)); } catch (e) {} MUS.i = Math.max(0, plist().findIndex(t => t.url === cur)); PAGES.lp(el); });
+    const L = plist(), mine = myList();
+    const recs = [{id: 'wd', name: '원더독', color: '#7a5cd6', n: (D.lp.list || []).length}, ...PEOPLE.map(m => ({id: m.id, name: m.name, color: m.color, n: (D.mlp[m.id] || []).length}))];
+    const art = r => { const u = r.id === 'wd' ? '' : D.icons['m-' + r.id]; return /^https:\/\//.test(u || '') ? `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer">` : r.id === 'wd' ? '<b class="wdl">W</b>' : `<b>${esc(r.name.slice(0, 1))}</b>`; };
+    el.innerHTML = `<div class="wrap lpwrap"><h1 class="ttl"><b>PLAYLIST</b><span>플레이리스트</span></h1>
+      <p class="note">LP판을 누르면 그 멤버의 플레이리스트가 열려요 · <b>+</b>로 나의 플레이리스트에 담으면 사이트 BGM이 내 곡들로 재생돼요</p>
+      <div class="lptop"><div class="crate" id="crate"><div class="cback"></div><div class="crow">${recs.map((r, i) => `<button type="button" class="rec${r.n ? '' : ' empty'}" data-rec="${esc(r.id)}" style="--mc:${r.color};--tilt:${[-2, 1, -1, 2, 0, -2, 1][i % 7]}deg" aria-label="${esc(r.name)} 플레이리스트 열기 (${r.n}곡)"><span class="vinyl"></span><span class="slv"><span class="art">${art(r)}</span><span class="nm">${esc(r.name)}</span><span class="cnt">${r.n}곡</span></span></button>`).join('')}</div><div class="cfront"><span>WONDERDOG RECORDS</span></div></div>
+        <div class="lpside"><button type="button" class="btn pri mypl" id="myPl">♪ 나의 플레이리스트 <span>${mine.length}곡</span></button>
+          <div class="lpctl"><button type="button" id="lpPrev" aria-label="이전 곡"${L.length > 1 ? '' : ' disabled'}><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button><button type="button" id="lpPlay2" class="big" aria-label="재생"><svg viewBox="0 0 24 24"><path id="lpPlayI" d="M8 5v14l11-7z"/></svg></button><button type="button" id="lpNext" aria-label="다음 곡"${L.length > 1 ? '' : ' disabled'}><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button></div>
+          <div class="lpnow"><div class="disc" id="lpDisc"><i></i></div><div><small>${mine.length ? '나의 플레이리스트' : '원더독 기본 플레이리스트'}</small><strong id="lpNow">${esc(curTrack() ? musTitle() : '등록된 곡이 없어요')}</strong><span>${L.length ? `${MUS.i + 1} / ${L.length}곡` : ''}</span></div></div></div></div></div>`;
+    el.querySelectorAll('[data-rec]').forEach(b => b.onclick = () => recOpen(b));
+    $('#myPl').onclick = () => myPlWin();
+    $('#lpPlay2').onclick = () => lpToggle();
+    $('#lpPrev').onclick = () => musNext(-1); $('#lpNext').onclick = () => musNext(1);
     paintPlayer();
   },
   archive(el){
@@ -2658,7 +2717,7 @@ function lpStop(){
 }
 const lpOn = () => musSrc() ? MUS.playing : LP.playing;
 function lpToggle(){ lpOn() ? lpStop() : lpStart(); }
-function paintPlayer(){ if ($('#mPlay')) paintCtl(); const on = lpOn(); const b = document.getElementById('lpPlay'); if (b) { b.textContent = on ? '멈추기' : '재생'; b.setAttribute('aria-pressed', on); } const d = document.getElementById('lpDisc'); if (d) d.classList.toggle('spin', on);
+function paintPlayer(){ if ($('#mPlay')) paintCtl(); const on = lpOn(); const pi = document.getElementById('lpPlayI'); if (pi) { pi.setAttribute('d', on ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5v14l11-7z'); pi.closest('button').setAttribute('aria-label', on ? '일시정지' : '재생'); } const b = document.getElementById('lpPlay'); if (b) { b.textContent = on ? '멈추기' : '재생'; b.setAttribute('aria-pressed', on); } const d = document.getElementById('lpDisc'); if (d) d.classList.toggle('spin', on);
   const now = document.getElementById('lpNow'); if (now && curTrack()) { now.textContent = musTitle(); const sp = now.nextElementSibling; if (sp) sp.textContent = `${MUS.i + 1} / ${plist().length}곡`; }
   document.querySelectorAll('[data-tr]').forEach(x => { const i = +x.dataset.tr, on2 = i === MUS.i; x.classList.toggle('on', on2); x.querySelector('i').textContent = on2 ? '♪' : i + 1; }); }
 function decoForm(){
@@ -2668,6 +2727,68 @@ function decoForm(){
     D.weather = $('#wxSel').value; WX.set();
     return write(d => d.doc('settings/site').set(SITE()), '날씨를 바꿨어요.');
   });
+}
+/* ===== LP 수납함 · 멤버 플레이리스트 · 나의 플레이리스트 ===== */
+function recList(id){ return id === 'wd' ? (D.lp.list || []).filter(t => /^https:\/\//.test(t.url || '')) : (D.mlp[id] || []).filter(t => /^https:\/\//.test(t.url || '')); }
+function recInfo(id){ if (id === 'wd') return {name: '원더독', color: '#7a5cd6'}; const m = member(id) || {}; return {name: m.name || '', color: m.color || '#b49aff'}; }
+// 나의 플레이리스트를 바꾼 뒤: 듣던 곡이 남아 있으면 끊지 않고 그 자리부터, 없으면 새 목록으로
+function setMine(list){
+  const cur = musSrc(); try { localStorage.setItem('wd-my-pl', JSON.stringify(list.map(t => ({title: t.title || '', url: t.url})))); } catch (e) {}
+  const L = plist(), i = L.findIndex(t => t.url === cur); MUS.i = i >= 0 ? i : 0; sndSync(); paintSound(); paintPlayer();
+  const c = document.querySelector('#myPl span'); if (c) c.textContent = myList().length + '곡';
+  if (current === 'lp' && !$('#modal').classList.contains('on')) PAGES.lp($('#pin'));
+}
+function trackLi(t, i, extra){ const th = trackThumb(t); return `<span class="pth">${th ? `<img src="${th}" alt="" loading="lazy">` : '♫'}</span><span class="ptt">${esc(trackTitle(t, i))}</span>${extra || ''}`; }
+function recOpen(btn){
+  const id = btn.dataset.rec; document.querySelectorAll('.rec.out').forEach(x => x.classList.remove('out'));
+  btn.classList.add('out'); // 수납함에서 쏙 나온 뒤 창이 열린다
+  setTimeout(() => recWin(id, () => btn.classList.remove('out')), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420);
+}
+function recWin(id, onClose){
+  const info = recInfo(id), L = recList(id);
+  const paint = () => { const mine = myList().map(t => t.url), list = recList(id);
+    $('#recUl').innerHTML = list.length ? list.map((t, i) => { const has = mine.includes(t.url); return `<li>${trackLi(t, i, `<button type="button" class="padd${has ? ' done' : ''}" data-padd="${i}" aria-label="${esc(trackTitle(t, i))} ${has ? '담음' : '나의 플레이리스트에 담기'}"${has ? ' disabled' : ''}>${has ? '✓' : '+'}</button>`)}</li>`; }).join('') : `<li class="none">아직 담긴 곡이 없어요${ADMIN.on ? ' · 아래 "곡 편집"으로 추가해 주세요' : ''}</li>`;
+    $('#recUl').querySelectorAll('[data-padd]').forEach(b => b.onclick = () => { const t = recList(id)[+b.dataset.padd]; if (!t) return; const m = myList(); if (!m.some(x => x.url === t.url)) { m.push({title: t.title || YTT[ytId(t.url)] || '', url: t.url}); setMine(m); toast('나의 플레이리스트에 담았어요.'); } paint(); });
+    const all = $('#recAll'); if (all) all.disabled = !list.length || list.every(t => mine.includes(t.url)); };
+  openModal(`<div class="recwin" style="--mc:${info.color}"><div class="rhd"><span class="rdisc"></span><div><h2>${esc(info.name)}의 LP</h2><p class="note">${L.length}곡 · <b>+</b>를 누르면 나의 플레이리스트에 담겨요</p></div></div>
+    <ul class="tlist" id="recUl"></ul>
+    <div class="acts"><button type="button" class="btn adm" id="recEdit">곡 편집</button><button type="button" class="btn" id="recAll">전부 담기</button><button type="button" class="btn pri" data-close>닫기</button></div></div>`, async () => false);
+  $('#mform').classList.add('wide'); paint();
+  $('#recAll').onclick = () => { const m = myList(); recList(id).forEach(t => { if (!m.some(x => x.url === t.url)) m.push({title: t.title || YTT[ytId(t.url)] || '', url: t.url}); }); setMine(m); toast('전부 담았어요.'); paint(); };
+  $('#recEdit').onclick = () => { if (id === 'wd') playlistForm(); else memberPlForm(id); };
+  ytTitles(L.map(t => ytId(t.url))).then(ch => { if (ch && $('#recUl')) paint(); });
+  const mo = new MutationObserver(() => { if (!$('#modal').classList.contains('on') || !$('#recUl')) { mo.disconnect(); onClose && onClose(); if (current === 'lp') PAGES.lp($('#pin')); } });
+  mo.observe($('#modal'), {attributes: true, attributeFilter: ['class']}); mo.observe($('#mform'), {childList: true});
+}
+function myPlWin(){
+  const paint = () => { const L = myList();
+    $('#myUl').innerHTML = L.length ? L.map((t, i) => `<li data-url="${esc(t.url)}"><span class="drag" aria-label="끌어서 순서 바꾸기" title="끌어서 순서 바꾸기">⠿</span><button type="button" class="pplay${musSrc() === t.url ? ' on' : ''}" data-myplay="${i}">${trackLi(t, i)}</button><button type="button" class="pdel" data-mydel="${i}" aria-label="${esc(trackTitle(t, i))} 빼기">×</button></li>`).join('') : '<li class="none">아직 담은 곡이 없어요. LP판을 눌러 멤버 플레이리스트에서 <b>+</b>로 담아 보세요.</li>';
+    $('#myCnt').textContent = L.length + '곡';
+    $('#myUl').querySelectorAll('[data-mydel]').forEach(b => b.onclick = () => { const li = b.closest('li'), m = myList(); m.splice(+b.dataset.mydel, 1);
+      const go = () => { setMine(m); paint(); }; if (li.animate) li.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateX(30px)'}], {duration: 180, easing: 'ease-in'}).onfinish = go; else go(); });
+    $('#myUl').querySelectorAll('[data-myplay]').forEach(b => b.onclick = () => { musPlay(+b.dataset.myplay); paint(); });
+    dragSort($('#myUl'), urls => { const m = myList(); setMine(urls.map(u => m.find(t => t.url === u)).filter(Boolean)); paint(); }); };
+  openModal(`<div class="recwin mywin"><div class="rhd"><span class="rdisc"></span><div><h2>나의 플레이리스트</h2><p class="note"><span id="myCnt"></span> · 이 기기에 저장돼요 · ⠿를 끌어서 순서를 바꿔요</p></div></div>
+    <ul class="tlist" id="myUl"></ul><div class="acts"><button type="button" class="btn pri" data-close>닫기</button></div></div>`, async () => false);
+  $('#mform').classList.add('wide'); paint();
+  ytTitles(myList().map(t => ytId(t.url))).then(ch => { if (ch && $('#myUl')) paint(); });
+  const mo = new MutationObserver(() => { if (!$('#modal').classList.contains('on') || !$('#myUl')) { mo.disconnect(); if (current === 'lp') PAGES.lp($('#pin')); } });
+  mo.observe($('#modal'), {attributes: true, attributeFilter: ['class']}); mo.observe($('#mform'), {childList: true});
+}
+function memberPlForm(id){
+  if (!ADMIN.on) return; const info = recInfo(id);
+  const row = (t, i) => `<div class="plrow"><b class="drag2">${i + 1}</b><input class="pT" maxlength="60" placeholder="곡 제목 (비우면 유튜브 제목)" value="${esc(t ? t.title || '' : '')}"><input class="pU" type="url" placeholder="https://www.youtube.com/watch?v=…" value="${esc(t ? t.url || '' : '')}"><button type="button" class="btn ex" aria-label="이 곡 빼기">×</button></div>`;
+  openModal(`<h2>${esc(info.name)}의 LP 곡 편집</h2><div class="plrows" id="plRows">${(recList(id).length ? recList(id) : [null]).map(row).join('')}</div>
+    <button type="button" class="btn" id="plAdd" style="margin-bottom:14px">+ 곡 추가</button><p class="err" id="lpErr"></p>
+    <div class="acts"><button type="button" class="btn" data-close>취소</button><button class="btn pri">저장</button></div>`, async () => {
+    const list = [...document.querySelectorAll('#plRows .plrow')].map(r => ({title: r.querySelector('.pT').value.trim(), url: r.querySelector('.pU').value.trim()})).filter(t => t.title || t.url);
+    if (list.some(t => !/^https:\/\//.test(t.url))) { $('#lpErr').textContent = '곡 링크는 https://로 시작해야 해요.'; return false; }
+    await ytTitles(list.map(t => ytId(t.url))); list.forEach(t => { if (!t.title) t.title = YTT[ytId(t.url)] || ''; });
+    return write(d => d.doc('mlp/' + id).set({list}), '저장했어요.');
+  });
+  $('#mform').classList.add('wide');
+  const renum = () => document.querySelectorAll('#plRows .plrow').forEach((r, i) => { r.querySelector('b').textContent = i + 1; r.querySelector('.ex').onclick = () => { r.remove(); renum(); }; });
+  $('#plAdd').onclick = () => { $('#plRows').insertAdjacentHTML('beforeend', row(null, 0)); renum(); $('#plRows .plrow:last-child .pU').focus(); }; renum();
 }
 function playlistForm(){
   if (!ADMIN.on) return;
