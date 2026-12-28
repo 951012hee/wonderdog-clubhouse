@@ -1329,7 +1329,7 @@ async function pump(){
 }
 const RANK = {tokens: {}, boards: null, month: '',
   async load(){ try { const d = await (await fetch('/api/rank?t=' + Date.now(), {cache: 'no-store'})).json(); this.boards = {...(this.boards || {}), ...(d.boards || {})}; this.month = d.month || ''; } catch (e) {}
-    // 원더독 쌓기 랭킹은 새 저장소(/api/srank)에 따로 둔다
+    // 원더클럽짓기 랭킹은 새 저장소(/api/srank)에 따로 둔다
     try { const d = await (await fetch('/api/srank?t=' + Date.now(), {cache: 'no-store'})).json(); this.boards = this.boards || {}; this.boards.stack = d.list || []; } catch (e) {}
     paintRank(); },
   async start(game){ if (game === 'stack') return; this.tokens[game] = ''; try { this.tokens[game] = (await (await fetch('/api/rank?start=' + game, {cache: 'no-store'})).json()).token || ''; } catch (e) {} },
@@ -2292,6 +2292,8 @@ function sfx(name, n){
   else if (name === 'end') { [72, 67, 64].forEach((m, i) => note(Dd, hz(m), t + i * .13, .2, 'triangle', .16)); note(Dd, hz(60), t + .42, .6, 'triangle', .18); note(Dd, hz(48), t + .42, .6, 'sine', .14); }
   else if (name === 'drop') note(Dd, 620, t, .12, 'sine', .13, 300);
   else if (name === 'merge') { const f = hz(64 + (n || 0) * 2); note(Dd, f * .7, t, .14, 'sine', .2, f * 1.4); note(Dd, f * 2, t + .02, .1, 'triangle', .06); hiss(Dd, t, .05, .06, 3000); }
+  else if (name === 'tak') { hiss(Dd, t, .035, .22, 2400); note(Dd, 950, t, .05, 'sine', .18, 420); note(Dd, 180, t, .04, 'triangle', .1, 90); }
+  else if (name === 'ding') { const up = Math.pow(2, Math.min(n || 0, 6) / 12); note(Dd, 1568 * up, t + .03, .5, 'sine', .14); note(Dd, 2093 * up, t + .11, .7, 'sine', .12); note(Dd, 4186 * up, t + .11, .25, 'sine', .03); }
   else if (name === 'melon') [67, 72, 76, 79, 84].forEach((m, i) => note(Dd, hz(m), t + i * .08, .3, 'triangle', .17));
 }
 const SONGS = {apple: {bpm: 116, key: 0, mel: [72, 0, 76, 0, 79, 0, 76, 0, 76, 0, 72, 0, 69, 0, 72, 74, 77, 0, 76, 0, 72, 0, 69, 0, 71, 0, 74, 0, 79, 0, 77, 76]},
@@ -2474,7 +2476,7 @@ function Suika(){
   addEventListener('resize', onResize);
   return {stop(){ st.running = false; cancelAnimationFrame(raf); }, act(a){ if (a === 'sStart') start(); }};
 }
-// 원더독 쌓기: 좌우로 움직이는 층을 눌러 쌓는다. 어긋난 만큼 잘려 떨어지고, 딱 맞추면 콤보.
+// 원더클럽짓기: 좌우로 움직이는 층을 눌러 쌓는다. 어긋난 만큼 잘려 떨어지고, 딱 맞추면 콤보.
 function Stack(){
   const stage = document.getElementById('g-stage');
   stage.innerHTML = '<div class="g-hud"><span class="g-score">높이 <b id="k-score">0</b>층</span><span class="g-sum" id="k-combo"></span><span style="margin-left:auto;opacity:.7">최고 <b id="k-best">' + (+(store('wd-stack-best') || 0)) + '</b>층</span></div>' +
@@ -2508,11 +2510,11 @@ function Stack(){
     let l = Math.max(c.x, top.x), r = Math.min(c.x + c.w, top.x + top.w);
     if (r - l <= 0) { st.cuts.push({x: c.x, w: c.w, y: yOf(c.n), vy: 0, vx: c.dir * 60, a: 0, va: c.dir * 2, color: c.color}); st.cur = null; return end(); }
     if (Math.abs(c.x - top.x) < 4) { // 딱 맞음
-      l = top.x; r = top.x + top.w; st.combo++; sfx('ok', Math.min(6, st.combo + 1)); st.jump = 1;
+      l = top.x; r = top.x + top.w; st.combo++; sfx('tak'); sfx('ding', st.combo - 1); st.jump = 1;
       st.fx.push({x: (l + r) / 2, y: yOf(c.n), t: 0, txt: st.combo >= 2 ? 'PERFECT ×' + st.combo : 'PERFECT'});
       if (st.combo >= 3) { const g = Math.min(BASEW - (r - l), 8); l -= g / 2; r += g / 2; }
     } else {
-      st.combo = 0; sfx('drop');
+      st.combo = 0; sfx('tak');
       const cx = c.x < top.x ? c.x : r, cw = c.x < top.x ? top.x - c.x : c.x + c.w - r;
       st.cuts.push({x: cx, w: cw, y: yOf(c.n), vy: 0, vx: (c.x < top.x ? -1 : 1) * 40, a: 0, va: (c.x < top.x ? -1 : 1) * 2.4, color: c.color});
       st.shake = .25;
@@ -2594,19 +2596,19 @@ function Stack(){
   addEventListener('keydown', onKey);
   if (/stackdebug/.test(location.search)) window.__stack = {st, drop};
   layout(); st.floors = [{x: (LW - BASEW) / 2, w: BASEW, n: 0, ...info(0)}];
-  overlay('<div class="g-card"><p class="g-big">원더독 쌓기</p><p>움직이는 층을 눌러서 원더독 클럽하우스를 높이 쌓아요.<br>어긋나면 그만큼 잘려요!</p><button type="button" class="btn pri" data-gact="kStart">시작하기</button></div>');
+  overlay('<div class="g-card"><p class="g-big">원더클럽짓기</p><p>움직이는 층을 눌러서 원더독 클럽하우스를 높이 쌓아요.<br>어긋나면 그만큼 잘려요!</p><button type="button" class="btn pri" data-gact="kStart">시작하기</button></div>');
   raf = requestAnimationFrame(tick);
   const onResize = () => { if (!cv.isConnected) { removeEventListener('resize', onResize); return; } layout(); };
   addEventListener('resize', onResize);
   return {stop(){ st.running = false; cancelAnimationFrame(raf); removeEventListener('keydown', onKey); }, act(a){ if (a === 'kStart') start(); }};
 }
-const GNAME = {apple: '사과게임', suika: '수박게임', stack: '원더독 쌓기'};
+const GNAME = {apple: '사과게임', suika: '수박게임', stack: '원더클럽짓기'};
 const GAME = {
   cur: null, which: GNAME[store('wd-game')] ? store('wd-game') : 'apple',
   render(el){
     lpStop();
-    el.innerHTML = `<div class="gwrap"><div class="ghead"><img src="assets/controller.png" alt=""><h1 class="ttl"><b>GAMES</b><span>미니게임</span></h1></div>
-      <div class="gtop"><div class="tabs" role="tablist"><button class="tab" role="tab" data-g="apple" aria-selected="${this.which === 'apple'}">사과게임</button><button class="tab" role="tab" data-g="suika" aria-selected="${this.which === 'suika'}">수박게임</button><button class="tab" role="tab" data-g="stack" aria-selected="${this.which === 'stack'}">원더독 쌓기</button></div>
+    el.innerHTML = `<div class="gwrap"><div class="ghead"><img src="assets/gamepad.png" alt=""><h1 class="ttl"><b>GAMES</b><span>미니게임</span></h1></div>
+      <div class="gtop"><div class="tabs" role="tablist"><button class="tab" role="tab" data-g="apple" aria-selected="${this.which === 'apple'}">사과게임</button><button class="tab" role="tab" data-g="suika" aria-selected="${this.which === 'suika'}">수박게임</button><button class="tab" role="tab" data-g="stack" aria-selected="${this.which === 'stack'}">원더클럽짓기</button></div>
       <div class="g-audio"><button type="button" data-gact="bgm" aria-pressed="${AU.bgmOn}">BGM ${AU.bgmOn ? '켜짐' : '꺼짐'}</button><button type="button" data-gact="sfx" aria-pressed="${AU.sfxOn}">효과음 ${AU.sfxOn ? '켜짐' : '꺼짐'}</button></div></div>
       <div class="gbody"><div class="console"><div id="g-stage"></div></div>
       <aside class="rank"><h3>${monthKey().replace('-', '.')} 랭킹</h3><p class="note" id="rankName">${GNAME[this.which]} 이번 달 TOP 10</p><ol id="rankList"></ol></aside></div></div>`;
