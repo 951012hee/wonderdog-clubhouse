@@ -379,7 +379,7 @@ a.btn.pri{color:#171426}
 /* 캘린더 이동 버튼: 테두리 없이, 화살표는 크게(누르기 쉽게) */
 .nav button:not(.add){border:0}
 .nav button:not(.add):hover{background:rgba(44,37,64,.08)}
-.nav [data-w="-7"],.nav [data-w="7"],.nav [data-m="-1"],.nav [data-m="1"]{min-width:52px;height:52px;padding:0;border-radius:50%;font-size:38px;font-weight:400;line-height:1;padding-bottom:5px}
+.nav [data-w="-7"],.nav [data-w="7"],.nav [data-m="-1"],.nav [data-m="1"]{min-width:52px;height:52px;padding:0;border-radius:50%}
 /* 주간 */
 .week{display:grid;grid-template-columns:120px minmax(0,1fr);border:1px solid rgba(44,37,64,.18);border-radius:12px;overflow:hidden;background:#fff8ee}
 /* 주간: 세로 목록 (왼쪽 날짜 · 오른쪽 그날 일정) */
@@ -2268,7 +2268,7 @@ const CAL = {
     const s = this.week, e = addDays(s, 6), today = kstToday(), dates = [...Array(7)].map((_, i) => addDays(s, i));
     const wn = Math.ceil((+s.slice(8) + mdow(s.slice(0, 8) + '01')) / 7);
     // 기간 일정: 그 주의 첫 날부터 이어지는 막대
-    $('#wk').innerHTML = `<div class="sec"><h2>WEEK<small>${+s.slice(5, 7)}월 ${wn}주차 · ${short(s)} – ${short(e)}</small></h2><div class="nav"><button data-w="-7" aria-label="지난주">‹</button><button data-w="0">이번 주</button><button data-w="7" aria-label="다음 주">›</button><button class="add adm" data-new="${today}">+ 일정</button></div></div>
+    $('#wk').innerHTML = `<div class="sec"><h2>WEEK<small>${+s.slice(5, 7)}월 ${wn}주차 · ${short(s)} – ${short(e)}</small></h2><div class="nav"><button data-w="-7" aria-label="지난주"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button data-w="0">이번 주</button><button data-w="7" aria-label="다음 주"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="add adm" data-new="${today}">+ 일정</button></div></div>
       <div class="week">${dates.map((d, di) => { const w = dowOf(d), hol = HOL[d]; return `<div style="--o:${di * 2 + 1}" class="wh${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}${hol ? ' hol' : ''}${d === today ? ' today' : ''}" data-day="${d}"><span>${'일월화수목금토'[w]}</span><span class="d">${+d.slice(8)}</span>${hol ? `<span class="h">${hol}</span>` : ''}</div>`; }).join('')}
       ${dates.map((d, di) => { const list = eventsOn(d), show = list.length > 3 ? 3 : list.length;
         return `<div class="wd${d === today ? ' today' : ''}" style="--o:${di * 2 + 2}">${list.slice(0, show).map(ev => this.item(ev)).join('')}${list.length > show ? `<button type="button" class="more" data-pop="${d}">+${list.length - show}</button>` : ''}</div>`; }).join('')}</div>`;
@@ -2297,7 +2297,7 @@ const CAL = {
           <div class="mday${d.slice(0, 7) !== this.month ? ' o' : ''}" style="grid-column:${i + 1};grid-row:${L + 2}">${list.slice(0, list.length > 3 ? 3 : list.length).map(ev => `<span class="chip${isOff(ev) ? ' off' : ''}" style="--c:${colorOf(ev)}">${esc(labelOf(ev))}</span>`).join('')}${list.length > 3 ? `<button type="button" class="more" data-pop="${d}">+${list.length - 3}</button>` : ''}</div>`; }).join('');
       rows += `<div class="mrow"><div class="mbg">${bg}</div><div class="mfg" style="grid-template-rows:24px repeat(${L},var(--lane)) 1fr">${fg}${bars.join('')}</div></div>`;
     }
-    $('#mo').innerHTML = `<div class="sec"><h2>${y}.${pad(m)}<small>월간 일정</small></h2><div class="nav"><button data-m="-1" aria-label="이전 달">‹</button><button data-m="0">이번 달</button><button data-m="1" aria-label="다음 달">›</button></div></div>
+    $('#mo').innerHTML = `<div class="sec"><h2>${y}.${pad(m)}<small>월간 일정</small></h2><div class="nav"><button data-m="-1" aria-label="이전 달"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button data-m="0">이번 달</button><button data-m="1" aria-label="다음 달"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
       <div class="mhead">${'월화수목금토일'.split('').map(d => `<div>${d}</div>`).join('')}</div><div class="mgrid2">${rows}</div>
       <div class="legend"><span><i style="--c:${MAIN_COLOR}"></i>원더독 콘텐츠</span><span><i style="--c:#E8A02C"></i>멤버 일정 (멤버 색)</span><span><i style="--c:#ff8fb1"></i>생일</span><span><i style="--c:${OFF_COLOR}"></i>휴방</span></div>
       <div class="detail" id="dt"></div>`;
