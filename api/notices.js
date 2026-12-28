@@ -29,8 +29,11 @@ async function latest(member, soop) {
       .sort((a, b) => rank(a.name) - rank(b.name)).slice(0, 3);
     const posts = await Promise.all(boards.map(async b => {
       try {
-        const r = await get('https://chapi.sooplive.co.kr/api/' + encodeURIComponent(soop) + '/board/' + b.bbs_no + '?page=1&per_page=1&field=title,contents,user_nick,user_id&keyword=&type=all&order_by=reg_date');
-        if (!r.ok) return null; const d = await r.json(); const p = (d.data || [])[0]; if (!p || !p.title_no) return null;
+        const r = await get('https://chapi.sooplive.co.kr/api/' + encodeURIComponent(soop) + '/board/' + b.bbs_no + '?page=1&per_page=20&field=title,contents,user_nick,user_id&keyword=&type=all&order_by=reg_date');
+        // 고정 공지(notice_data)는 첫 쪽 목록(data)에서 빠져 있어서 둘을 합쳐 가장 최근 글을 고른다
+        if (!r.ok) return null; const d = await r.json();
+        const p = [...(Array.isArray(d.data) ? d.data : []), ...(Array.isArray(d.notice_data) ? d.notice_data : [])].filter(x => x && x.title_no).sort((a, b) => String(b.reg_date || '').localeCompare(String(a.reg_date || '')))[0];
+        if (!p) return null;
         return { member, board: String(b.name || '').trim(), title: p.title_name || '(제목 없음)', text: text(p.content && p.content.content),
           date: (p.reg_date || '').replace(' ', 'T') + '+09:00', url: 'https://www.sooplive.co.kr/station/' + encodeURIComponent(soop) + '/post/' + p.title_no, r: rank(b.name || '') };
       } catch { return null; }
