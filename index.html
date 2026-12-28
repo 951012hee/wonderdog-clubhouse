@@ -619,7 +619,7 @@ a.btn.pri{color:#171426}
 .lpd .vin{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fbe9d0 0 17%,#2a2238 17.5% 18.5%,var(--mc) 19% 100%);box-shadow:inset 0 0 0 2px #2a2238}
 .lpd:hover,.lpd:focus-visible{transform:translateY(-12%)}
 .lpd.out{transform:translateY(-38%)}
-.lpd.empty img,.lpd.empty .vin{filter:saturate(.6) brightness(.9) drop-shadow(2px 0 3px rgba(0,0,0,.35))}
+.lpd.nolp img,.lpd.nolp .vin{filter:saturate(.6) brightness(.9) drop-shadow(2px 0 3px rgba(0,0,0,.35))}
 .crate2 .tag{position:absolute;left:0;bottom:calc(100% + 4px);display:flex;gap:6px;align-items:baseline;padding:4px 10px;border-radius:999px;background:#2a2238;color:#fff;font-size:13px;font-weight:800;white-space:nowrap;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none;z-index:60}
 .crate2 .tag small{font-size:11px;font-weight:600;opacity:.7}
 .lpd:hover .tag,.lpd:focus-visible .tag,.plq:hover .tag,.plq:focus-visible .tag{opacity:1;transform:none}
@@ -2752,7 +2752,7 @@ function crateHTML(recs){
   const wd = recs.find(r => r.id === 'wd'), ms = recs.filter(r => r.id !== 'wd'), n = ms.length, W = 1730, DW = 340;
   const c0 = 275, c1 = 1448, step = n > 1 ? (c1 - c0) / (n - 1) : 0;
   const discs = ms.map((r, i) => { const c = n > 1 ? c0 + step * i : (c0 + c1) / 2, left = (c - DW / 2) / W * 100, last = i === n - 1 || !step, w = last ? DW : Math.min(DW, step);
-    return `<button type="button" class="lpd${r.n ? '' : ' empty'}" data-rec="${esc(r.id)}" style="left:${left.toFixed(3)}%;width:${(w / W * 100).toFixed(3)}%;z-index:${i + 2};--mc:${r.color}" aria-label="${esc(r.name)} 플레이리스트 열기 (${r.n}곡)">${LP_IMG.includes(r.id) ? `<img src="assets/lp/${r.id}.png" alt="" draggable="false" style="width:${(DW / w * 100).toFixed(2)}%">` : `<span class="vin" style="width:${(DW / w * 100).toFixed(2)}%"></span>`}<span class="tag">${esc(r.name)}<small>${r.n}곡</small></span></button>`; }).join('');
+    return `<button type="button" class="lpd${r.n ? '' : ' nolp'}" data-rec="${esc(r.id)}" style="left:${left.toFixed(3)}%;width:${(w / W * 100).toFixed(3)}%;z-index:${i + 2};--mc:${r.color}" aria-label="${esc(r.name)} 플레이리스트 열기 (${r.n}곡)">${LP_IMG.includes(r.id) ? `<img src="assets/lp/${r.id}.png" alt="" draggable="false" style="width:${(DW / w * 100).toFixed(2)}%">` : `<span class="vin" style="width:${(DW / w * 100).toFixed(2)}%"></span>`}<span class="tag">${esc(r.name)}<small>${r.n}곡</small></span></button>`; }).join('');
   return `<div class="crate2" id="crate"><img class="cb" src="assets/lp/crate-back.png" alt="" draggable="false">${discs}<img class="cf" src="assets/lp/crate-front.png" alt="LP 수납함" draggable="false"><button type="button" class="plq" data-rec="wd" aria-label="원더독 기본 플레이리스트 열기 (${wd ? wd.n : 0}곡)"><img src="assets/lp/plaque.png" alt="" draggable="false"><span class="tag">원더독<small>${wd ? wd.n : 0}곡</small></span></button></div>`;
 }
 function recList(id){ return id === 'wd' ? (D.lp.list || []).filter(t => /^https:\/\//.test(t.url || '')) : (D.mlp[id] || []).filter(t => /^https:\/\//.test(t.url || '')); }
