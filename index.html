@@ -524,7 +524,7 @@ a.btn.pri{color:#171426}
 .mncard .mt{font-weight:800;font-size:15px}
 .mncard .mx{font-size:13px;line-height:1.55;opacity:.8;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
 .mncard .mf{display:flex;justify-content:space-between;font-size:12px;opacity:.65}
-.mncard.none{opacity:.55}
+.mncard.none{opacity:.55;grid-template-rows:auto auto}
 /* 알림 종 */
 #nbell{position:relative;color:#fff;display:none}
 #nbell.on{display:grid;animation:bellIn .5s cubic-bezier(.2,.8,.2,1.3)}
@@ -1655,7 +1655,7 @@ const CH = {
     const L = (this.mn && this.mn.list) || [];
     if (!L.length) return `<div id="mnGrid" class="win wide"><div class="offair"><b>${this.mnBusy || !this.mn ? '멤버 방송 공지를 불러오는 중…' : '가져올 수 있는 방송 공지가 없어요'}</b></div></div>`;
     const by = Object.fromEntries(L.map(x => [x.member, x]));
-    return `<div id="mnGrid" class="mngrid">${PEOPLE.filter(m => m.soop).map(m => { const x = by[m.id], u = D.icons['m-' + m.id], face = `<span class="face">${/^https:\/\//.test(u || '') ? `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer">` : esc(m.name.slice(0, 1))}</span>`;
+    return `<div id="mnGrid" class="mngrid">${PEOPLE.filter(m => m.soop).sort((a, b) => !by[a.id] - !by[b.id] || String((by[b.id] || {}).date || '').localeCompare(String((by[a.id] || {}).date || ''))).map(m => { const x = by[m.id], u = D.icons['m-' + m.id], face = `<span class="face">${/^https:\/\//.test(u || '') ? `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer">` : esc(m.name.slice(0, 1))}</span>`;
       if (!x) return `<a class="mncard none" style="--mc:${m.color}" href="https://www.sooplive.co.kr/station/${encodeURIComponent(m.soop)}" target="_blank" rel="noopener"><div class="mh">${face}<div><strong>${esc(m.name)}</strong><small>공개된 공지가 없어요</small></div></div><div></div><div class="mf"><span></span><span>방송국 가기 ↗</span></div></a>`;
       return `<a class="mncard" style="--mc:${m.color}" href="${esc(x.url)}" target="_blank" rel="noopener"><div class="mh">${face}<div><strong>${esc(m.name)}</strong><small>${esc(x.board || '공지')}</small></div></div><div><div class="mt">${esc(x.title)}</div>${x.text ? `<div class="mx">${esc(x.text)}</div>` : ''}</div><div class="mf"><span>${esc(dateOf(x.date))}</span><span>방송국에서 보기 ↗</span></div></a>`; }).join('')}</div>`;
   },
