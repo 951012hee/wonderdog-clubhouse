@@ -684,7 +684,9 @@ a.btn.pri{color:#171426}
 .tlist li{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px;background:#fff;box-shadow:0 1px 4px rgba(42,34,56,.08)}
 .tlist li.none{display:block;padding:20px;text-align:center;opacity:.7;background:none;box-shadow:none}
 .tlist .pth{flex:none;width:80px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#eee3f5;display:grid;place-items:center;color:#7a5cd6}
+.tlist .pth{position:relative}
 .tlist .pth img{width:100%;height:100%;object-fit:cover;display:block}
+.soopb{position:absolute;left:4px;bottom:4px;padding:1px 5px;border-radius:4px;background:#2b6cf6;color:#fff;font:800 9px/1.4 sans-serif;font-style:normal}
 .tlist .ptt{flex:1;min-width:0;font-size:14px;font-weight:700;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .padd,.pdel{flex:none;width:38px;height:38px;border-radius:50%;border:0;display:grid;place-items:center;font-size:20px;font-weight:800;cursor:pointer;transition:transform .15s,background .15s}
 .padd{background:none;color:#ff7a2e;font-size:30px;font-weight:700;line-height:1}.padd:hover{transform:scale(1.2)}
@@ -1184,19 +1186,29 @@ function plist(){
 MUS.i = 0;
 // 유튜브 제목: 서버(/api/yt)에서 받아 기억해 둔다
 const YTT = (() => { try { return JSON.parse(localStorage.getItem('wd-ytt') || '{}'); } catch (e) { return {}; } })();
-async function ytTitles(ids){
-  ids = [...new Set(ids.filter(id => id && !YTT[id]))]; if (!ids.length || !REST) return false;
-  try { const d = await (await fetch('/api/yt?ids=' + ids.join(','))).json(); Object.entries(d.items || {}).forEach(([k, v]) => { if (v && v.title) YTT[k] = v.title; });
-    try { localStorage.setItem('wd-ytt', JSON.stringify(YTT)); } catch (e) {} return true; } catch (e) { return false; }
+// SOOP 다시보기·캐치 링크: 제목과 썸네일을 서버(/api/soop)에서 받아 기억해 둔다
+const soopId = u => (String(u || '').match(/(?:vod\.sooplive\.(?:co\.kr|com)|vod\.afreecatv\.com)\/player\/(\d+)/) || [])[1] || '';
+const SOOPI = (() => { try { return JSON.parse(localStorage.getItem('wd-soopi') || '{}'); } catch (e) { return {}; } })();
+// 유튜브 ID 또는 곡 링크 목록을 받아 유튜브·SOOP 제목(썸네일)을 한 번에 채운다
+async function ytTitles(list){
+  const yt = [...new Set(list.map(x => /^https?:/.test(x || '') ? ytId(x) : x).filter(id => id && !YTT[id]))];
+  const sp = [...new Set(list.map(x => soopId(x)).filter(id => id && !SOOPI[id]))];
+  if ((!yt.length && !sp.length) || !REST) return false; let ch = false;
+  if (yt.length) try { const d = await (await fetch('/api/yt?ids=' + yt.join(','))).json(); Object.entries(d.items || {}).forEach(([k, v]) => { if (v && v.title) { YTT[k] = v.title; ch = true; } });
+    try { localStorage.setItem('wd-ytt', JSON.stringify(YTT)); } catch (e) {} } catch (e) {}
+  if (sp.length) try { const d = await (await fetch('/api/soop?ids=' + sp.join(','))).json(); Object.entries(d.items || {}).forEach(([k, v]) => { if (v && (v.title || v.thumb)) { SOOPI[k] = {t: v.title || '', th: v.thumb || ''}; ch = true; } });
+    try { localStorage.setItem('wd-soopi', JSON.stringify(SOOPI)); } catch (e) {} } catch (e) {}
+  return ch;
 }
-const trackTitle = (t, i) => t.title || YTT[ytId(t.url)] || (ytId(t.url) ? '제목 불러오는 중…' : decodeURIComponent((t.url.split(/[?#]/)[0].split('/').pop() || '곡 ' + (i + 1))).replace(/\.[a-z0-9]{2,4}$/i, ''));
-const trackThumb = t => { const id = ytId(t.url); return id ? `https://i.ytimg.com/vi/${id}/mqdefault.jpg` : ''; };
+const metaTitle = u => YTT[ytId(u)] || (SOOPI[soopId(u)] || {}).t || '';
+const trackTitle = (t, i) => t.title || metaTitle(t.url) || (ytId(t.url) || soopId(t.url) ? '제목 불러오는 중…' : decodeURIComponent((t.url.split(/[?#]/)[0].split('/').pop() || '곡 ' + (i + 1))).replace(/\.[a-z0-9]{2,4}$/i, ''));
+const trackThumb = t => { const id = ytId(t.url); if (id) return `https://i.ytimg.com/vi/${id}/mqdefault.jpg`; const s = SOOPI[soopId(t.url)]; return s && /^https:\/\//.test(s.th || '') ? s.th : ''; };
 const curTrack = () => { const L = plist(); if (!L.length) return null; if (MUS.i >= L.length) MUS.i = 0; return L[MUS.i]; };
 const musSrc = () => (curTrack() || {}).url || '';
 function musNext(step = 1){ const L = plist(); if (!L.length) return; MUS.i = (MUS.i + step + L.length) % L.length; MUS.paused = false; sndSync(); paintSound(); paintPlayer(); }
 function musPlay(i){ MUS.i = i; MUS.paused = false; if (SND.muted || !SND.vol) { SND.muted = false; if (!SND.vol) SND.vol = .5; paintSound(); } sndSync(); paintSound(); paintPlayer(); }
 function musTitle(){
-  const c = curTrack() || {}; const t = c.title || YTT[ytId(c.url)] || MUS.ytTitle; if (t) return t;
+  const c = curTrack() || {}; const t = c.title || metaTitle(c.url) || MUS.ytTitle; if (t) return t;
   const u = musSrc(); if (!u) return ''; if (ytId(u)) return '유튜브 음악';
   try { return decodeURIComponent(u.split(/[?#]/)[0].split('/').pop()).replace(/\.[a-z0-9]{2,4}$/i, ''); } catch (e) { return 'BGM'; }
 }
@@ -1210,6 +1222,8 @@ function musEnsure(){
     return;
   }
   if (MUS.el) { MUS.el.pause(); MUS.el = null; }
+  // SOOP 영상은 배경음으로 틀 수 없어서 건너뛴다(목록에서 누르면 SOOP에서 열림)
+  if (soopId(src)) { if (MUS.yt) { try { MUS.yt.pauseVideo(); } catch (e) {} } MUS.src = src; MUS.playing = false; setTimeout(() => { if (musSrc() === src && plist().some(t => !soopId(t.url))) musNext(1); }, 300); return; }
   if (MUS.yt) { try { MUS.yt.destroy(); } catch (e) {} MUS.yt = null; }
   MUS.ytReady = false; MUS.playing = false; MUS.ytTitle = ''; const host = $('#ytbgm'); if (host) host.innerHTML = '';
   MUS.src = src; MUS.kind = !src ? '' : ytId(src) ? 'yt' : 'audio';
@@ -2785,7 +2799,7 @@ function setMine(list){
   const n = plist().length; ['lpPrev', 'lpNext'].forEach(k => { const b = document.getElementById(k); if (b) b.disabled = n < 2; });
   lpFill();
 }
-function trackLi(t, i, extra){ const th = trackThumb(t); return `<span class="pth">${th ? `<img src="${th}" alt="" loading="lazy">` : '♫'}</span><span class="ptt">${esc(trackTitle(t, i))}</span>${extra || ''}`; }
+function trackLi(t, i, extra){ const th = trackThumb(t); return `<span class="pth">${th ? `<img src="${esc(th)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '♫'}${soopId(t.url) ? '<i class="soopb">SOOP</i>' : ''}</span><span class="ptt">${esc(trackTitle(t, i))}</span>${extra || ''}`; }
 // 수납함 아래에 곡 목록이 펼쳐진다: 멤버 LP(+로 담기) 또는 나의 플레이리스트(끌어서 순서 · ×로 빼기)
 const LPV = {open: ''};
 function lpShow(key){
@@ -2807,9 +2821,9 @@ function lpFill(){
       <ul class="tlist" id="myUl">${L.length ? L.map((t, i) => `<li data-url="${esc(t.url)}"><span class="drag" aria-label="끌어서 순서 바꾸기" title="끌어서 순서 바꾸기">⠿</span><button type="button" class="pplay${musSrc() === t.url ? ' on' : ''}" data-myplay="${i}">${trackLi(t, i)}</button><button type="button" class="pdel" data-mydel="${i}" aria-label="${esc(trackTitle(t, i))} 빼기">×</button></li>`).join('') : '<li class="none">아직 담은 곡이 없어요. 위의 LP판을 눌러 <b>+</b>로 담아 보세요.</li>'}</ul>`;
     inn.querySelectorAll('[data-mydel]').forEach(b => b.onclick = () => { const li = b.closest('li'), m = myList(); m.splice(+b.dataset.mydel, 1);
       let done = false; const go = () => { if (done) return; done = true; setMine(m); }; if (li.animate) li.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateX(30px)'}], {duration: 180, easing: 'ease-in', fill: 'forwards'}); setTimeout(go, 190); });
-    inn.querySelectorAll('[data-myplay]').forEach(b => b.onclick = () => { musPlay(+b.dataset.myplay); lpFill(); });
+    inn.querySelectorAll('[data-myplay]').forEach(b => b.onclick = () => { const t = myList()[+b.dataset.myplay]; if (t && soopId(t.url)) { open(t.url, '_blank', 'noopener'); return; } musPlay(+b.dataset.myplay); lpFill(); });
     dragSort($('#myUl'), urls => { const m = myList(); setMine(urls.map(u => m.find(t => t.url === u)).filter(Boolean)); });
-    ytTitles(L.map(t => ytId(t.url))).then(ch => { if (ch && LPV.open === 'my') lpFill(); });
+    ytTitles(L.map(t => t.url)).then(ch => { if (ch && LPV.open === 'my') lpFill(); });
   } else {
     const id = LPV.open, info = recInfo(id), list = recList(id), mine = myList().map(t => t.url);
     inn.innerHTML = `<div class="lph" style="--mc:${info.color}"><span class="rdisc"></span><div><h3>${esc(info.name)}의 LP</h3><p>${list.length}곡 · <b>+</b>를 누르면 나의 플레이리스트에 담겨요</p></div>
@@ -2818,19 +2832,19 @@ function lpFill(){
     inn.querySelectorAll('[data-padd]').forEach(b => b.onclick = () => { const t = recList(id)[+b.dataset.padd]; if (!t) return; const m = myList(); if (!m.some(x => x.url === t.url)) { m.push({title: t.title || YTT[ytId(t.url)] || '', url: t.url}); setMine(m); toast('나의 플레이리스트에 담았어요.'); } });
     const all = $('#recAll'); if (all) all.onclick = () => { const m = myList(); recList(id).forEach(t => { if (!m.some(x => x.url === t.url)) m.push({title: t.title || YTT[ytId(t.url)] || '', url: t.url}); }); setMine(m); toast('전부 담았어요.'); };
     const ed = $('#recEdit'); if (ed) ed.onclick = () => { if (id === 'wd') playlistForm(); else memberPlForm(id); };
-    ytTitles(list.map(t => ytId(t.url))).then(ch => { if (ch && LPV.open === id) lpFill(); });
+    ytTitles(list.map(t => t.url)).then(ch => { if (ch && LPV.open === id) lpFill(); });
   }
   inn.querySelectorAll('[data-lpclose]').forEach(b => b.onclick = () => lpShow(LPV.open));
 }
 function memberPlForm(id){
   if (!ADMIN.on) return; const info = recInfo(id);
-  const row = (t, i) => `<div class="plrow"><b class="drag2">${i + 1}</b><input class="pT" maxlength="60" placeholder="곡 제목 (비우면 유튜브 제목)" value="${esc(t ? t.title || '' : '')}"><input class="pU" type="url" placeholder="https://www.youtube.com/watch?v=…" value="${esc(t ? t.url || '' : '')}"><button type="button" class="btn ex" aria-label="이 곡 빼기">×</button></div>`;
+  const row = (t, i) => `<div class="plrow"><b class="drag2">${i + 1}</b><input class="pT" maxlength="60" placeholder="곡 제목 (비우면 유튜브 제목)" value="${esc(t ? t.title || '' : '')}"><input class="pU" type="url" placeholder="유튜브 또는 SOOP 다시보기 링크 (https://…)" value="${esc(t ? t.url || '' : '')}"><button type="button" class="btn ex" aria-label="이 곡 빼기">×</button></div>`;
   openModal(`<h2>${esc(info.name)}의 LP 곡 편집</h2><div class="plrows" id="plRows">${(recList(id).length ? recList(id) : [null]).map(row).join('')}</div>
     <button type="button" class="btn" id="plAdd" style="margin-bottom:14px">+ 곡 추가</button><p class="err" id="lpErr"></p>
     <div class="acts"><button type="button" class="btn" data-close>취소</button><button class="btn pri">저장</button></div>`, async () => {
     const list = [...document.querySelectorAll('#plRows .plrow')].map(r => ({title: r.querySelector('.pT').value.trim(), url: r.querySelector('.pU').value.trim()})).filter(t => t.title || t.url);
     if (list.some(t => !/^https:\/\//.test(t.url))) { $('#lpErr').textContent = '곡 링크는 https://로 시작해야 해요.'; return false; }
-    await ytTitles(list.map(t => ytId(t.url))); list.forEach(t => { if (!t.title) t.title = YTT[ytId(t.url)] || ''; });
+    await ytTitles(list.map(t => t.url)); list.forEach(t => { if (!t.title) t.title = metaTitle(t.url); });
     return write(d => d.doc('mlp/' + id).set({list}), '저장했어요.');
   });
   $('#mform').classList.add('wide');
@@ -2849,8 +2863,8 @@ function playlistForm(){
     const list = [...document.querySelectorAll('#plRows .plrow')].map(r => ({title: r.querySelector('.pT').value.trim(), url: r.querySelector('.pU').value.trim()})).filter(t => t.title || t.url);
     if (list.some(t => !/^https:\/\//.test(t.url))) { $('#lpErr').textContent = '곡 링크는 https://로 시작해야 해요.'; return false; }
     const curUrl = musSrc();
-    await ytTitles(list.map(t => ytId(t.url)));
-    list.forEach(t => { if (!t.title) t.title = YTT[ytId(t.url)] || ''; });
+    await ytTitles(list.map(t => t.url));
+    list.forEach(t => { if (!t.title) t.title = metaTitle(t.url); });
     D.lp = {...D.lp, on: $('#lpOn').checked, list, url: '', title: '', id: ''}; D.bgm = ''; D.bgmTitle = '';
     const ni = plist().findIndex(t => t.url === curUrl); MUS.i = ni >= 0 ? ni : 0;
     const ok = await write(d => d.doc('settings/site').set(SITE()), '저장했어요.');
