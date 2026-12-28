@@ -2494,9 +2494,9 @@ function Stack(){
     if (n % 2) { const r = ((n - 1) / 2) % ROOMS.length; return {name: ROOMS[r], color: ['#f0a63a', '#7a5cd6', '#ff7a8a', '#3fb6a8', '#5b8def', '#e8a02c'][r % 6]}; }
     const m = P[(n / 2 - 1) % P.length]; return {name: m.name + '의 방', color: m.color};
   }
-  const speed = () => Math.min(380, 150 + st.score * 7);
+  const speed = () => Math.min(380, 170 + st.score * 7);
   function spawn(){ const top = st.floors[st.floors.length - 1], n = st.floors.length, dir = n % 2 ? 1 : -1;
-    st.cur = {x: dir > 0 ? -top.w : LW, w: top.w, n, dir, ...info(n)}; st.t = 0; }
+    st.cur = {x: dir > 0 ? -top.w * .35 : LW - top.w * .65, w: top.w, n, dir, ...info(n)}; st.t = 0; }
   function start(){
     st.floors = [{x: (LW - BASEW) / 2, w: BASEW, n: 0, ...info(0)}]; st.cuts = []; st.fx = []; st.combo = 0; st.score = 0; st.cam = st.camT = 0; st.over = false; st.running = true; st.last = 0;
     spawn(); sfx('start'); bgmStart('stack'); hud(); overlay('');
@@ -2592,6 +2592,7 @@ function Stack(){
   cv.addEventListener('pointerdown', e => { if (!st.running) return; e.preventDefault(); drop(); });
   const onKey = e => { if (!cv.isConnected) { removeEventListener('keydown', onKey); return; } if (e.code === 'Space' && st.running) { e.preventDefault(); drop(); } };
   addEventListener('keydown', onKey);
+  if (/stackdebug/.test(location.search)) window.__stack = {st, drop};
   layout(); st.floors = [{x: (LW - BASEW) / 2, w: BASEW, n: 0, ...info(0)}];
   overlay('<div class="g-card"><p class="g-big">원더독 쌓기</p><p>움직이는 층을 눌러서 원더독 클럽하우스를 높이 쌓아요.<br>어긋나면 그만큼 잘려요!</p><button type="button" class="btn pri" data-gact="kStart">시작하기</button></div>');
   raf = requestAnimationFrame(tick);
