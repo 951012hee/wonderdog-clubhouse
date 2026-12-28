@@ -2765,7 +2765,7 @@ function myPlWin(){
     $('#myUl').innerHTML = L.length ? L.map((t, i) => `<li data-url="${esc(t.url)}"><span class="drag" aria-label="끌어서 순서 바꾸기" title="끌어서 순서 바꾸기">⠿</span><button type="button" class="pplay${musSrc() === t.url ? ' on' : ''}" data-myplay="${i}">${trackLi(t, i)}</button><button type="button" class="pdel" data-mydel="${i}" aria-label="${esc(trackTitle(t, i))} 빼기">×</button></li>`).join('') : '<li class="none">아직 담은 곡이 없어요. LP판을 눌러 멤버 플레이리스트에서 <b>+</b>로 담아 보세요.</li>';
     $('#myCnt').textContent = L.length + '곡';
     $('#myUl').querySelectorAll('[data-mydel]').forEach(b => b.onclick = () => { const li = b.closest('li'), m = myList(); m.splice(+b.dataset.mydel, 1);
-      const go = () => { setMine(m); paint(); }; if (li.animate) li.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateX(30px)'}], {duration: 180, easing: 'ease-in'}).onfinish = go; else go(); });
+      let done = false; const go = () => { if (done) return; done = true; setMine(m); paint(); }; if (li.animate) li.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateX(30px)'}], {duration: 180, easing: 'ease-in', fill: 'forwards'}); setTimeout(go, 190); });
     $('#myUl').querySelectorAll('[data-myplay]').forEach(b => b.onclick = () => { musPlay(+b.dataset.myplay); paint(); });
     dragSort($('#myUl'), urls => { const m = myList(); setMine(urls.map(u => m.find(t => t.url === u)).filter(Boolean)); paint(); }); };
   openModal(`<div class="recwin mywin"><div class="rhd"><span class="rdisc"></span><div><h2>나의 플레이리스트</h2><p class="note"><span id="myCnt"></span> · 이 기기에 저장돼요 · ⠿를 끌어서 순서를 바꿔요</p></div></div>
