@@ -7,7 +7,7 @@ async function one(id){
       body: 'nTitleNo=' + encodeURIComponent(id) + '&nApiLevel=10&nPlaylistIdx=0'});
     if (!r.ok) return null; const j = await r.json(); const d = j && j.result === 1 && j.data; if (!d) return null;
     const th = String(d.thumb || '').replace(/^\/\//, 'https://').replace(/^http:\/\//, 'https://');
-    return {title: d.full_title || d.title || '', thumb: /^https:\/\//.test(th) ? th : ''};
+    return {title: d.full_title || d.title || '', thumb: /^https:\/\//.test(th) ? th : '', dur: Math.round((Number(d.total_file_duration) || 0) / 1000)};
   } catch { return null; } finally { clearTimeout(t); }
 }
 module.exports = async (req, res) => {

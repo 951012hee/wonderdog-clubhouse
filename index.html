@@ -199,6 +199,8 @@ body.admin #adminDoor{display:none}
 .pctl{display:flex;gap:8px;flex-wrap:wrap}
 .pctl .btn:not(.pri){color:var(--ivory);border-color:rgba(255,245,232,.3)}
 #ytbgm{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none;overflow:hidden}
+#soopbgm{position:fixed;left:0;bottom:0;width:320px;height:180px;opacity:.01;pointer-events:none;overflow:hidden;z-index:-1}
+#soopbgm iframe{width:320px;height:180px;border:0}
 #ytbgm iframe{width:200px;height:120px;border:0}
 .who label{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:14px;border:1px solid rgba(42,34,56,.2);font-size:13px;font-weight:600;cursor:pointer}
 .who input{accent-color:var(--orange)}
@@ -1186,11 +1188,11 @@ const SOOPI = (() => { try { return JSON.parse(localStorage.getItem('wd-soopi') 
 // 유튜브 ID 또는 곡 링크 목록을 받아 유튜브·SOOP 제목(썸네일)을 한 번에 채운다
 async function ytTitles(list){
   const yt = [...new Set(list.map(x => /^https?:/.test(x || '') ? ytId(x) : x).filter(id => id && !YTT[id]))];
-  const sp = [...new Set(list.map(x => soopId(x)).filter(id => id && !SOOPI[id]))];
+  const sp = [...new Set(list.map(x => soopId(x)).filter(id => id && (!SOOPI[id] || SOOPI[id].d == null)))];
   if ((!yt.length && !sp.length) || !REST) return false; let ch = false;
   if (yt.length) try { const d = await (await fetch('/api/yt?ids=' + yt.join(','))).json(); Object.entries(d.items || {}).forEach(([k, v]) => { if (v && v.title) { YTT[k] = v.title; ch = true; } });
     try { localStorage.setItem('wd-ytt', JSON.stringify(YTT)); } catch (e) {} } catch (e) {}
-  if (sp.length) try { const d = await (await fetch('/api/soop?ids=' + sp.join(','))).json(); Object.entries(d.items || {}).forEach(([k, v]) => { if (v && (v.title || v.thumb)) { SOOPI[k] = {t: v.title || '', th: v.thumb || ''}; ch = true; } });
+  if (sp.length) try { const d = await (await fetch('/api/soop?ids=' + sp.join(','))).json(); Object.entries(d.items || {}).forEach(([k, v]) => { if (v && (v.title || v.thumb)) { SOOPI[k] = {t: v.title || '', th: v.thumb || '', d: +v.dur || 0}; ch = true; } });
     try { localStorage.setItem('wd-soopi', JSON.stringify(SOOPI)); } catch (e) {} } catch (e) {}
   return ch;
 }
@@ -1216,15 +1218,35 @@ function musEnsure(){
     return;
   }
   if (MUS.el) { MUS.el.pause(); MUS.el = null; }
-  // SOOP 영상은 배경음으로 틀 수 없어서 건너뛴다(목록에서 누르면 SOOP에서 열림)
-  if (soopId(src)) { if (MUS.yt) { try { MUS.yt.pauseVideo(); } catch (e) {} } MUS.src = src; MUS.playing = false; setTimeout(() => { if (musSrc() === src && plist().some(t => !soopId(t.url))) musNext(1); }, 300); return; }
+  soopStop(true);
   if (MUS.yt) { try { MUS.yt.destroy(); } catch (e) {} MUS.yt = null; }
   MUS.ytReady = false; MUS.playing = false; MUS.ytTitle = ''; const host = $('#ytbgm'); if (host) host.innerHTML = '';
-  MUS.src = src; MUS.kind = !src ? '' : ytId(src) ? 'yt' : 'audio';
+  MUS.src = src; MUS.kind = !src ? '' : ytId(src) ? 'yt' : soopId(src) ? 'soop' : 'audio'; MUS.soopPos = 0;
+  if (MUS.kind === 'soop') ytTitles([src]);
   if (MUS.kind === 'audio') { const a = MUS.el = new Audio(src); a.loop = false; a.preload = 'auto';
     a.onplay = () => { MUS.playing = true; paintPlayer(); }; a.onpause = () => { MUS.playing = false; paintPlayer(); };
     a.onended = () => { if (plist().length > 1) musNext(1); else { a.currentTime = 0; a.play().catch(() => {}); } }; a.onerror = () => { if (plist().length > 1) setTimeout(() => musNext(1), 800); }; }
   if (MUS.kind === 'yt') ytLoad(ytId(src));
+}
+// SOOP 다시보기: SOOP 플레이어를 보이지 않게 띄워 소리만 재생한다.
+// 일시정지하면 들은 위치를 기억했다가 그 위치부터 다시 재생, 영상 길이가 끝나면 다음 곡으로.
+function soopStart(){
+  const id = soopId(MUS.src); if (!id) return; soopStop();
+  let host = $('#soopbgm'); if (!host) { host = document.createElement('div'); host.id = 'soopbgm'; host.setAttribute('aria-hidden', 'true'); document.body.appendChild(host); }
+  const at = Math.floor(MUS.soopPos || 0), f = document.createElement('iframe');
+  f.src = `https://vod.sooplive.co.kr/player/${id}/embed?showChat=false&autoPlay=true&mutePlay=false${at > 2 ? '&change_second=' + at : ''}`;
+  f.allow = 'autoplay; fullscreen'; f.title = '배경 음악(SOOP)'; f.tabIndex = -1; host.appendChild(f);
+  MUS.soopOn = true; MUS.playing = true; MUS.soopT0 = Date.now();
+  const dur = (SOOPI[id] || {}).d || 0;
+  if (dur > 0) MUS.soopTimer = setTimeout(() => { if (soopId(MUS.src) !== id) return; MUS.soopPos = 0; if (plist().length > 1) musNext(1); else { soopStop(true); soopStart(); } }, Math.max(1000, (dur - at + 3) * 1000));
+  paintPlayer();
+}
+function soopStop(reset){
+  if (MUS.soopOn && !reset) MUS.soopPos = (MUS.soopPos || 0) + (Date.now() - (MUS.soopT0 || Date.now())) / 1000;
+  if (reset) MUS.soopPos = 0;
+  clearTimeout(MUS.soopTimer); MUS.soopTimer = 0;
+  const host = $('#soopbgm'); if (host) host.innerHTML = '';
+  if (MUS.soopOn) { MUS.soopOn = false; if (MUS.kind === 'soop') MUS.playing = false; }
 }
 function ytLoad(id){
   let host = $('#ytbgm'); if (!host) { host = document.createElement('div'); host.id = 'ytbgm'; host.setAttribute('aria-hidden', 'true'); document.body.appendChild(host); }
@@ -1248,6 +1270,7 @@ function sndSync(){
   musEnsure();
   const want = sndWant();
   if (MUS.kind === 'audio') { MUS.el.volume = SND.vol; if (want) { if (MUS.el.paused) MUS.el.play().catch(() => {}); } else if (!MUS.el.paused) MUS.el.pause(); }
+  else if (MUS.kind === 'soop') { if (want && !MUS.soopOn) soopStart(); else if (!want && MUS.soopOn) { soopStop(); paintPlayer(); } }
   else if (MUS.kind === 'yt' && MUS.ytReady) { try { MUS.yt.setVolume(Math.round(SND.vol * 100)); const st = MUS.yt.getPlayerState(); if (want) { if (st !== 1 && st !== 3) MUS.yt.playVideo(); } else if (st === 1 || st === 3) MUS.yt.pauseVideo(); } catch (e) {} }
 }
 function paintSound(){
@@ -2823,7 +2846,6 @@ const isPlayingTrack = (key, url) => PLQ.key === key && musSrc() === url && lpOn
 function paintTrackBtns(){ document.querySelectorAll('[data-tplay]').forEach(b => { const on = isPlayingTrack(b.dataset.key, b.dataset.url); b.innerHTML = on ? ICON_PAUSE : ICON_PLAY; b.classList.toggle('on', on); b.setAttribute('aria-label', on ? '일시정지' : '재생'); b.closest('li') && b.closest('li').classList.toggle('playing', PLQ.key === b.dataset.key && musSrc() === b.dataset.url); }); }
 function playFrom(key, i){
   const L = key ? recList(key) : myList(), t = L[i]; if (!t) return;
-  if (soopId(t.url)) { open(t.url, '_blank', 'noopener'); return; }
   if (isPlayingTrack(key, t.url)) { lpStop(); paintTrackBtns(); return; }
   if (PLQ.key === key && musSrc() === t.url) { lpStart(); paintTrackBtns(); return; }
   PLQ.key = key; musPlay(i); const src = $('#lpSrc'); if (src) src.textContent = srcLabel(); paintTrackBtns();
