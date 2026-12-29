@@ -265,6 +265,9 @@ body.admin #adminDoor{display:none}
 .adm{display:none}
 body.admin .adm{display:inline-flex}
 body:not(.admin) .adm{display:none!important}
+/* 매니저: 일정·멤버 정보·플레이리스트 버튼만 보인다 */
+body.mgr .adm:not(.mok){display:none!important}
+body.mgr #decoBtn,body.mgr #statBtn,body.mgr #cakeBtn{display:none}
 button,.tab,.eb{text-align:center}
 a.btn{text-decoration:none;color:inherit}
 a.btn.pri{color:#171426}
@@ -1401,6 +1404,7 @@ function applyOps(st, ops){
     if (c === 'members') { const L = st.members = st.members || []; const i = L.findIndex(x => x.id === id); if (i >= 0) L[i] = {...L[i], ...data}; continue; }
     if (c === 'album') { const L = ch.album = Array.isArray(ch.album) ? ch.album : []; const i = L.findIndex(x => x.id === id); if (op === 'del') { if (i >= 0) L.splice(i, 1); } else if (i >= 0) L[i] = {...data}; else L.push({...data}); continue; }
     if (c === 'postcard') { ch.postcard = op === 'del' ? {} : {...data}; continue; }
+    if (c === 'lplist') { ch.lp = {...(ch.lp || {}), list: Array.isArray(data.list) ? data.list : [], on: !!data.on}; continue; }
     if (c === 'mlp') { ch.mlp = ch.mlp && typeof ch.mlp === 'object' ? ch.mlp : {}; if (op === 'del' || !(data && Array.isArray(data.list) && data.list.length)) delete ch.mlp[id]; else ch.mlp[id] = data.list; continue; }
     if (c === 'icons') { ch.icons = ch.icons || {}; if (op === 'del' || !(data && data.url)) delete ch.icons[id]; else ch.icons[id] = data.url; continue; }
     if (c === 'yt') { ch.yt = ch.yt || {}; if (op === 'del' || !(data && data.url)) delete ch.yt[id]; else ch.yt[id] = data.url; continue; }
@@ -1504,27 +1508,33 @@ async function write(fn, okMsg){
 // 비밀번호는 화면에서 관리 메뉴를 여는 용도. 실제 저장은 아티팩트 편집 권한(Owner·Editor)이 있어야만 된다.
 const PW_HASH = '';
 const ADMIN = {on: false};
+// 로그인 역할: 관리자(전체) · 매니저(일정·멤버 정보·플레이리스트만). 실제 권한은 서버가 비밀번호로 다시 확인한다.
+const ROLE = {mgr: false};
+try { ROLE.mgr = sessionStorage.getItem('wd-role') === 'manager'; } catch (e) {}
+const can = area => ADMIN.on && (!ROLE.mgr || ['calendar', 'member', 'playlist'].includes(area));
 try { ADMIN.on = sessionStorage.getItem('wd-admin') === '1'; } catch (e) {}
 if (REST && !PASS) ADMIN.on = false;
-function paintAdmin(){ document.body.classList.toggle('admin', ADMIN.on); $('#adminPill').classList.toggle('on', ADMIN.on); }
+function paintAdmin(){ document.body.classList.toggle('admin', ADMIN.on); document.body.classList.toggle('mgr', ADMIN.on && ROLE.mgr); $('#adminPill').classList.toggle('on', ADMIN.on); $('#adminPill span').textContent = ROLE.mgr ? '매니저 모드' : '관리자 모드'; }
 async function sha(s){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 $('#adminDoor').addEventListener('click', () => {
   if (ADMIN.on) return;
-  openModal(`<h2>관리자 로그인</h2><label class="fld">비밀번호<input id="pw" type="password" autocomplete="current-password"></label><p class="err" id="pwErr"></p><div class="acts"><button type="button" class="btn" data-close>취소</button><button class="btn pri">들어가기</button></div>`, async () => {
+  openModal(`<h2>로그인</h2><p class="note" style="margin:-4px 0 12px">관리자 또는 매니저 비밀번호를 넣어 주세요.</p><label class="fld">비밀번호<input id="pw" type="password" autocomplete="current-password"></label><p class="err" id="pwErr"></p><div class="acts"><button type="button" class="btn" data-close>취소</button><button class="btn pri">들어가기</button></div>`, async () => {
     const pw = $('#pw').value;
     if (REST) {
       PASS = pw;
-      try { await api('POST', '/api/auth'); }
-      catch (e) { PASS = ''; $('#pwErr').textContent = e.status === 401 ? '비밀번호가 맞지 않아요.' : '로그인하지 못했어요. 잠시 후 다시 해 주세요.'; $('#pw').select(); return false; }
-      try { sessionStorage.setItem('wd-pass', pw); } catch (e) {}
+      let who;
+      try { who = await api('POST', '/api/auth'); }
+      catch (e) { PASS = ''; $('#pwErr').textContent = e.status === 401 ? '비밀번호가 맞지 않아요.' : e.status === 429 ? '비밀번호를 너무 많이 틀렸어요. 10분 뒤에 다시 해 주세요.' : '로그인하지 못했어요. 잠시 후 다시 해 주세요.'; $('#pw').select(); return false; }
+      ROLE.mgr = who && who.role === 'manager';
+      try { sessionStorage.setItem('wd-pass', pw); sessionStorage.setItem('wd-role', ROLE.mgr ? 'manager' : 'admin'); } catch (e) {}
     } else if (await sha(pw) !== PW_HASH) { $('#pwErr').textContent = '비밀번호가 맞지 않아요.'; $('#pw').select(); return false; }
     ADMIN.on = true; try { sessionStorage.setItem('wd-admin', '1'); } catch (e) {}
-    paintAdmin(); refresh('all'); toast('관리자 모드로 들어왔어요.');
+    paintAdmin(); refresh('all'); toast(ROLE.mgr ? '매니저 모드로 들어왔어요. 일정·멤버 정보·플레이리스트를 고칠 수 있어요.' : '관리자 모드로 들어왔어요.');
     if (REST) loadState();
   });
   setTimeout(() => { const p = $('#pw'); if (p) p.focus(); }, 30);
 });
-$('#adminOut').addEventListener('click', () => { ADMIN.on = false; PASS = ''; try { sessionStorage.removeItem('wd-admin'); sessionStorage.removeItem('wd-pass'); } catch (e) {} paintAdmin(); refresh('all'); cakeForce = false; updateCake(); toast('관리자 모드를 나왔어요.'); });
+$('#adminOut').addEventListener('click', () => { ADMIN.on = false; ROLE.mgr = false; PASS = ''; try { sessionStorage.removeItem('wd-admin'); sessionStorage.removeItem('wd-pass'); sessionStorage.removeItem('wd-role'); } catch (e) {} paintAdmin(); refresh('all'); cakeForce = false; updateCake(); toast('관리자 모드를 나왔어요.'); });
 $('#decoBtn').addEventListener('click', () => decoForm());
 /* ===== 통계 (2027-01-01부터 기록: 방문자 · 게임 플레이 · 생일 편지 작성자) ===== */
 const STAT_START = '2027-01-01';
@@ -1914,7 +1924,7 @@ function paintBell(){ const b = $('#nbell'); if (!b) return; const t = bellTarge
 $('#nbell').addEventListener('click', () => { const t = bellTarget(); if (!t) return; CH.focus = t.id;
   if (current === 'channels' && $('#chBody')) { if (CH.tab === 'notice') CH.paint(); else CH.go('notice'); } else { CH.tab = 'notice'; go('channels'); } });
 function noticeForm(n){
-  if (!ADMIN.on) return;
+  if (!can('notice')) return;
   openModal(`<h2>${n ? '공지 수정' : '공지 쓰기'}</h2>
     <label class="fld">제목<input id="nTitle" maxlength="60" value="${esc(n ? n.title : '')}"></label>
     <label class="fld">내용<textarea id="nBody" rows="8" maxlength="2000" placeholder="사이트 업데이트, 이벤트 안내 등을 적어 주세요. 링크(https://…)는 눌러서 열 수 있게 바뀌어요.">${esc(n ? n.body || '' : '')}</textarea></label>
@@ -1961,7 +1971,7 @@ function openProfile(id){
     <div class="phero"><div class="ppic">${(m.wide || m.photo) && /^https:\/\//.test(m.wide || m.photo) ? `<img src="${esc(m.wide || m.photo)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc(m.name.slice(0, 1))}</span>`}${tw}</div>${m.say ? `<p class="psay">${esc(m.say)}</p>` : ''}</div>
     <div class="pinfo2"><h2 class="pname">${esc(m.name)}</h2>${m.nick ? `<p class="pnick">${esc(m.nick)}</p>` : ''}
       ${rows.length ? `<dl class="pfacts">${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>` : ''}${mascot && m.about ? `<p class="pabout">${esc(m.about)}</p>` : ''}
-      <div class="plinks">${!mascot && m.soop ? `<a class="btn pri" href="https://www.sooplive.co.kr/station/${encodeURIComponent(m.soop)}" target="_blank" rel="noopener">SOOP 방송국</a>` : ''}${(mascot ? [] : linkSort(chOf(m))).map(c => `<a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.label || '채널')}</a>`).join('')}<button class="btn adm" data-medit="${esc(m.id)}">정보 수정</button></div></div>
+      <div class="plinks">${!mascot && m.soop ? `<a class="btn pri" href="https://www.sooplive.co.kr/station/${encodeURIComponent(m.soop)}" target="_blank" rel="noopener">SOOP 방송국</a>` : ''}${(mascot ? [] : linkSort(chOf(m))).map(c => `<a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.label || '채널')}</a>`).join('')}<button class="btn adm mok" data-medit="${esc(m.id)}">정보 수정</button></div></div>
     <div class="pnav"><button class="btn" data-pgo="${prev.id}">‹ ${esc(prev.name)}</button><button class="btn" data-pgo="${next.id}">${esc(next.name)} ›</button></div>${fans}</div>`;
   $('#prof').classList.add('on');
   $('#prof').querySelectorAll('[data-pgo]').forEach(b => b.onclick = () => openProfile(b.dataset.pgo));
@@ -2153,7 +2163,7 @@ function memberForm(m){
 }
 // 방송국 바로가기 아이콘(관리자)
 function iconForm(key, label){
-  if (!ADMIN.on) return;
+  if (!can('icon')) return;
   openModal(`<h2>${esc(label)} 아이콘</h2>${imgField('imIcon', '아이콘 이미지 (정사각형 추천)', D.icons[key], '1/1')}
     ${D.icons[key] ? '<label class="chk"><input type="checkbox" id="icDel">아이콘 지우기 (글자로 돌아가요)</label>' : ''}
     <p class="err" id="icErr"></p><div class="acts"><button type="button" class="btn" data-close>취소</button><button class="btn pri" id="icSave">저장</button></div>`, async () => {
@@ -2177,7 +2187,7 @@ function openPostcard(){
   const ed = $('#pcEdit'); if (ed) ed.onclick = () => postcardForm();
 }
 function postcardForm(){
-  if (!ADMIN.on) return;
+  if (!can('postcard')) return;
   const pc = D.postcard || {};
   openModal(`<h2>엽서 수정</h2><label class="fld">엽서에 적을 한 문장<textarea id="pcText" rows="2" maxlength="100">${esc(pc.text || '')}</textarea></label>
     ${imgField('imPost', '엽서 이미지 (비워 두면 기본 엽서)', pc.img, '1527/956')}
@@ -2225,7 +2235,7 @@ function albBlock(a){
     <label class="fld">설명<textarea class="aDesc" rows="2" maxlength="200" placeholder="언제, 어떤 순간인지 적어 주세요">${esc(a ? a.desc || '' : '')}</textarea></label></fieldset>`;
 }
 function albumForm(a){
-  if (!ADMIN.on) return;
+  if (!can('album')) return;
   ALB_N = 0;
   openModal(`<h2>${a ? '사진 수정' : '사진 추가'}</h2><div id="ablks">${albBlock(a)}</div>
     ${a ? '' : `<div class="aadd"><button type="button" class="btn" id="ablkAdd">+ 사진 한 장 더</button><label class="btn" style="cursor:pointer">여러 장 한꺼번에 고르기<input type="file" id="aMany" accept="image/*" multiple hidden></label></div>`}
@@ -2316,7 +2326,7 @@ const CAL = {
     const s = this.week, e = addDays(s, 6), today = kstToday(), dates = [...Array(7)].map((_, i) => addDays(s, i));
     const wn = Math.ceil((+s.slice(8) + mdow(s.slice(0, 8) + '01')) / 7);
     // 기간 일정: 그 주의 첫 날부터 이어지는 막대
-    $('#wk').innerHTML = `<div class="sec"><h2>WEEK<small>${+s.slice(5, 7)}월 ${wn}주차 · ${short(s)} – ${short(e)}</small></h2><div class="nav"><button data-w="-7" aria-label="지난주"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button data-w="0">이번 주</button><button data-w="7" aria-label="다음 주"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="add adm" data-new="${today}">+ 일정</button></div></div>
+    $('#wk').innerHTML = `<div class="sec"><h2>WEEK<small>${+s.slice(5, 7)}월 ${wn}주차 · ${short(s)} – ${short(e)}</small></h2><div class="nav"><button data-w="-7" aria-label="지난주"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button data-w="0">이번 주</button><button data-w="7" aria-label="다음 주"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="add adm mok" data-new="${today}">+ 일정</button></div></div>
       <div class="week">${dates.map((d, di) => { const w = dowOf(d), hol = HOL[d]; return `<div style="--o:${di * 2 + 1}" class="wh${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}${hol ? ' hol' : ''}${d === today ? ' today' : ''}" data-day="${d}"><span>${'일월화수목금토'[w]}</span><span class="d">${+d.slice(8)}</span>${hol ? `<span class="h">${hol}</span>` : ''}</div>`; }).join('')}
       ${dates.map((d, di) => { const list = eventsOn(d), show = list.length > 3 ? 3 : list.length;
         return `<div class="wd${d === today ? ' today' : ''}" style="--o:${di * 2 + 2}">${list.slice(0, show).map(ev => this.item(ev)).join('')}${list.length > show ? `<button type="button" class="more" data-pop="${d}">+${list.length - show}</button>` : ''}</div>`; }).join('')}</div>`;
@@ -2355,9 +2365,9 @@ const CAL = {
   },
   dayHTML(d){
     const list = eventsOn(d), hol = HOL[d];
-    return `<h3>${+d.slice(5, 7)}월 ${+d.slice(8)}일 (${'일월화수목금토'[dowOf(d)]})${hol ? ` <small style="color:#d24a2a">${hol}</small>` : ''}<button class="btn adm" style="margin-left:auto;min-height:36px" data-new="${d}">+ 이 날 일정</button></h3>
+    return `<h3>${+d.slice(5, 7)}월 ${+d.slice(8)}일 (${'일월화수목금토'[dowOf(d)]})${hol ? ` <small style="color:#d24a2a">${hol}</small>` : ''}<button class="btn adm mok" style="margin-left:auto;min-height:36px" data-new="${d}">+ 이 날 일정</button></h3>
       ${list.length ? `<ul>${list.map(ev => { const w = (ev.with || []).map(id => member(id)?.name).filter(Boolean);
-        return `<li style="--c:${colorOf(ev)}"><time>${ev.allDay || !ev.time ? '하루 종일' : esc(ev.time)}</time><strong>${esc(labelOf(ev))}</strong>${(ev.end || ev.start) !== ev.start ? `<span class="nt">${short(ev.start)} ~ ${short(ev.end)}</span>` : ''}${w.length ? `<span class="w">함께: ${esc(w.join(', '))}</span>` : ''}${ev.note ? `<span class="nt">${esc(ev.note)}</span>` : ''}${ev.series ? '<span class="nt">매주 반복</span>' : ''}${ev.items ? `<span class="nt adm" style="gap:6px;flex-wrap:wrap">${ev.items.map(x => `<button class="eb" style="grid-column:auto" data-edit="${esc(x.id)}">${esc(member(x.category)?.name || '')} 수정</button>`).join('')}</span>` : ''}${!ev.virtual ? `<button class="eb adm" data-edit="${esc(ev.id)}">수정</button>` : ''}</li>`; }).join('')}</ul>` : '<p class="note" style="opacity:.7">이 날은 일정이 없어요.</p>'}`;
+        return `<li style="--c:${colorOf(ev)}"><time>${ev.allDay || !ev.time ? '하루 종일' : esc(ev.time)}</time><strong>${esc(labelOf(ev))}</strong>${(ev.end || ev.start) !== ev.start ? `<span class="nt">${short(ev.start)} ~ ${short(ev.end)}</span>` : ''}${w.length ? `<span class="w">함께: ${esc(w.join(', '))}</span>` : ''}${ev.note ? `<span class="nt">${esc(ev.note)}</span>` : ''}${ev.series ? '<span class="nt">매주 반복</span>' : ''}${ev.items ? `<span class="nt adm mok" style="gap:6px;flex-wrap:wrap">${ev.items.map(x => `<button class="eb" style="grid-column:auto" data-edit="${esc(x.id)}">${esc(member(x.category)?.name || '')} 수정</button>`).join('')}</span>` : ''}${!ev.virtual ? `<button class="eb adm mok" data-edit="${esc(ev.id)}">수정</button>` : ''}</li>`; }).join('')}</ul>` : '<p class="note" style="opacity:.7">이 날은 일정이 없어요.</p>'}`;
   },
   paintDetail(){ $('#dt').innerHTML = this.dayHTML(this.sel); this.bind($('#dt')); },
   // 하루 일정 전체를 팝업으로
@@ -2875,7 +2885,7 @@ function lpFill(){
   } else {
     const id = LPV.open, info = recInfo(id), list = recList(id), mine = myList().map(t => t.url);
     inn.innerHTML = `<div class="lph" style="--mc:${info.color}"><span class="rdisc"></span><div><h3>${esc(info.name)}의 LP</h3><p>${list.length}곡 · <b>+</b>를 누르면 나의 플레이리스트에 담겨요</p></div>
-      <div class="lpha"><button type="button" class="btn adm" id="recEdit">곡 편집</button>${list.length ? `<button type="button" class="btn" id="recAll"${list.every(t => mine.includes(t.url)) ? ' disabled' : ''}>전부 담기</button>` : ''}<button type="button" class="lpx" data-lpclose aria-label="목록 닫기">×</button></div></div>
+      <div class="lpha"><button type="button" class="btn adm mok" id="recEdit">곡 편집</button>${list.length ? `<button type="button" class="btn" id="recAll"${list.every(t => mine.includes(t.url)) ? ' disabled' : ''}>전부 담기</button>` : ''}<button type="button" class="lpx" data-lpclose aria-label="목록 닫기">×</button></div></div>
       <ul class="tlist">${list.length ? list.map((t, i) => { const has = mine.includes(t.url); return `<li>${trackLi(t, i, `${tplay(id, t, i)}<button type="button" class="padd${has ? ' done' : ''}" data-padd="${i}" aria-label="${esc(trackTitle(t, i))} ${has ? '담음' : '나의 플레이리스트에 담기'}"${has ? ' disabled' : ''}>${has ? '✓' : '+'}</button>`)}</li>`; }).join('') : `<li class="none">아직 담긴 곡이 없어요${ADMIN.on ? ' · "곡 편집"으로 추가해 주세요' : ''}</li>`}</ul><p class="soopnote"><span class="soopb2">SOOP</span> SOOP 영상은 광고 때문에 플레이리스트에서 자동 재생되지 않아요. 곡 옆 <b>↗</b> 링크를 눌러 SOOP에서 들어 주세요.</p>`;
     inn.querySelectorAll('[data-padd]').forEach(b => b.onclick = () => { const t = recList(id)[+b.dataset.padd]; if (!t) return; const m = myList(); if (!m.some(x => x.url === t.url)) { m.push({title: t.title || YTT[ytId(t.url)] || '', url: t.url}); setMine(m); toast('나의 플레이리스트에 담았어요.'); } });
     const all = $('#recAll'); if (all) all.onclick = () => { const m = myList(); recList(id).forEach(t => { if (!m.some(x => x.url === t.url)) m.push({title: t.title || YTT[ytId(t.url)] || '', url: t.url}); }); setMine(m); toast('전부 담았어요.'); };
@@ -2905,9 +2915,9 @@ function playlistForm(){
   if (!ADMIN.on) return;
   const row = (t, i) => `<div class="plrow"><b class="drag2" title="끌어서 순서 바꾸기">${i + 1}</b><input class="pT" maxlength="60" placeholder="곡 제목" value="${esc(t ? t.title || '' : '')}"><input class="pU" type="url" placeholder="https://www.youtube.com/watch?v=… 또는 https://….mp3" value="${esc(t ? t.url || '' : '')}"><button type="button" class="btn ex" aria-label="이 곡 빼기">×</button></div>`;
   openModal(`<h2>플레이리스트 수정</h2>
-    <label class="chk"><input type="checkbox" id="lpOn"${D.lp.on ? ' checked' : ''}>선반 위 레코드 보이기 (누르면 플레이리스트 창이 열려요)</label>
+    <label class="chk"${ROLE.mgr ? ' hidden' : ''}><input type="checkbox" id="lpOn"${D.lp.on ? ' checked' : ''}>선반 위 레코드 보이기 (누르면 플레이리스트 창이 열려요)</label>
     <div class="fld" style="margin-bottom:6px">플레이리스트 <span class="note" style="font-weight:500">(유튜브 링크나 음원 파일 주소 · 사이트 BGM으로 위에서부터 차례로 재생돼요)</span></div>
-    <div class="plrows" id="plRows">${plist().map(row).join('')}</div>
+    <div class="plrows" id="plRows">${recList('wd').map(row).join('')}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><button type="button" class="btn" id="plAdd">+ 곡 추가</button><label class="btn" style="cursor:pointer">음원 파일 올려서 추가<input type="file" id="plFile" accept="audio/*,video/mp4" hidden></label></div>
     <p class="err" id="lpErr"></p><div class="acts"><button type="button" class="btn" data-close>취소</button><button class="btn pri" id="lpSave">저장</button></div>`, async () => {
     const list = [...document.querySelectorAll('#plRows .plrow')].map(r => ({title: r.querySelector('.pT').value.trim(), url: r.querySelector('.pU').value.trim()})).filter(t => t.title || t.url);
@@ -2917,7 +2927,8 @@ function playlistForm(){
     list.forEach(t => { if (!t.title) t.title = metaTitle(t.url); });
     D.lp = {...D.lp, on: $('#lpOn').checked, list, url: '', title: '', id: ''}; D.bgm = ''; D.bgmTitle = '';
     const ni = plist().findIndex(t => t.url === curUrl); MUS.i = ni >= 0 ? ni : 0;
-    const ok = await write(d => d.doc('settings/site').set(SITE()), '저장했어요.');
+    // 원더독 LP 목록(과 선반 레코드 표시)만 저장한다 — 사이트 설정은 건드리지 않음
+    const ok = await write(d => d.doc('lplist/main').set({list, on: D.lp.on}), '저장했어요.');
     sndSync(); paintSound(); paintLP(); if (current === 'lp') PAGES.lp($('#pin'));
     return ok;
   });

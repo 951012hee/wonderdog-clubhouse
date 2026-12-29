@@ -14,7 +14,24 @@ async function redis(cmds){
   const out = await r.json();
   return out.map(x => { if (x.error) throw new Error(x.error); return x.result; });
 }
-const isAdmin = req => { const h = req.headers['x-admin-pass']; if (!h || !PASS) return false; try { return decodeURIComponent(h) === PASS; } catch (e) { return false; } };
+const {roleOf} = require('./_lib/auth');
+// 매니저가 바꿀 수 있는 곳: 일정(events·recurring), 멤버 정보(members, 멤버 유튜브 ch.yt), 플레이리스트(ch.mlp·ch.lp·ch.bgm·ch.bgmTitle)
+// 그 밖의 값이 하나라도 달라지면 서버가 저장을 거절한다.
+const MGR_TOP = new Set(['events', 'recurring', 'members', 'rev', 'savedAt']);
+const MGR_CH = new Set(['mlp', 'lp', 'bgm', 'bgmTitle', 'yt']);
+const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x)) ? Object.keys(x).sort().reduce((o, kk) => { o[kk] = x[kk]; return o; }, {}) : x);
+function managerOk(cur, next){
+  const keys = o => Object.keys(o && typeof o === 'object' ? o : {});
+  for (const k of new Set([...keys(cur), ...keys(next)])) { if (MGR_TOP.has(k) || k === 'site') continue; if (canon(cur[k]) !== canon(next[k])) return 'top:' + k; }
+  const cs = cur.site || {}, ns = next.site || {};
+  for (const k of new Set([...keys(cs), ...keys(ns)])) { if (k === 'ch') continue; if (canon(cs[k]) !== canon(ns[k])) return 'site:' + k; }
+  const cc = cs.ch || {}, nc = ns.ch || {};
+  for (const k of new Set([...keys(cc), ...keys(nc)])) { if (MGR_CH.has(k)) continue; if (canon(cc[k]) !== canon(nc[k])) return 'ch:' + k; }
+  // 멤버를 새로 만들거나 지우는 것은 관리자만
+  const ids = L => (Array.isArray(L) ? L : []).map(m => m && m.id).sort().join(',');
+  if (ids(cur.members) !== ids(next.members)) return 'members:list';
+  return '';
+}
 async function readBody(req){ if (req.body && typeof req.body === 'object') return req.body; if (typeof req.body === 'string') return JSON.parse(req.body); let s = ''; for await (const c of req) s += c; return JSON.parse(s || '{}'); }
 function send(res, code, obj){ res.statusCode = code; res.setHeader('content-type', 'application/json; charset=utf-8'); res.setHeader('cache-control', 'no-store'); res.end(JSON.stringify(obj)); }
 
@@ -59,12 +76,16 @@ module.exports = async (req, res) => {
       return send(res, 200, r.ok ? await r.json() : {rev: 0});
     }
     if (req.method === 'PUT') {
-      if (!isAdmin(req)) return send(res, 401, {error: 'unauthorized'});
+      const role = await roleOf(req);
+      if (role === 'locked') return send(res, 429, {error: '비밀번호를 너무 많이 틀렸어요. 10분 뒤에 다시 해 주세요.'});
+      if (role !== 'admin' && role !== 'manager') return send(res, 401, {error: 'unauthorized'});
       const body = await readBody(req);
       if (!body || typeof body.state !== 'object') return send(res, 400, {error: 'bad body'});
       const cur = await current();
       if (!cur) return send(res, 503, {error: '데이터를 아직 옮기지 못해서 저장할 수 없어요'});
       if ((body.rev || 0) !== (cur.rev || 0)) return send(res, 409, {error: 'conflict', state: cur});
+      if (JSON.stringify(body.state).length > 900000) return send(res, 413, {error: 'too big'});
+      if (role === 'manager') { const bad = managerOk(cur, body.state); if (bad) return send(res, 403, {error: '매니저는 일정·멤버 정보·플레이리스트만 바꿀 수 있어요.', where: bad}); }
       const next = {...body.state, rev: (cur.rev || 0) + 1, savedAt: Date.now()};
       const txt = JSON.stringify(next);
       await redis([['SET', KEY, txt], ['LPUSH', HIST, txt], ['LTRIM', HIST, 0, KEEP - 1]]);

@@ -14,7 +14,7 @@ async function redis(cmds){
 const kst = () => new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Seoul'}).format(new Date());
 async function body(req){ if (req.body && typeof req.body === 'object') return req.body; if (typeof req.body === 'string') return JSON.parse(req.body || '{}'); let s = ''; for await (const c of req) s += c; return JSON.parse(s || '{}'); }
 function send(res, code, obj){ res.statusCode = code; res.setHeader('content-type', 'application/json; charset=utf-8'); res.setHeader('cache-control', 'no-store'); res.end(JSON.stringify(obj)); }
-const isAdmin = req => { const h = req.headers['x-admin-pass']; if (!h || !PASS) return false; try { return decodeURIComponent(h) === PASS; } catch { return false; } };
+const {roleOf} = require('./_lib/auth');
 
 module.exports = async (req, res) => {
   if (!R_URL || !R_TOKEN) return send(res, 503, {error: 'no storage'});
@@ -30,7 +30,7 @@ module.exports = async (req, res) => {
       else return send(res, 400, {error: 'bad type'});
       await redis(cmds); return send(res, 200, {ok: true});
     }
-    if (!isAdmin(req)) return send(res, 401, {error: 'admin only'});
+    if ((await roleOf(req)) !== 'admin') return send(res, 401, {error: 'admin only'});
     const y = /^\d{4}$/.test((req.query && req.query.y) || '') ? req.query.y : kst().slice(0, 4);
     const months = [...Array(12)].map((_, i) => y + '-' + String(i + 1).padStart(2, '0'));
     const cmds = [['PFCOUNT', 'wd:st:v:' + y], ['GET', 'wd:st:vc:' + y], ['PFCOUNT', 'wd:st:l:' + y], ['PFCOUNT', 'wd:st:gp:' + y],
