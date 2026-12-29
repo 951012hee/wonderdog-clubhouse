@@ -199,8 +199,15 @@ body.admin #adminDoor{display:none}
 .pctl{display:flex;gap:8px;flex-wrap:wrap}
 .pctl .btn:not(.pri){color:var(--ivory);border-color:rgba(255,245,232,.3)}
 #ytbgm{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none;overflow:hidden}
-#soopbgm{position:fixed;left:0;bottom:0;width:320px;height:180px;opacity:.01;pointer-events:none;overflow:hidden;z-index:-1}
-#soopbgm iframe{width:320px;height:180px;border:0}
+#soopbgm{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:76px;z-index:70;width:min(340px,calc(100vw - 32px));display:none;border-radius:14px;overflow:hidden;background:#171426;box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.08)}
+#soopbgm.on{display:block;animation:pFade .35s ease}
+#soopbgm .smh{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;color:#fff;font-size:13px}
+#soopbgm .smh b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#soopbgm .smb{flex:none;padding:1px 6px;border-radius:4px;background:#2b6cf6;font:800 10px/1.5 sans-serif}
+#soopbgm button{flex:none;height:30px;padding:0 10px;border:0;border-radius:15px;background:rgba(255,255,255,.12);color:#fff;font:700 12px/1 var(--sans);cursor:pointer}
+#soopbgm button[data-sclose]{width:30px;padding:0;font-size:18px}
+#soopbgm iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
+#soopbgm .smn{margin:0;padding:6px 12px 8px;font-size:11px;color:rgba(255,255,255,.6)}
 #ytbgm iframe{width:200px;height:120px;border:0}
 .who label{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:14px;border:1px solid rgba(42,34,56,.2);font-size:13px;font-weight:600;cursor:pointer}
 .who input{accent-color:var(--orange)}
@@ -1218,34 +1225,32 @@ function musEnsure(){
     return;
   }
   if (MUS.el) { MUS.el.pause(); MUS.el = null; }
-  soopStop(true);
+  soopStop();
   if (MUS.yt) { try { MUS.yt.destroy(); } catch (e) {} MUS.yt = null; }
   MUS.ytReady = false; MUS.playing = false; MUS.ytTitle = ''; const host = $('#ytbgm'); if (host) host.innerHTML = '';
   MUS.src = src; MUS.kind = !src ? '' : ytId(src) ? 'yt' : soopId(src) ? 'soop' : 'audio'; MUS.soopPos = 0;
-  if (MUS.kind === 'soop') ytTitles([src]);
+  if (MUS.kind === 'soop') ytTitles([src]).then(ch => { if (ch && MUS.soopOn) { const b = document.querySelector('#soopbgm .smh b'); if (b) b.textContent = metaTitle(MUS.src) || 'SOOP 영상'; } });
   if (MUS.kind === 'audio') { const a = MUS.el = new Audio(src); a.loop = false; a.preload = 'auto';
     a.onplay = () => { MUS.playing = true; paintPlayer(); }; a.onpause = () => { MUS.playing = false; paintPlayer(); };
     a.onended = () => { if (plist().length > 1) musNext(1); else { a.currentTime = 0; a.play().catch(() => {}); } }; a.onerror = () => { if (plist().length > 1) setTimeout(() => musNext(1), 800); }; }
   if (MUS.kind === 'yt') ytLoad(ytId(src));
 }
-// SOOP 다시보기: SOOP 플레이어를 보이지 않게 띄워 소리만 재생한다.
-// 일시정지하면 들은 위치를 기억했다가 그 위치부터 다시 재생, 영상 길이가 끝나면 다음 곡으로.
+// SOOP 다시보기: SOOP은 소리만 따로 재생할 수 없고 영상 앞에 광고가 붙어서, 화면 왼쪽 아래에 작은 SOOP 플레이어 창을 띄워 재생한다.
+// SOOP 플레이어는 끝났다는 신호를 주지 않아서 자동으로 다음 곡으로 넘어가지 않는다 → 창의 '다음 곡'으로 넘긴다.
 function soopStart(){
   const id = soopId(MUS.src); if (!id) return; soopStop();
-  let host = $('#soopbgm'); if (!host) { host = document.createElement('div'); host.id = 'soopbgm'; host.setAttribute('aria-hidden', 'true'); document.body.appendChild(host); }
-  const at = Math.floor(MUS.soopPos || 0), f = document.createElement('iframe');
-  f.src = `https://vod.sooplive.co.kr/player/${id}/embed?showChat=false&autoPlay=true&mutePlay=false${at > 2 ? '&change_second=' + at : ''}`;
-  f.allow = 'autoplay; fullscreen'; f.title = '배경 음악(SOOP)'; f.tabIndex = -1; host.appendChild(f);
-  MUS.soopOn = true; MUS.playing = true; MUS.soopT0 = Date.now();
-  const dur = (SOOPI[id] || {}).d || 0;
-  if (dur > 0) MUS.soopTimer = setTimeout(() => { if (soopId(MUS.src) !== id) return; MUS.soopPos = 0; if (plist().length > 1) musNext(1); else { soopStop(true); soopStart(); } }, Math.max(1000, (dur - at + 3) * 1000));
-  paintPlayer();
+  let host = $('#soopbgm'); if (!host) { host = document.createElement('div'); host.id = 'soopbgm'; document.body.appendChild(host); }
+  const t = curTrack() || {}, many = plist().length > 1;
+  host.innerHTML = `<div class="smh"><span class="smb">SOOP</span><b>${esc(t.title || metaTitle(MUS.src) || 'SOOP 영상')}</b>${many ? '<button type="button" data-snext aria-label="다음 곡">다음 곡 ›</button>' : ''}<button type="button" data-sclose aria-label="SOOP 재생 닫기">×</button></div>
+    <iframe src="https://vod.sooplive.co.kr/player/${id}/embed?showChat=false&autoPlay=true&mutePlay=false" allow="autoplay; fullscreen" title="SOOP 다시보기 재생"></iframe>
+    <p class="smn">광고가 먼저 나올 수 있어요 · 소리가 안 나면 화면을 한 번 눌러 주세요</p>`;
+  host.classList.add('on');
+  host.querySelector('[data-sclose]').onclick = () => { MUS.paused = true; sndSync(); paintSound(); paintPlayer(); };
+  const nx = host.querySelector('[data-snext]'); if (nx) nx.onclick = () => musNext(1);
+  MUS.soopOn = true; MUS.playing = true; paintPlayer();
 }
-function soopStop(reset){
-  if (MUS.soopOn && !reset) MUS.soopPos = (MUS.soopPos || 0) + (Date.now() - (MUS.soopT0 || Date.now())) / 1000;
-  if (reset) MUS.soopPos = 0;
-  clearTimeout(MUS.soopTimer); MUS.soopTimer = 0;
-  const host = $('#soopbgm'); if (host) host.innerHTML = '';
+function soopStop(){
+  const host = $('#soopbgm'); if (host) { host.innerHTML = ''; host.classList.remove('on'); }
   if (MUS.soopOn) { MUS.soopOn = false; if (MUS.kind === 'soop') MUS.playing = false; }
 }
 function ytLoad(id){
