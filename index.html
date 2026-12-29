@@ -698,7 +698,12 @@ a.btn.pri{color:#171426}
 .ptog svg{width:22px;height:22px;fill:currentColor}
 .ptog:hover{background:rgba(42,34,56,.07);transform:scale(1.08)}
 .ptog.on{color:#ff7a2e}
-.tlist li.playing .ptt{color:#c4501f}.pdel:hover{background:#ffd9d2;color:#c43b2a}
+.tlist li.playing .ptt{color:#c4501f}
+a.ptog{color:#2b6cf6;text-decoration:none}
+a.ptog svg{fill:none}
+.tlist li:has(a.soopl) .ptt{opacity:.75}
+.soopnote{margin:12px 2px 0;font-size:13px;line-height:1.5;opacity:.75}
+.soopb2{display:inline-block;padding:1px 6px;margin-right:4px;border-radius:4px;background:#2b6cf6;color:#fff;font:800 10px/1.5 sans-serif;vertical-align:1px}.pdel:hover{background:#ffd9d2;color:#c43b2a}
 .pplay{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .pplay.on .ptt{color:#c4501f}
 .tlist .drag{flex:none;display:grid;place-items:center;width:28px;height:44px;border-radius:8px;opacity:.45;font-size:18px;cursor:grab;touch-action:none;user-select:none}
@@ -1206,9 +1211,9 @@ async function ytTitles(list){
 const metaTitle = u => YTT[ytId(u)] || (SOOPI[soopId(u)] || {}).t || '';
 const trackTitle = (t, i) => t.title || metaTitle(t.url) || (ytId(t.url) || soopId(t.url) ? '제목 불러오는 중…' : decodeURIComponent((t.url.split(/[?#]/)[0].split('/').pop() || '곡 ' + (i + 1))).replace(/\.[a-z0-9]{2,4}$/i, ''));
 const trackThumb = t => { const id = ytId(t.url); if (id) return `https://i.ytimg.com/vi/${id}/mqdefault.jpg`; const s = SOOPI[soopId(t.url)]; return s && /^https:\/\//.test(s.th || '') ? s.th : ''; };
-const curTrack = () => { const L = plist(); if (!L.length) return null; if (MUS.i >= L.length) MUS.i = 0; return L[MUS.i]; };
-const musSrc = () => (curTrack() || {}).url || '';
-function musNext(step = 1){ const L = plist(); if (!L.length) return; MUS.i = (MUS.i + step + L.length) % L.length; MUS.paused = false; sndSync(); paintSound(); paintPlayer(); }
+const curTrack = () => musSrc() ? plist()[MUS.i] : null;
+const musSrc = () => { const L = plist(); if (!L.length) return ''; if (MUS.i >= L.length) MUS.i = 0; if (!playable(L[MUS.i])) { const k = [...Array(L.length).keys()].map(n => (MUS.i + n) % L.length).find(n => playable(L[n])); if (k == null) return ''; MUS.i = k; } return L[MUS.i].url; };
+function musNext(step = 1){ const L = plist(); if (!L.length) return; let n = 0; do { MUS.i = (MUS.i + step + L.length) % L.length; } while (!playable(L[MUS.i]) && ++n < L.length); MUS.paused = false; sndSync(); paintSound(); paintPlayer(); }
 function musPlay(i){ MUS.i = i; MUS.paused = false; if (SND.muted || !SND.vol) { SND.muted = false; if (!SND.vol) SND.vol = .5; paintSound(); } sndSync(); paintSound(); paintPlayer(); }
 function musTitle(){
   const c = curTrack() || {}; const t = c.title || metaTitle(c.url) || MUS.ytTitle; if (t) return t;
@@ -1216,7 +1221,9 @@ function musTitle(){
   try { return decodeURIComponent(u.split(/[?#]/)[0].split('/').pop()).replace(/\.[a-z0-9]{2,4}$/i, ''); } catch (e) { return 'BGM'; }
 }
 function musEnsure(){
-  const src = musSrc(); if (src === MUS.src) return;
+  { const L = plist(); if (L.length && !playable(L[MUS.i % L.length])) { const k = [...Array(L.length).keys()].map(n => (MUS.i + n) % L.length).find(n => playable(L[n])); if (k != null) MUS.i = k; } }
+  let src = musSrc(); if (soopId(src)) src = '';
+  if (src === MUS.src) return;
   // 유튜브 → 유튜브는 같은 플레이어에서 곡만 바꾼다(끝나면 다음 곡이 끊김 없이 자동 재생되도록)
   if (MUS.kind === 'yt' && ytId(src) && MUS.yt && MUS.ytReady) {
     MUS.src = src; MUS.ytTitle = ''; const id = ytId(src);
@@ -1228,31 +1235,15 @@ function musEnsure(){
   soopStop();
   if (MUS.yt) { try { MUS.yt.destroy(); } catch (e) {} MUS.yt = null; }
   MUS.ytReady = false; MUS.playing = false; MUS.ytTitle = ''; const host = $('#ytbgm'); if (host) host.innerHTML = '';
-  MUS.src = src; MUS.kind = !src ? '' : ytId(src) ? 'yt' : soopId(src) ? 'soop' : 'audio'; MUS.soopPos = 0;
-  if (MUS.kind === 'soop') ytTitles([src]).then(ch => { if (ch && MUS.soopOn) { const b = document.querySelector('#soopbgm .smh b'); if (b) b.textContent = metaTitle(MUS.src) || 'SOOP 영상'; } });
+  MUS.src = src; MUS.kind = !src ? '' : ytId(src) ? 'yt' : 'audio';
   if (MUS.kind === 'audio') { const a = MUS.el = new Audio(src); a.loop = false; a.preload = 'auto';
     a.onplay = () => { MUS.playing = true; paintPlayer(); }; a.onpause = () => { MUS.playing = false; paintPlayer(); };
     a.onended = () => { if (plist().length > 1) musNext(1); else { a.currentTime = 0; a.play().catch(() => {}); } }; a.onerror = () => { if (plist().length > 1) setTimeout(() => musNext(1), 800); }; }
   if (MUS.kind === 'yt') ytLoad(ytId(src));
 }
-// SOOP 다시보기: SOOP은 소리만 따로 재생할 수 없고 영상 앞에 광고가 붙어서, 화면 왼쪽 아래에 작은 SOOP 플레이어 창을 띄워 재생한다.
-// SOOP 플레이어는 끝났다는 신호를 주지 않아서 자동으로 다음 곡으로 넘어가지 않는다 → 창의 '다음 곡'으로 넘긴다.
-function soopStart(){
-  const id = soopId(MUS.src); if (!id) return; soopStop();
-  let host = $('#soopbgm'); if (!host) { host = document.createElement('div'); host.id = 'soopbgm'; document.body.appendChild(host); }
-  const t = curTrack() || {}, many = plist().length > 1;
-  host.innerHTML = `<div class="smh"><span class="smb">SOOP</span><b>${esc(t.title || metaTitle(MUS.src) || 'SOOP 영상')}</b>${many ? '<button type="button" data-snext aria-label="다음 곡">다음 곡 ›</button>' : ''}<button type="button" data-sclose aria-label="SOOP 재생 닫기">×</button></div>
-    <iframe src="https://vod.sooplive.co.kr/player/${id}/embed?showChat=false&autoPlay=true&mutePlay=false" allow="autoplay; fullscreen" title="SOOP 다시보기 재생"></iframe>
-    <p class="smn">광고가 먼저 나올 수 있어요 · 소리가 안 나면 화면을 한 번 눌러 주세요</p>`;
-  host.classList.add('on');
-  host.querySelector('[data-sclose]').onclick = () => { MUS.paused = true; sndSync(); paintSound(); paintPlayer(); };
-  const nx = host.querySelector('[data-snext]'); if (nx) nx.onclick = () => musNext(1);
-  MUS.soopOn = true; MUS.playing = true; paintPlayer();
-}
-function soopStop(){
-  const host = $('#soopbgm'); if (host) { host.innerHTML = ''; host.classList.remove('on'); }
-  if (MUS.soopOn) { MUS.soopOn = false; if (MUS.kind === 'soop') MUS.playing = false; }
-}
+// SOOP 다시보기는 광고가 먼저 나오고 끝 신호도 없어서 배경음으로 재생하지 않는다 → 재생 순서에서 건너뛴다.
+function soopStop(){ const host = $('#soopbgm'); if (host) { host.innerHTML = ''; host.classList.remove('on'); } MUS.soopOn = false; }
+const playable = t => t && !soopId(t.url);
 function ytLoad(id){
   let host = $('#ytbgm'); if (!host) { host = document.createElement('div'); host.id = 'ytbgm'; host.setAttribute('aria-hidden', 'true'); document.body.appendChild(host); }
   const f = document.createElement('iframe');
@@ -1275,7 +1266,6 @@ function sndSync(){
   musEnsure();
   const want = sndWant();
   if (MUS.kind === 'audio') { MUS.el.volume = SND.vol; if (want) { if (MUS.el.paused) MUS.el.play().catch(() => {}); } else if (!MUS.el.paused) MUS.el.pause(); }
-  else if (MUS.kind === 'soop') { if (want && !MUS.soopOn) soopStart(); else if (!want && MUS.soopOn) { soopStop(); paintPlayer(); } }
   else if (MUS.kind === 'yt' && MUS.ytReady) { try { MUS.yt.setVolume(Math.round(SND.vol * 100)); const st = MUS.yt.getPlayerState(); if (want) { if (st !== 1 && st !== 3) MUS.yt.playVideo(); } else if (st === 1 || st === 3) MUS.yt.pauseVideo(); } catch (e) {} }
 }
 function paintSound(){
@@ -2851,11 +2841,12 @@ const isPlayingTrack = (key, url) => PLQ.key === key && musSrc() === url && lpOn
 function paintTrackBtns(){ document.querySelectorAll('[data-tplay]').forEach(b => { const on = isPlayingTrack(b.dataset.key, b.dataset.url); b.innerHTML = on ? ICON_PAUSE : ICON_PLAY; b.classList.toggle('on', on); b.setAttribute('aria-label', on ? '일시정지' : '재생'); b.closest('li') && b.closest('li').classList.toggle('playing', PLQ.key === b.dataset.key && musSrc() === b.dataset.url); }); }
 function playFrom(key, i){
   const L = key ? recList(key) : myList(), t = L[i]; if (!t) return;
+  if (soopId(t.url)) { open(t.url, '_blank', 'noopener'); return; }
   if (isPlayingTrack(key, t.url)) { lpStop(); paintTrackBtns(); return; }
   if (PLQ.key === key && musSrc() === t.url) { lpStart(); paintTrackBtns(); return; }
   PLQ.key = key; musPlay(i); const src = $('#lpSrc'); if (src) src.textContent = srcLabel(); paintTrackBtns();
 }
-const tplay = (key, t, i) => `<button type="button" class="ptog" data-tplay="${i}" data-key="${esc(key)}" data-url="${esc(t.url)}" aria-label="재생">${ICON_PLAY}</button>`;
+const tplay = (key, t, i) => soopId(t.url) ? `<a class="ptog soopl" href="${esc(t.url)}" target="_blank" rel="noopener" aria-label="SOOP에서 듣기" title="SOOP에서 듣기"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : `<button type="button" class="ptog" data-tplay="${i}" data-key="${esc(key)}" data-url="${esc(t.url)}" aria-label="재생">${ICON_PLAY}</button>`;
 function trackLi(t, i, extra){ const th = trackThumb(t); return `<span class="pth">${th ? `<img src="${esc(th)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '♫'}${soopId(t.url) ? '<i class="soopb">SOOP</i>' : ''}</span><span class="ptt">${esc(trackTitle(t, i))}</span>${extra || ''}`; }
 // 수납함 아래에 곡 목록이 펼쳐진다: 멤버 LP(+로 담기) 또는 나의 플레이리스트(끌어서 순서 · ×로 빼기)
 const LPV = {open: ''};
@@ -2875,7 +2866,7 @@ function lpFill(){
   if (LPV.open === 'my') {
     const L = myList();
     inn.innerHTML = `<div class="lph"><span class="rdisc" style="--mc:#ff7a2e"></span><div><h3>나의 플레이리스트</h3><p>${L.length}곡 · 이 기기에 저장돼요 · ⠿를 끌어서 순서를 바꿔요</p></div><button type="button" class="lpx" data-lpclose aria-label="목록 닫기">×</button></div>
-      <ul class="tlist" id="myUl">${L.length ? L.map((t, i) => `<li data-url="${esc(t.url)}"><span class="drag" aria-label="끌어서 순서 바꾸기" title="끌어서 순서 바꾸기">⠿</span><button type="button" class="pplay" data-myplay="${i}">${trackLi(t, i)}</button>${tplay('', t, i)}<button type="button" class="pdel" data-mydel="${i}" aria-label="${esc(trackTitle(t, i))} 빼기">×</button></li>`).join('') : '<li class="none">아직 담은 곡이 없어요. 위의 LP판을 눌러 <b>+</b>로 담아 보세요.</li>'}</ul>`;
+      <ul class="tlist" id="myUl">${L.length ? L.map((t, i) => `<li data-url="${esc(t.url)}"><span class="drag" aria-label="끌어서 순서 바꾸기" title="끌어서 순서 바꾸기">⠿</span><button type="button" class="pplay" data-myplay="${i}">${trackLi(t, i)}</button>${tplay('', t, i)}<button type="button" class="pdel" data-mydel="${i}" aria-label="${esc(trackTitle(t, i))} 빼기">×</button></li>`).join('') : '<li class="none">아직 담은 곡이 없어요. 위의 LP판을 눌러 <b>+</b>로 담아 보세요.</li>'}</ul><p class="soopnote"><span class="soopb2">SOOP</span> SOOP 영상은 광고 때문에 플레이리스트에서 자동 재생되지 않아요. 곡 옆 <b>↗</b> 링크를 눌러 SOOP에서 들어 주세요.</p>`;
     inn.querySelectorAll('[data-mydel]').forEach(b => b.onclick = () => { const li = b.closest('li'), m = myList(); m.splice(+b.dataset.mydel, 1);
       let done = false; const go = () => { if (done) return; done = true; setMine(m); }; if (li.animate) li.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateX(30px)'}], {duration: 180, easing: 'ease-in', fill: 'forwards'}); setTimeout(go, 190); });
     inn.querySelectorAll('[data-myplay]').forEach(b => b.onclick = () => playFrom('', +b.dataset.myplay));
@@ -2885,7 +2876,7 @@ function lpFill(){
     const id = LPV.open, info = recInfo(id), list = recList(id), mine = myList().map(t => t.url);
     inn.innerHTML = `<div class="lph" style="--mc:${info.color}"><span class="rdisc"></span><div><h3>${esc(info.name)}의 LP</h3><p>${list.length}곡 · <b>+</b>를 누르면 나의 플레이리스트에 담겨요</p></div>
       <div class="lpha"><button type="button" class="btn adm" id="recEdit">곡 편집</button>${list.length ? `<button type="button" class="btn" id="recAll"${list.every(t => mine.includes(t.url)) ? ' disabled' : ''}>전부 담기</button>` : ''}<button type="button" class="lpx" data-lpclose aria-label="목록 닫기">×</button></div></div>
-      <ul class="tlist">${list.length ? list.map((t, i) => { const has = mine.includes(t.url); return `<li>${trackLi(t, i, `${tplay(id, t, i)}<button type="button" class="padd${has ? ' done' : ''}" data-padd="${i}" aria-label="${esc(trackTitle(t, i))} ${has ? '담음' : '나의 플레이리스트에 담기'}"${has ? ' disabled' : ''}>${has ? '✓' : '+'}</button>`)}</li>`; }).join('') : `<li class="none">아직 담긴 곡이 없어요${ADMIN.on ? ' · "곡 편집"으로 추가해 주세요' : ''}</li>`}</ul>`;
+      <ul class="tlist">${list.length ? list.map((t, i) => { const has = mine.includes(t.url); return `<li>${trackLi(t, i, `${tplay(id, t, i)}<button type="button" class="padd${has ? ' done' : ''}" data-padd="${i}" aria-label="${esc(trackTitle(t, i))} ${has ? '담음' : '나의 플레이리스트에 담기'}"${has ? ' disabled' : ''}>${has ? '✓' : '+'}</button>`)}</li>`; }).join('') : `<li class="none">아직 담긴 곡이 없어요${ADMIN.on ? ' · "곡 편집"으로 추가해 주세요' : ''}</li>`}</ul><p class="soopnote"><span class="soopb2">SOOP</span> SOOP 영상은 광고 때문에 플레이리스트에서 자동 재생되지 않아요. 곡 옆 <b>↗</b> 링크를 눌러 SOOP에서 들어 주세요.</p>`;
     inn.querySelectorAll('[data-padd]').forEach(b => b.onclick = () => { const t = recList(id)[+b.dataset.padd]; if (!t) return; const m = myList(); if (!m.some(x => x.url === t.url)) { m.push({title: t.title || YTT[ytId(t.url)] || '', url: t.url}); setMine(m); toast('나의 플레이리스트에 담았어요.'); } });
     const all = $('#recAll'); if (all) all.onclick = () => { const m = myList(); recList(id).forEach(t => { if (!m.some(x => x.url === t.url)) m.push({title: t.title || YTT[ytId(t.url)] || '', url: t.url}); }); setMine(m); toast('전부 담았어요.'); };
     const ed = $('#recEdit'); if (ed) ed.onclick = () => { if (id === 'wd') playlistForm(); else memberPlForm(id); };
