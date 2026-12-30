@@ -15,10 +15,11 @@ async function redis(cmds){
   return out.map(x => { if (x.error) throw new Error(x.error); return x.result; });
 }
 const {roleOf} = require('./_lib/auth');
-// 매니저가 바꿀 수 있는 곳: 일정(events·recurring), 멤버 정보(members, 멤버 유튜브 ch.yt), 플레이리스트(ch.mlp·ch.lp·ch.bgm·ch.bgmTitle)
-// 그 밖의 값이 하나라도 달라지면 서버가 저장을 거절한다.
+// 관리자(매니저) 비밀번호로 바꿀 수 있는 곳: 일정(events·recurring), 멤버 정보(members, ch.yt), 플레이리스트(ch.mlp·ch.lp·ch.bgm·ch.bgmTitle),
+// 방송국(컨텐츠 추천 ch.recs, 공지 ch.notices, 방송국 아이콘 ch.icons), 앨범(ch.album), 영상(ch.videos).
+// 그 밖(엽서·날씨·시작일·사이트 설정 등)의 값이 하나라도 달라지면 서버가 저장을 거절한다 — 마스터만 가능.
 const MGR_TOP = new Set(['events', 'recurring', 'members', 'rev', 'savedAt']);
-const MGR_CH = new Set(['mlp', 'lp', 'bgm', 'bgmTitle', 'yt']);
+const MGR_CH = new Set(['mlp', 'lp', 'bgm', 'bgmTitle', 'yt', 'recs', 'notices', 'icons', 'album', 'videos']);
 const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x)) ? Object.keys(x).sort().reduce((o, kk) => { o[kk] = x[kk]; return o; }, {}) : x);
 function managerOk(cur, next){
   const keys = o => Object.keys(o && typeof o === 'object' ? o : {});
