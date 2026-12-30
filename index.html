@@ -842,6 +842,18 @@ a.ptog svg{fill:none}
 .turnbtn button:disabled{opacity:.35;cursor:default}
 .aview{display:grid;gap:14px;justify-items:center;text-align:center}
 .aview img{max-width:100%;max-height:68vh;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.aimg{position:relative;display:inline-block;max-width:100%;line-height:0}
+.aimg img{display:block}
+.like{position:absolute;right:12px;bottom:10px;display:grid;justify-items:center;gap:2px;padding:6px 6px 4px;border:0;background:none;cursor:pointer;color:#ff4d6d;-webkit-tap-highlight-color:transparent;line-height:1}
+.like svg{width:40px;height:40px;fill:currentColor;stroke:#fff;stroke-width:1.6;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
+.like .lc{min-width:24px;padding:2px 7px;border-radius:999px;background:rgba(23,20,38,.72);color:#fff;font:800 12px/1.2 var(--sans);font-variant-numeric:tabular-nums}
+.like:hover svg{transform:scale(1.08)}
+.like.boing svg{animation:boing .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes boing{0%{transform:scale(1)}20%{transform:scale(1.35,.8)}40%{transform:scale(.85,1.2)}60%{transform:scale(1.12,.92)}80%{transform:scale(.96,1.04)}100%{transform:scale(1)}}
+.like .fh{position:absolute;left:50%;top:6px;width:20px;height:20px;margin-left:-10px;pointer-events:none;opacity:0;animation:fh var(--d,900ms) ease-out forwards}
+.like .fh svg{width:100%;height:100%;fill:#ff6b8a;stroke:#fff;stroke-width:2;filter:none}
+@keyframes fh{0%{opacity:0;transform:translate(0,0) scale(var(--s,.7))}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx,0),-90px) scale(calc(var(--s,.7) * .7)) rotate(12deg)}}
+@media (prefers-reduced-motion:reduce){.like.boing svg,.like .fh{animation:none}}
 .aview p{margin:0;font-size:16px;line-height:1.6;word-break:keep-all;overflow-wrap:break-word;white-space:pre-wrap}
 @media (max-width:760px){.book{grid-template-columns:1fr}.leaf.l,.leaf.r{border-radius:14px}.leaf{min-height:0}}
 .turnbtn button{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid rgba(255,245,232,.3);background:none;cursor:pointer;font-weight:600}
@@ -2305,14 +2317,31 @@ const albSorted = () => (D.album || []).slice().sort((a, b) => (a.date ? 0 : 1) 
 const albDate = a => a.date ? (a.end && a.end !== a.date ? `${a.date.replace(/-/g, '.')} ~ ${a.end.replace(/-/g, '.')}` : a.date.replace(/-/g, '.')) : '';
 function albumView(id){
   const L = albSorted(), i = L.findIndex(a => a.id === id); if (i < 0) return; const a = L[i];
-  openModal(`<div class="aview"><img src="${esc(a.img)}" alt="${esc(a.title || a.desc || '')}" referrerpolicy="no-referrer">${a.title ? `<h2>${esc(a.title)}</h2>` : ''}${albDate(a) ? `<time>${albDate(a)}</time>` : ''}${a.desc ? `<p>${esc(a.desc)}</p>` : ''}</div>
+  openModal(`<div class="aview"><div class="aimg"><img src="${esc(a.img)}" alt="${esc(a.title || a.desc || '')}" referrerpolicy="no-referrer">${REST ? `<button type="button" class="like" id="avLike" aria-label="하트 누르기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.4C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.5 1.2 4.4 2.5.9-1.3 2.3-2.5 4.4-2.5 3.6 0 5.7 3.7 4.2 7.1C19.5 16.4 12 21 12 21z"/></svg><span class="lc" id="avLc">${LIKES.n(a.id)}</span></button>` : ''}</div>${a.title ? `<h2>${esc(a.title)}</h2>` : ''}${albDate(a) ? `<time>${albDate(a)}</time>` : ''}${a.desc ? `<p>${esc(a.desc)}</p>` : ''}</div>
     <div class="acts"><button type="button" class="btn" id="avPrev"${i ? '' : ' disabled'}>이전</button><button type="button" class="btn" id="avNext"${i < L.length - 1 ? '' : ' disabled'}>다음</button><span style="flex:1"></span>
     <button type="button" class="btn adm mok" id="avEdit">수정</button><button type="button" class="btn adm mok" id="avDel">삭제</button><button type="button" class="btn pri" data-close>닫기</button></div>`, () => true);
   $('#mform').classList.add('wide');
   $('#avPrev').onclick = () => albumView(L[i - 1].id); $('#avNext').onclick = () => albumView(L[i + 1].id);
   const ed = $('#avEdit'); if (ed) ed.onclick = () => albumForm(a);
+  const lk = $('#avLike'); if (lk) { lk.onclick = () => LIKES.tap(a.id, lk); LIKES.load().then(() => { const c = $('#avLc'); if (c && $('#avLike') === lk) c.textContent = LIKES.n(a.id); }); }
   const dl = $('#avDel'); if (dl) dl.onclick = async () => { if (!confirm('이 사진을 앨범에서 지울까요?')) return; closeModal(); await write(d => d.doc('album/' + a.id).delete(), '사진을 지웠어요.'); if (current === 'archive') PAGES.archive($('#pin')); };
 }
+// 앨범 하트: 누를 때마다 +1(바로 보이고, 서버에는 모아서 보냄). 작은 하트들이 위로 떠오르고 하트가 또잉~ 튄다.
+const LIKES = {c: {}, add: {}, t: 0, at: 0,
+  n(id){ return ((this.c[id] || 0) + (this.add[id] || 0)).toLocaleString('ko-KR'); },
+  async load(){ if (!REST || Date.now() - this.at < 15000) return; this.at = Date.now(); try { const d = await (await fetch('/api/like', {cache: 'no-store'})).json(); this.c = d.counts || {}; } catch (e) {} },
+  tap(id, btn){
+    this.add[id] = (this.add[id] || 0) + 1; const lc = btn.querySelector('.lc'); if (lc) lc.textContent = this.n(id);
+    btn.classList.remove('boing'); void btn.offsetWidth; btn.classList.add('boing');
+    for (let k = 0; k < 3; k++) { const h = document.createElement('i'); h.className = 'fh'; h.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.4C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.5 1.2 4.4 2.5.9-1.3 2.3-2.5 4.4-2.5 3.6 0 5.7 3.7 4.2 7.1C19.5 16.4 12 21 12 21z"/></svg>'; h.style.setProperty('--dx', (Math.random() * 44 - 22).toFixed(0) + 'px'); h.style.setProperty('--d', (700 + Math.random() * 500).toFixed(0) + 'ms'); h.style.animationDelay = (k * 90) + 'ms'; h.style.setProperty('--s', (.55 + Math.random() * .4).toFixed(2)); btn.appendChild(h); setTimeout(() => h.remove(), 1500 + k * 90); }
+    clearTimeout(this.t); this.t = setTimeout(() => this.flush(), 700);
+  },
+  async flush(){
+    for (const [id, n] of Object.entries(this.add)) { if (!n) continue; let left = n; this.add[id] = 0;
+      while (left > 0) { const k = Math.min(30, left); left -= k;
+        try { const r = await fetch('/api/like', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({id, n: k}), keepalive: true}); if (r.ok) { const d = await r.json(); this.c[id] = Math.max(d.count || 0, (this.c[id] || 0) + k); } else if (r.status === 429) { toast('하트를 너무 많이 눌렀어요. 잠시 뒤에 다시 눌러 주세요.'); break; } } catch (e) {} } }
+  }};
+addEventListener('pagehide', () => LIKES.flush());
 // 사진은 4MB 이하면 올린 파일 그대로, 더 크면 긴 변 2400px로 줄여서 올린다(서버 업로드 한도 때문)
 async function uploadPhoto(f){
   if (REST && f.size <= 4 * 1024 * 1024) return (await api('POST', '/api/upload', f, f.type || 'image/jpeg')).url;
