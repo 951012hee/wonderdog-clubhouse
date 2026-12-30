@@ -2020,7 +2020,7 @@ function nyWrite(j){
 }
 function nyRead(j){
   NY.pw = '';
-  openModal(`<h2>From. 1년 전의 ${esc(j.id || NY.id)}</h2><p class="nyhint">${j.created ? new Date(j.created).toLocaleString('ko-KR', {timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'}) + '에 쓴 편지예요.' : ''}</p>
+  openModal(`<h2>From. ${j.created ? new Intl.DateTimeFormat('ko-KR', {timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric'}).format(new Date(j.created)) + '의 나' : '1년 전의 나'}</h2><p class="nyhint">${j.created ? new Date(j.created).toLocaleString('ko-KR', {timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'}) + '에 쓴 편지예요.' : ''}</p>
     <div class="nypaper"><div class="nyread">${esc(j.text || '')}</div></div>
     <div class="acts"><button type="button" class="btn pri" data-close>닫기</button></div>`, async () => true);
   $('#mform').classList.add('wide');
