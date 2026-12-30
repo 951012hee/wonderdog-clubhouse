@@ -1,5 +1,5 @@
 // 2027 신년 편지 (나에게 보내는 편지)
-// - 쓰기·고치기: 한국 시간 2027-01-01 하루만. 아이디+비밀번호로 들어와 쓰고, 그날 안에는 다시 들어와 고칠 수 있다.
+// - 쓰기·고치기: 한국 시간 2026-12-31 ~ 2027-01-01. 아이디+비밀번호로 들어와 쓰고, 그날 안에는 다시 들어와 고칠 수 있다.
 // - 읽기: 한국 시간 2027-12-31부터, 쓴 사람이 아이디+비밀번호로.
 // - 비밀번호는 확인용 해시(scrypt)와, 분실 대비 암호화본(AES-256-GCM)을 저장. 암호화본은 마스터만 풀어 볼 수 있다.
 // - 편지 내용도 암호화해서 저장. 열쇠는 서버 안에서만 만들어 쓴다(밖으로 나가지 않음).
@@ -7,7 +7,7 @@ const crypto = require('crypto');
 const {roleOf} = require('./_lib/auth');
 const R_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
 const R_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
-const WRITE_DAY = '2027-01-01', READ_FROM = '2027-12-31';
+const WRITE_FROM = '2026-12-31', WRITE_TO = '2027-01-01', READ_FROM = '2027-12-31';
 const P = 'wd:ny27:';
 const KEY = crypto.createHash('sha256').update('wonderdog-newyear-letter-v1|' + R_TOKEN).digest();
 
@@ -49,8 +49,8 @@ module.exports = async (req, res) => {
     if (!/^[\p{L}\p{N}_.\-]{2,20}$/u.test(id)) return send(res, 400, {error: '아이디는 2~20자(한글·영문·숫자·_ . -)로 정해 주세요.'});
     if (pw.length < 4 || pw.length > 40) return send(res, 400, {error: '비밀번호는 4~40자로 정해 주세요.'});
     const action = b.action;
-    const canWrite = day === WRITE_DAY || master, canRead = day >= READ_FROM || master;
-    if ((action === 'login' || action === 'save') && !canWrite) return send(res, 403, {error: '편지는 2027년 1월 1일 하루 동안만 쓸 수 있어요.'});
+    const canWrite = (day >= WRITE_FROM && day <= WRITE_TO) || master, canRead = day >= READ_FROM || master;
+    if ((action === 'login' || action === 'save') && !canWrite) return send(res, 403, {error: '편지는 2026년 12월 31일부터 2027년 1월 1일까지만 쓸 수 있어요.'});
     if (action === 'read' && !canRead) return send(res, 403, {error: '편지는 2027년 12월 31일에 열려요.'});
     if (!['login', 'save', 'read'].includes(action)) return send(res, 400, {error: 'action'});
     const [ipFail, idFail, raw] = await redis([['GET', 'wd:rl:ny:' + ip], ['GET', 'wd:rl:nyid:' + k], ['GET', P + 'l:' + k]]);

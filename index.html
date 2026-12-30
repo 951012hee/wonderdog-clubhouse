@@ -1982,10 +1982,10 @@ function noticeForm(n){
 }
 
 /* ================= 2027 신년 편지 (나에게 보내는 편지) ================= */
-// 한국 시간 2027-01-01 하루: 탁자 위 봉투 → 아이디·비밀번호 → 편지 쓰기(그날 안에는 다시 들어와 고치기)
+// 한국 시간 2026-12-31 ~ 2027-01-01: 탁자 위 봉투 → 아이디·비밀번호 → 편지 쓰기(그날 안에는 다시 들어와 고치기)
 // 2027-12-31부터: 같은 봉투 → 아이디·비밀번호 → 1년 전에 쓴 편지 읽기. 그 사이에는 봉투가 보이지 않는다(마스터는 미리보기).
-const NY = {write: '2027-01-01', read: '2027-12-31', pw: '', id: ''};
-const nyPhase = () => { const d = kstToday(); return d === NY.write ? 'write' : d >= NY.read ? 'read' : ''; };
+const NY = {write: '2026-12-31', writeTo: '2027-01-01', read: '2027-12-31', pw: '', id: ''};
+const nyPhase = () => { const d = kstToday(); return d >= NY.write && d <= NY.writeTo ? 'write' : d >= NY.read ? 'read' : ''; };
 const nyMaster = () => ADMIN.on && !ROLE.mgr;
 function paintNY(){ const b = $('#nyEnv'); if (!b) return; const ph = nyPhase(); b.hidden = !REST; $('#nyBadge').textContent = ph === 'read' ? 'OPEN' : '2027'; b.title = ph === 'read' ? '1년 전의 나에게서 온 편지' : '2027년의 나에게 편지 쓰기'; }
 async function nyApi(payload){
@@ -1996,7 +1996,7 @@ function nyOpen(mode){
   const ph = mode || nyPhase() || 'write', reading = ph === 'read';
   openModal(`<h2>${reading ? '💌 1년 전의 나에게서 온 편지' : '💌 2027년의 나에게 보내는 편지'}</h2>
     ${!nyPhase() && nyMaster() ? '<p class="note" style="color:#c4501f;margin:-4px 0 10px">마스터 미리보기예요. 여기서 쓴 편지도 실제로 저장되니, 확인 후 "신년 편지" 목록에서 지워 주세요.</p>' : ''}
-    <p class="nyhint">${reading ? '2027년 1월 1일에 정한 아이디와 비밀번호를 넣어 주세요.' : '아이디와 비밀번호를 정해 주세요. <b>오늘(1월 1일) 하루 동안</b> 같은 아이디·비밀번호로 다시 들어오면 쓴 편지를 고칠 수 있어요. 편지는 <b>2027년 12월 31일</b>에 열려요. 아이디·비밀번호를 꼭 기억해 주세요!'}</p>
+    <p class="nyhint">${reading ? '편지를 쓸 때 정한 아이디와 비밀번호를 넣어 주세요.' : '<b>작성 기간: 2026년 12월 31일 ~ 2027년 1월 1일</b> (한국 시간)<br>· 기간 안에는 같은 아이디·비밀번호로 다시 들어와 쓴 편지를 고칠 수 있어요.<br>· 쓴 편지는 <b>2027년 12월 31일</b>에 같은 아이디·비밀번호로 다시 열어 볼 수 있어요.<br>· <b style="color:#c4501f">아이디와 비밀번호를 꼭 메모해 두세요!</b> 잊어버리면 편지를 열 수 없어요.'}</p>
     <label class="fld">아이디<input id="nyId" maxlength="20" autocomplete="username" placeholder="2~20자"></label>
     <label class="fld">비밀번호<input id="nyPw" type="password" maxlength="40" autocomplete="${reading ? 'current-password' : 'new-password'}" placeholder="4자 이상"></label>
     <p class="err" id="nyErr"></p>
@@ -2008,7 +2008,7 @@ function nyOpen(mode){
   setTimeout(() => { const i = $('#nyId'); if (i) i.focus(); }, 30);
 }
 function nyWrite(j){
-  openModal(`<h2>To. 2027년 12월 31일의 나</h2><p class="nyhint">${j.exists ? `전에 쓴 편지를 불러왔어요${j.updated ? ` (마지막 저장 ${new Date(j.updated).toLocaleTimeString('ko-KR', {timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit'})})` : ''}. 고친 뒤 저장해 주세요.` : `<b>${esc(NY.id)}</b> 아이디로 새 편지를 써요. 저장하면 오늘 하루 동안 다시 고칠 수 있어요.`}</p>
+  openModal(`<h2>To. 2027년 12월 31일의 나</h2><p class="nyhint">${j.exists ? `전에 쓴 편지를 불러왔어요${j.updated ? ` (마지막 저장 ${new Date(j.updated).toLocaleTimeString('ko-KR', {timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit'})})` : ''}. 고친 뒤 저장해 주세요.` : `<b>${esc(NY.id)}</b> 아이디로 새 편지를 써요. 저장하면 <b>1월 1일까지</b> 다시 고칠 수 있고, <b>2027년 12월 31일</b>에 다시 볼 수 있어요. 아이디·비밀번호를 꼭 메모해 두세요!`}</p>
     <div class="nypaper"><textarea id="nyText" maxlength="3000" placeholder="올해의 나에게 하고 싶은 말, 바라는 것, 지금의 마음을 적어 보세요.">${esc(j.text || '')}</textarea></div><div class="nycnt"><span id="nyCnt">0</span> / 3000</div>
     <p class="err" id="nyErr2"></p>
     <div class="acts"><button type="button" class="btn" data-close>닫기</button><button class="btn pri">편지 저장</button></div>`, async () => {
@@ -2020,7 +2020,7 @@ function nyWrite(j){
 }
 function nyRead(j){
   NY.pw = '';
-  openModal(`<h2>From. 2027년 1월 1일의 ${esc(j.id || NY.id)}</h2><p class="nyhint">${j.created ? new Date(j.created).toLocaleString('ko-KR', {timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'}) + '에 쓴 편지예요.' : ''}</p>
+  openModal(`<h2>From. 1년 전의 ${esc(j.id || NY.id)}</h2><p class="nyhint">${j.created ? new Date(j.created).toLocaleString('ko-KR', {timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'}) + '에 쓴 편지예요.' : ''}</p>
     <div class="nypaper"><div class="nyread">${esc(j.text || '')}</div></div>
     <div class="acts"><button type="button" class="btn pri" data-close>닫기</button></div>`, async () => true);
   $('#mform').classList.add('wide');
@@ -2030,12 +2030,12 @@ $('#nyEnv').addEventListener('click', e => { e.stopPropagation();
   const ph = nyPhase();
   if (!ph && !nyMaster()) { // 1월 1일 전(그리고 1월 2일~12월 30일): 준비 중 안내
     const before = kstToday() < NY.write;
-    openModal(`<h2>💌 ${before ? '신년 편지 준비 중' : '편지는 잘 보관하고 있어요'}</h2><p class="nyhint" style="font-size:15px">${before ? '<b>2027년 1월 1일</b> 하루 동안 2027년의 나에게 보내는 편지를 쓸 수 있어요.<br>조금만 기다려 주세요!' : '1월 1일에 쓴 편지는 <b>2027년 12월 31일</b>에 열려요.'}</p><div class="acts"><button type="button" class="btn pri" data-close>확인</button></div>`, async () => true);
+    openModal(`<h2>💌 ${before ? '신년 편지 준비 중' : '편지는 잘 보관하고 있어요'}</h2><p class="nyhint" style="font-size:15px">${before ? '<b>2026년 12월 31일 ~ 2027년 1월 1일</b>에 2027년의 나에게 보내는 편지를 쓸 수 있어요.<br>조금만 기다려 주세요!' : '작성 기간(2026.12.31 ~ 2027.01.01)에 쓴 편지는 <b>2027년 12월 31일</b>에 열려요.<br>메모해 둔 아이디와 비밀번호로 열어 보세요.'}</p><div class="acts"><button type="button" class="btn pri" data-close>확인</button></div>`, async () => true);
     return; }
   nyOpen(); });
 $('#nyBtn').addEventListener('click', async () => {
   if (!nyMaster()) return;
-  openModal(`<h2>신년 편지 관리 (마스터)</h2><p class="nyhint">쓰기 ${NY.write.replace(/-/g, '.')} 하루 · 열람 ${NY.read.replace(/-/g, '.')}부터. 아이디·비밀번호는 분실한 사람을 위해서만 확인해 주세요.</p>
+  openModal(`<h2>신년 편지 관리 (마스터)</h2><p class="nyhint">쓰기 ${NY.write.replace(/-/g, '.')} ~ ${NY.writeTo.replace(/-/g, '.')} · 열람 ${NY.read.replace(/-/g, '.')}부터. 아이디·비밀번호는 분실한 사람을 위해서만 확인해 주세요.</p>
     <div style="display:flex;gap:8px;margin-bottom:12px"><button type="button" class="btn" id="nyPrevW">쓰기 화면 미리보기</button><button type="button" class="btn" id="nyPrevR">읽기 화면 미리보기</button></div>
     <div id="nyList"><p class="note">불러오는 중…</p></div><div class="acts"><button type="button" class="btn pri" data-close>닫기</button></div>`, async () => false);
   $('#mform').classList.add('wide');
