@@ -513,17 +513,20 @@ a.btn.pri{color:#171426}
 @media (max-width:720px){.week .it{font-size:12px}.mbar,.chip{font-size:11px}}
 
 /* 신년 편지 봉투(탁자 위) */
-#nyEnv{position:absolute;left:1498px;top:872px;width:190px;height:70px;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;z-index:6;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35));animation:nyBob 3.2s ease-in-out infinite;transition:transform .25s}
+#nyEnv{position:absolute;left:1498px;top:872px;width:190px;height:70px;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;z-index:6}
 #nyEnv img{display:block;width:100%;height:auto}
-#nyEnv:hover{transform:translateY(-8px) scale(1.06);animation-play-state:paused}
-#nyEnv::before{content:'';position:absolute;inset:-18px;border-radius:50%;background:radial-gradient(circle,rgba(255,206,120,.55),transparent 65%);animation:nyGlow 2.4s ease-in-out infinite;z-index:-1}
-#nyEnv .nyb{position:absolute;right:2px;top:-12px;padding:3px 8px;border-radius:999px;background:#7a5cd6;color:#fff;font:900 13px/1 var(--disp);letter-spacing:.04em;box-shadow:0 0 0 2px #fff4e3}
-@keyframes nyBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-@keyframes nyGlow{0%,100%{opacity:.5}50%{opacity:1}}
-@media (prefers-reduced-motion:reduce){#nyEnv,#nyEnv::before{animation:none}}
-.nypaper{position:relative;padding:22px 24px;border-radius:14px;background:repeating-linear-gradient(#fffaf2 0 31px,#f1e2cc 31px 32px);box-shadow:inset 0 0 0 1px rgba(42,34,56,.08)}
-.nypaper textarea{display:block;width:100%;min-height:320px;border:0;background:transparent;resize:vertical;font:500 16px/32px var(--sans);color:#2a2238;outline:none}
-.nypaper .nyread{min-height:200px;font:500 16px/32px var(--sans);white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+/* 봉투는 움직이지 않고, 둘레의 금빛만 천천히 밝아졌다 사라진다 */
+#nyEnv img{position:relative;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
+#nyEnv::before{content:'';position:absolute;inset:-34px -40px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,214,110,.9) 0%,rgba(255,190,70,.45) 38%,transparent 70%);opacity:0;animation:nyGlow 4s ease-in-out infinite;pointer-events:none}
+#nyEnv:hover::before{animation-duration:2s}
+#nyEnv .nyb{position:absolute;z-index:1;right:2px;top:-12px;padding:3px 8px;border-radius:999px;background:#7a5cd6;color:#fff;font:900 13px/1 var(--disp);letter-spacing:.04em;box-shadow:0 0 0 2px #fff4e3}
+@keyframes nyGlow{0%,100%{opacity:0}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#nyEnv::before{animation:none;opacity:.6}}
+/* 편지지: 줄(32px 간격)이 글자와 함께 움직여서, 한 줄에 한 문장씩 줄 위에 적힌다 */
+.nypaper{position:relative;padding:20px 24px;border-radius:14px;background:#fffaf2;box-shadow:inset 0 0 0 1px rgba(42,34,56,.08)}
+.nypaper textarea,.nypaper .nyread{display:block;width:100%;margin:0;padding:0 2px;border:0;font:500 16px/32px var(--sans);color:#2a2238;background:repeating-linear-gradient(to bottom,transparent 0 31px,#e9d4b6 31px 32px);background-attachment:local;background-position:0 0}
+.nypaper textarea{height:352px;resize:vertical;outline:none;overflow-y:auto}
+.nypaper .nyread{min-height:224px;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
 .nyhint{font-size:13px;line-height:1.6;opacity:.75;margin:0 0 14px}
 .nycnt{text-align:right;font-size:12px;opacity:.6;margin-top:6px}
 .nytbl{width:100%;border-collapse:collapse;font-size:14px}
