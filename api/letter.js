@@ -40,7 +40,7 @@ module.exports = async (req, res) => {
       const [ids] = await redis([['SMEMBERS', P + 'ids']]);
       const keys = (ids || []).slice(0, 2000); if (!keys.length) return send(res, 200, {list: []});
       const vals = await redis(keys.map(k => ['GET', P + 'l:' + k]));
-      const list = vals.map(v => { try { const o = JSON.parse(v); return {id: o.id, pw: dec(o.pwEnc), created: o.created, updated: o.updated, len: (dec(o.textEnc) || '').length}; } catch { return null; } }).filter(Boolean).sort((a, b) => String(a.created).localeCompare(String(b.created)));
+      const list = vals.map(v => { try { const o = JSON.parse(v); const text = dec(o.textEnc) || ''; return {id: o.id, pw: dec(o.pwEnc), created: o.created, updated: o.updated, len: text.length, text}; } catch { return null; } }).filter(Boolean).sort((a, b) => String(a.created).localeCompare(String(b.created)));
       return send(res, 200, {list});
     }
     if (req.method !== 'POST') return send(res, 405, {error: 'method'});
