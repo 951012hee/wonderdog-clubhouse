@@ -240,7 +240,7 @@ body.admin #adminDoor{display:none}
 <div id="tip" aria-hidden="true"><b></b><span></span></div>
 <div id="load"><div><p>WONDERDOG</p><i id="bar"></i></div></div>
 <button id="adminDoor" aria-label="관리자 로그인"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
-<div id="adminPill"><span>관리자 모드</span><button id="decoBtn" type="button">날씨</button><button id="statBtn" type="button">통계</button><button id="nyBtn" type="button">신년 편지</button><button id="cakeBtn" type="button">케이크 보기</button><button id="adminOut" type="button">나가기</button></div>
+<div id="adminPill"><span>관리자 모드</span><button id="decoBtn" type="button">날씨</button><button id="statBtn" type="button">통계</button><button id="nyBtn" type="button">신년 편지</button><button id="nyHideBtn" type="button">편지 봉투 숨기기</button><button id="cakeBtn" type="button">케이크 보기</button><button id="adminOut" type="button">나가기</button></div>
 <div id="toast" role="status"></div>
 <div class="modal" id="modal"><form id="mform" novalidate></form></div>
 <div id="prof"></div>
@@ -517,6 +517,8 @@ a.btn.pri{color:#171426}
 #nyEnv img{display:block;width:100%;height:auto}
 /* 봉투는 움직이지 않고, 둘레의 금빛만 천천히 밝아졌다 사라진다 */
 #nyEnv img{position:relative;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
+#nyEnv.off{opacity:.35}
+#nyEnv.off::before{display:none}
 #nyEnv::before{content:'';position:absolute;inset:-34px -40px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,214,110,.9) 0%,rgba(255,190,70,.45) 38%,transparent 70%);opacity:0;animation:nyGlow 4s ease-in-out infinite;pointer-events:none}
 #nyEnv:hover::before{animation-duration:2s}
 #nyEnv .nyb{position:absolute;z-index:1;right:2px;top:-12px;padding:3px 8px;border-radius:999px;background:#7a5cd6;color:#fff;font:900 13px/1 var(--disp);letter-spacing:.04em;box-shadow:0 0 0 2px #fff4e3}
@@ -1417,7 +1419,7 @@ function applyState(){
   const site = S.site || {}, ch = site.ch || {};
   if (site.founded) D.founded = site.founded;
   D.videos = (ch.videos || []).slice().sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
-  D.yt = ch.yt || {}; D.recs = ch.recs || []; D.lp = Object.assign({on: false, title: '', url: '', id: '', list: []}, ch.lp || {}); D.weather = ch.weather || 'auto'; D.bgm = /^https:\/\//.test(ch.bgm || '') ? ch.bgm : ''; D.bgmTitle = ch.bgmTitle || ''; D.icons = ch.icons || {}; D.postcard = ch.postcard || {}; D.album = Array.isArray(ch.album) ? ch.album : []; D.notices = Array.isArray(ch.notices) ? ch.notices : []; D.mlp = ch.mlp && typeof ch.mlp === 'object' ? ch.mlp : {};
+  D.yt = ch.yt || {}; D.recs = ch.recs || []; D.lp = Object.assign({on: false, title: '', url: '', id: '', list: []}, ch.lp || {}); D.weather = ch.weather || 'auto'; D.bgm = /^https:\/\//.test(ch.bgm || '') ? ch.bgm : ''; D.bgmTitle = ch.bgmTitle || ''; D.icons = ch.icons || {}; D.postcard = ch.postcard || {}; D.album = Array.isArray(ch.album) ? ch.album : []; D.notices = Array.isArray(ch.notices) ? ch.notices : []; D.mlp = ch.mlp && typeof ch.mlp === 'object' ? ch.mlp : {}; D.nyHide = !!ch.nyHide; try { paintNY(); } catch (e) {}
   D.live = true; paintBell();
   paintLP(); WX.set(); updateCake(); refresh('all'); sndSync(); paintSound(); MV.sync();
 }
@@ -1447,6 +1449,7 @@ function applyOps(st, ops){
     if (c === 'members') { const L = st.members = st.members || []; const i = L.findIndex(x => x.id === id); if (i >= 0) L[i] = {...L[i], ...data}; continue; }
     if (c === 'album') { const L = ch.album = Array.isArray(ch.album) ? ch.album : []; const i = L.findIndex(x => x.id === id); if (op === 'del') { if (i >= 0) L.splice(i, 1); } else if (i >= 0) L[i] = {...data}; else L.push({...data}); continue; }
     if (c === 'postcard') { ch.postcard = op === 'del' ? {} : {...data}; continue; }
+    if (c === 'nyenv') { ch.nyHide = !!data.hide; continue; }
     if (c === 'lplist') { ch.lp = {...(ch.lp || {}), list: Array.isArray(data.list) ? data.list : [], on: !!data.on}; continue; }
     if (c === 'mlp') { ch.mlp = ch.mlp && typeof ch.mlp === 'object' ? ch.mlp : {}; if (op === 'del' || !(data && Array.isArray(data.list) && data.list.length)) delete ch.mlp[id]; else ch.mlp[id] = data.list; continue; }
     if (c === 'icons') { ch.icons = ch.icons || {}; if (op === 'del' || !(data && data.url)) delete ch.icons[id]; else ch.icons[id] = data.url; continue; }
@@ -1557,7 +1560,7 @@ try { ROLE.mgr = sessionStorage.getItem('wd-role') === 'manager'; } catch (e) {}
 const can = area => ADMIN.on && (!ROLE.mgr || ['calendar', 'member', 'playlist', 'notice', 'icon', 'recs', 'album', 'video'].includes(area));
 try { ADMIN.on = sessionStorage.getItem('wd-admin') === '1'; } catch (e) {}
 if (REST && !PASS) ADMIN.on = false;
-function paintAdmin(){ document.body.classList.toggle('admin', ADMIN.on); document.body.classList.toggle('mgr', ADMIN.on && ROLE.mgr); $('#adminPill').classList.toggle('on', ADMIN.on); $('#adminPill span').textContent = ROLE.mgr ? '관리자 모드' : '마스터 모드'; if (typeof paintNY === 'function') paintNY(); }
+function paintAdmin(){ document.body.classList.toggle('admin', ADMIN.on); document.body.classList.toggle('mgr', ADMIN.on && ROLE.mgr); $('#adminPill').classList.toggle('on', ADMIN.on); $('#adminPill span').textContent = ROLE.mgr ? '관리자 모드' : '마스터 모드'; try { paintNY(); } catch (e) {} }
 async function sha(s){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 $('#adminDoor').addEventListener('click', () => {
   if (ADMIN.on) return;
@@ -1994,7 +1997,7 @@ function noticeForm(n){
 const NY = {write: '2026-12-31', writeTo: '2027-01-01', read: '2027-12-31', pw: '', id: ''};
 const nyPhase = () => { const d = kstToday(); return d >= NY.write && d <= NY.writeTo ? 'write' : d >= NY.read ? 'read' : ''; };
 const nyMaster = () => ADMIN.on && !ROLE.mgr;
-function paintNY(){ const b = $('#nyEnv'); if (!b) return; const ph = nyPhase(); b.hidden = !REST; $('#nyBadge').textContent = ph === 'read' ? 'OPEN' : '2027'; b.title = ph === 'read' ? '1년 전의 나에게서 온 편지' : '2027년의 나에게 편지 쓰기'; }
+function paintNY(){ const b = $('#nyEnv'); if (!b) return; const ph = nyPhase(); b.hidden = !REST || (D.nyHide && !ADMIN.on); b.classList.toggle('off', !!D.nyHide); const hb = $('#nyHideBtn'); if (hb) hb.textContent = D.nyHide ? '편지 봉투 보이기' : '편지 봉투 숨기기'; $('#nyBadge').textContent = ph === 'read' ? 'OPEN' : '2027'; b.title = ph === 'read' ? '1년 전의 나에게서 온 편지' : '2027년의 나에게 편지 쓰기'; }
 async function nyApi(payload){
   const r = await fetch('/api/letter', {method: 'POST', headers: {'content-type': 'application/json', ...(nyMaster() && PASS ? {'x-admin-pass': encodeURIComponent(PASS)} : {})}, body: JSON.stringify(payload)});
   const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || '잠시 후 다시 해 주세요.'), {status: r.status}); return j;
@@ -2048,8 +2051,9 @@ $('#nyBtn').addEventListener('click', async () => {
   const load = async () => {
     try { const d = await api('GET', '/api/letter'), L = d.list || [];
       const when = t => t ? new Date(t).toLocaleString('ko-KR', {timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'}) : '';
-      $('#nyList').innerHTML = L.length ? `<p class="note" style="margin-bottom:8px">모두 ${L.length}통</p><div style="overflow:auto;max-height:50vh"><table class="nytbl"><thead><tr><th>아이디</th><th>비밀번호</th><th>처음 쓴 때</th><th>마지막 저장</th><th>글자</th><th></th></tr></thead><tbody>${L.map((x, i) => `<tr data-nyi="${i}"><td><b>${esc(x.id)}</b></td><td><code data-pw="${esc(x.pw)}">••••</code> <button type="button" class="btn" data-show>보기</button></td><td>${when(x.created)}</td><td>${when(x.updated)}</td><td>${x.len}</td><td><button type="button" class="btn del" data-nydel="${esc(x.id)}">삭제</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="note">아직 쓴 편지가 없어요.</p>';
+      $('#nyList').innerHTML = L.length ? `<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><p class="note" style="margin:0">모두 ${L.length}통</p><button type="button" class="btn" id="nyXls" style="margin-left:auto">엑셀로 백업</button></div><div style="overflow:auto;max-height:50vh"><table class="nytbl"><thead><tr><th>아이디</th><th>비밀번호</th><th>처음 쓴 때</th><th>마지막 저장</th><th>글자</th><th></th></tr></thead><tbody>${L.map((x, i) => `<tr data-nyi="${i}"><td><b>${esc(x.id)}</b></td><td><code data-pw="${esc(x.pw)}">••••</code> <button type="button" class="btn" data-show>보기</button></td><td>${when(x.created)}</td><td>${when(x.updated)}</td><td>${x.len}</td><td><button type="button" class="btn del" data-nydel="${esc(x.id)}">삭제</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="note">아직 쓴 편지가 없어요.</p>';
       // 커서를 올리면 편지 내용 미리보기(휴대폰은 줄을 누르면 고정/해제)
+      const xb = $('#nyXls'); if (xb) xb.onclick = () => nyExcel(L);
       let tip = $('#nyTip'); if (!tip) { tip = document.createElement('div'); tip.id = 'nyTip'; document.body.appendChild(tip); }
       const showTip = (tr, pin) => { const x = L[+tr.dataset.nyi]; if (!x) return; tip.innerHTML = `<div class="nth">${esc(x.id)} · ${x.len}자</div><div class="ntx">${esc(x.text || '(내용 없음)')}</div>`; const r = tr.getBoundingClientRect(), w = Math.min(420, innerWidth - 24); tip.style.width = w + 'px'; tip.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + 40)) + 'px'; tip.classList.add('on'); tip.classList.toggle('pin', !!pin); const h = tip.offsetHeight; tip.style.top = (r.bottom + 8 + h < innerHeight ? r.bottom + 8 : Math.max(12, r.top - h - 8)) + 'px'; };
       const hideTip = () => { if (!tip.classList.contains('pin')) tip.classList.remove('on'); };
@@ -2063,6 +2067,25 @@ $('#nyBtn').addEventListener('click', async () => {
   load();
 });
 paintNY(); setInterval(paintNY, 60000);
+// 편지 봉투 숨기기/보이기(마스터·관리자): 모든 방문자에게 적용. 숨겨도 로그인한 사람에게는 흐리게 보인다.
+$('#nyHideBtn').addEventListener('click', async () => {
+  if (!ADMIN.on) return; const hide = !D.nyHide;
+  if (await write(d => d.doc('nyenv/main').set({hide}), hide ? '편지 봉투를 숨겼어요. (로그인한 화면에는 흐리게 보여요)' : '편지 봉투를 다시 보이게 했어요.')) { D.nyHide = hide; paintNY(); }
+});
+// 신년 편지 엑셀 백업(마스터): 아이디·비밀번호·편지 내용·시각을 .xlsx로 내려받는다
+async function nyExcel(list){
+  const rows = list.map((x, i) => ({'번호': i + 1, '아이디': x.id, '비밀번호': x.pw, '편지 내용': x.text || '', '글자 수': x.len, '처음 쓴 때': x.created ? new Date(x.created).toLocaleString('ko-KR', {timeZone: 'Asia/Seoul'}) : '', '마지막 저장': x.updated ? new Date(x.updated).toLocaleString('ko-KR', {timeZone: 'Asia/Seoul'}) : ''}));
+  const name = '원더독_신년편지_백업_' + kstToday() + '.xlsx';
+  try {
+    if (!window.XLSX) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+    const ws = XLSX.utils.json_to_sheet(rows); ws['!cols'] = [{wch: 6}, {wch: 16}, {wch: 16}, {wch: 80}, {wch: 8}, {wch: 22}, {wch: 22}];
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, '신년편지'); XLSX.writeFile(wb, name);
+  } catch (e) { // 엑셀 도구를 못 불러오면 엑셀에서 열리는 CSV로
+    const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"', head = Object.keys(rows[0] || {'번호': 0});
+    const csv = '\ufeff' + [head.map(q).join(','), ...rows.map(r => head.map(h => q(r[h])).join(','))].join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'})); a.download = name.replace('.xlsx', '.csv'); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+}
 
 /* ================= 멤버 소개 (이전 사이트 구성) ================= */
 // 카드 사진: 이전 사이트에서 정한 얼굴 영역(crop)을 그대로 쓴다
