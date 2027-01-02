@@ -1396,6 +1396,9 @@ function eventsOn(ds){
   const key = e => e.allDay ? '00' : (e.time || '99');
   return list.sort((a, b) => key(a).localeCompare(key(b)));
 }
+// 주간 보기 순서: 기간 일정(긴 것 먼저) → 하루 일정(시간 순)
+const spanLen = e => diffDays(e.start, e.end || e.start);
+const weekOrder = list => list.map((e, i) => [e, i]).sort(([a, i], [b, j]) => spanLen(b) - spanLen(a) || (spanLen(a) ? a.start.localeCompare(b.start) : 0) || i - j).map(([e]) => e);
 const spans = (a, b) => D.events.filter(e => (e.end || e.start) > e.start && e.start <= b && (e.end || e.start) >= a);
 
 /* ================= 정식 사이트(Vercel) 서버 연결 ================= */
@@ -2487,7 +2490,7 @@ const CAL = {
     // 기간 일정: 그 주의 첫 날부터 이어지는 막대
     $('#wk').innerHTML = `<div class="sec"><h2>WEEK<small>${+s.slice(5, 7)}월 ${wn}주차 · ${short(s)} – ${short(e)}</small></h2><div class="nav"><button data-w="-7" aria-label="지난주"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button data-w="0">이번 주</button><button data-w="7" aria-label="다음 주"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="add adm mok" data-new="${today}">+ 일정</button></div></div>
       <div class="week">${dates.map((d, di) => { const w = dowOf(d), hol = HOL[d]; return `<div style="--o:${di * 2 + 1}" class="wh${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}${hol ? ' hol' : ''}${d === today ? ' today' : ''}" data-day="${d}"><span>${'일월화수목금토'[w]}</span><span class="d">${+d.slice(8)}</span>${hol ? `<span class="h">${hol}</span>` : ''}</div>`; }).join('')}
-      ${dates.map((d, di) => { const list = eventsOn(d), show = list.length > 3 ? 3 : list.length;
+      ${dates.map((d, di) => { const list = weekOrder(eventsOn(d)), show = list.length > 3 ? 3 : list.length;
         return `<div class="wd${d === today ? ' today' : ''}" style="--o:${di * 2 + 2}">${list.slice(0, show).map(ev => this.item(ev)).join('')}${list.length > show ? `<button type="button" class="more" data-pop="${d}">+${list.length - show}</button>` : ''}</div>`; }).join('')}</div>`;
     this.bind($('#wk'));
   },
